@@ -41,7 +41,7 @@ Short meanings for the words you'll meet most often in this repository. Follow t
 | **Route** | The rule that connects an address to the code that answers it. | [Express App and Router](06-node-express/CONCEPTS.md#express-app-and-router) |
 | **Middleware** | A step that runs between the request and the answer. | [Custom Middleware](06-node-express/CONCEPTS.md#custom-middleware) |
 | **Service** | The part that holds the business rules and knows nothing about the web. | [Service Layer](06-node-express/CONCEPTS.md#service-layer) |
-| **Validation** | Checking data from outside before you use it. | [Input Validation](06-node-express/CONCEPTS.md#input-validation) |
+| **Validation** | Checking data from outside before you use it. | [Checking Requests with Zod](15-express-auth-api/CONCEPTS.md#checking-requests-with-zod) |
 | **CORS** | The browser's rule about which websites may read your API's answers. | [CORS](06-node-express/CONCEPTS.md#cors) |
 | **Pagination** | Sending a long list one page at a time. | [Pagination](06-node-express/CONCEPTS.md#pagination) |
 
@@ -62,6 +62,21 @@ Short meanings for the words you'll meet most often in this repository. Follow t
 | **ORM** | A library that turns rows of a table into objects in your code. | [What an ORM Is](10-prisma-orm/CONCEPTS.md#what-an-orm-is) |
 | **Document** | One record in MongoDB, which looks like a JavaScript object. | [NoSQL and the Document Model](09-mongodb/CONCEPTS.md#nosql-and-the-document-model) |
 | **Seed** | Sample data that a new database starts with. | [Seeding](10-prisma-orm/CONCEPTS.md#seeding) |
+
+## Logins
+<!-- id: logins -->
+
+| Word | In plain words | Learn more |
+|---|---|---|
+| **Authentication** | Finding out who somebody is. | [Authentication vs Authorization](15-express-auth-api/CONCEPTS.md#authentication-vs-authorization) |
+| **Authorization** | Deciding what this person may do. | [Authentication vs Authorization](15-express-auth-api/CONCEPTS.md#authentication-vs-authorization) |
+| **Hash** | The result of a calculation that nobody can turn back, used to store passwords. | [Storing Passwords](15-express-auth-api/CONCEPTS.md#storing-passwords) |
+| **Token** | A piece of text that proves who you are, so you don't send your password each time. | [JSON Web Tokens (JWT)](15-express-auth-api/CONCEPTS.md#json-web-tokens-jwt) |
+| **JWT** | A token with readable content and a signature that shows if anybody changed it. | [JSON Web Tokens (JWT)](15-express-auth-api/CONCEPTS.md#json-web-tokens-jwt) |
+| **Cookie** | A small value that the browser keeps and sends back to the same website. | [Where to Keep Tokens](15-express-auth-api/CONCEPTS.md#where-to-keep-tokens) |
+| **Session** | One login on one device, from logging in to logging out. | [Logging Out and Blocking](15-express-auth-api/CONCEPTS.md#logging-out-and-blocking) |
+| **Role** | A group with the same rights, such as patients or admins. | [Roles](15-express-auth-api/CONCEPTS.md#roles) |
+| **Rate limit** | The number of requests that one visitor may send in a certain time. | [Rate Limits and Security Headers](15-express-auth-api/CONCEPTS.md#rate-limits-and-security-headers) |
 
 ## Going live
 <!-- id: going-live -->

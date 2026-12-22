@@ -9,14 +9,15 @@
 ## এই পথ যেভাবে ব্যবহার করবেন
 <!-- id: how-to-use -->
 
-মোট চারটি ধাপ আছে। প্রতিটি ধাপে এই রিপোজিটরির কয়েকটি প্রকল্প কাজে লাগবে:
+মোট পাঁচটি ধাপ আছে। প্রতিটি ধাপে এই রিপোজিটরির কয়েকটি প্রকল্প কাজে লাগবে:
 
 | ধাপ | যা শিখবেন | প্রকল্প | কোর্সের মডিউল |
 |---|---|---|---|
 | [১](#ধাপ-১-ওয়েবের-ভিত্তি) | মানুষের ব্যবহারের উপযোগী একটি পৃষ্ঠা তৈরি | [HTML](01-html/README.bn.md), [CSS](02-css/README.bn.md), [JavaScript](03-javascript/README.bn.md), [Git ও GitHub](13-git-github/README.bn.md) | প্রথম মডিউলের আগে |
 | [২](#ধাপ-২-typescript-ও-api) | আরও নিরাপদ কোড লেখা ও সার্ভার তৈরি | [TypeScript](04-typescript/README.bn.md), [Node.js + Express](06-node-express/README.bn.md) | ১ থেকে ১০ |
 | [৩](#ধাপ-৩-ডেটাবেস) | তথ্য জমা রাখা ও আবার খুঁজে আনা | [PostgreSQL](14-postgresql/README.bn.md), [Drizzle ORM](11-drizzle-orm/README.bn.md), [Prisma ORM](10-prisma-orm/README.bn.md), [MongoDB](09-mongodb/README.bn.md) | ১১ থেকে ১৯ |
-| [৪](#ধাপ-৪-সবার-জন্য-প্রকাশ) | সব জায়গায় একইভাবে চালানো ও পরীক্ষা করা | [Docker](12-docker/README.bn.md), [Git ও GitHub](13-git-github/README.bn.md) | ৩৮ থেকে ৪৪ |
+| [৪](#ধাপ-৪-একটি-পূর্ণাঙ্গ-ব্যাকএন্ড) | সবকিছু একসঙ্গে জোড়া দেওয়া এবং কে কী করতে পারবেন তা ঠিক করা | [লগইনসহ Express API](15-express-auth-api/README.bn.md) | ২০ থেকে ২৭ |
+| [৫](#ধাপ-৫-সবার-জন্য-প্রকাশ) | সব জায়গায় একইভাবে চালানো ও পরীক্ষা করা | [Docker](12-docker/README.bn.md), [Git ও GitHub](13-git-github/README.bn.md) | ৩৮ থেকে ৪৪ |
 
 প্রতিটি প্রকল্পে এই চারটি কাজ করুন:
 
@@ -63,7 +64,7 @@ Git শেখার জন্য শেষ পর্যন্ত অপেক্
 | ১ | [TypeScript](04-typescript/README.bn.md) | [মৌলিক Type](04-typescript/CONCEPTS.bn.md#মৌলিক-type), [Union ও Intersection Type](04-typescript/CONCEPTS.bn.md#union-ও-intersection-type), [Generics](04-typescript/CONCEPTS.bn.md#generics), [Utility Type](04-typescript/CONCEPTS.bn.md#utility-type) |
 | ২ | [Node.js + Express](06-node-express/README.bn.md) | [REST-এর মূল কথা](06-node-express/CONCEPTS.bn.md#rest-এর-মূল-কথা), [নিজস্ব Middleware](06-node-express/CONCEPTS.bn.md#নিজস্ব-middleware), [Service Layer](06-node-express/CONCEPTS.bn.md#service-layer), [এক জায়গায় ত্রুটি সামলানোর Middleware](06-node-express/CONCEPTS.bn.md#এক-জায়গায়-ত্রুটি-সামলানোর-middleware) |
 
-Express প্রকল্পটি JavaScript-এ লেখা, যাতে আপনি শুধু সার্ভারের দিকেই মনোযোগ দিতে পারেন। কোর্সে এই কাজে TypeScript ব্যবহার করা হয়। দুটি একসঙ্গে দেখতে চাইলে [Docker](12-docker/README.bn.md) প্রকল্পের ছোট API-টি পড়ুন, অথবা Express প্রকল্পটি নিজেই TypeScript-এ আবার লিখুন।
+Express প্রকল্পটি JavaScript-এ লেখা, যাতে আপনি শুধু সার্ভারের দিকেই মনোযোগ দিতে পারেন। কোর্সে এই কাজে TypeScript ব্যবহার করা হয়। চতুর্থ ধাপে দুটি একসঙ্গে পাবেন। তার আগে অনুশীলন করতে চাইলে এই প্রকল্পটি নিজেই TypeScript-এ আবার লিখুন।
 
 **তৃতীয় ধাপে যাওয়ার আগে নিশ্চিত হোন, আপনি:**
 
@@ -94,7 +95,26 @@ Express প্রকল্পটি JavaScript-এ লেখা, যাতে �
 - অর্ডার নেওয়ার সময় Transaction কেন দরকার, তা বলতে পারেন
 - কোনো Query কেন ধীর, তা `EXPLAIN` দিয়ে খুঁজে বের করতে পারেন
 
-## ধাপ ৪: সবার জন্য প্রকাশ
+## ধাপ ৪: একটি পূর্ণাঙ্গ ব্যাকএন্ড
+<!-- id: complete-backend -->
+
+এবার সব অংশ একসঙ্গে জোড়া লাগবে। TypeScript-এ লেখা এই API-এর একটি ডেটাবেস আছে, আর এখানে প্রত্যেকে শুধু নিজের জন্য নির্ধারিত তথ্যটুকুই দেখতে পান।
+
+| ক্রম | প্রকল্প | যে ধারণাগুলো আগে শিখবেন |
+|---|---|---|
+| ১ | [লগইনসহ Express API](15-express-auth-api/README.bn.md) | [ফোল্ডার ও স্তর](15-express-auth-api/CONCEPTS.bn.md#ফোল্ডার-ও-স্তর), [Authentication বনাম Authorization](15-express-auth-api/CONCEPTS.bn.md#authentication-বনাম-authorization), [নিবন্ধন ও লগইন](15-express-auth-api/CONCEPTS.bn.md#নিবন্ধন-ও-লগইন), [JSON Web Token (JWT)](15-express-auth-api/CONCEPTS.bn.md#json-web-token-jwt), [সুরক্ষিত Route](15-express-auth-api/CONCEPTS.bn.md#সুরক্ষিত-route), [তথ্যটি কার?](15-express-auth-api/CONCEPTS.bn.md#তথ্যটি-কার) |
+
+এটি এখানকার সবচেয়ে বড় প্রকল্প, তাই সময় নিয়ে পড়ুন। পরীক্ষাগুলোও পড়ুন। একজন আক্রমণকারী কী কী চেষ্টা করতে পারেন, তা সেখানে দেখা যায়।
+
+**পঞ্চম ধাপে যাওয়ার আগে নিশ্চিত হোন, আপনি:**
+
+- একটি অনুরোধ Guard ও Service পার হয়ে কীভাবে SQL পর্যন্ত যায়, তা অনুসরণ করতে পারেন
+- `401` ও `403`-এর পার্থক্য বোঝাতে পারেন
+- ডেটাবেসে পাসওয়ার্ড না রেখে তার Hash রাখা হয় কেন, তা বলতে পারেন
+- চুরি করা একটি Access Token দিয়ে কী করা যায় এবং কতক্ষণ, তা বলতে পারেন
+- একজন যে অন্যজনের তথ্য খুলতে পারেন না, তা একটি পরীক্ষা লিখে প্রমাণ করতে পারেন
+
+## ধাপ ৫: সবার জন্য প্রকাশ
 <!-- id: going-live -->
 
 আপনার প্রোগ্রাম নিজের কম্পিউটারে চলছে। এবার সেটি অন্য সব কম্পিউটারেও একইভাবে চলা দরকার, আর প্রতিটি পরিবর্তনের পর তার প্রমাণও পাওয়া দরকার।
@@ -124,7 +144,7 @@ Express প্রকল্পটি JavaScript-এ লেখা, যাতে �
 ## কোর্সের প্রতিটি মডিউল
 <!-- id: course-modules -->
 
-কোর্সের কোনো বিষয় এই রিপোজিটরির কোথায় আছে, তা এই তালিকা থেকে খুঁজে নিন। কোর্সে মোট ৫৮টি মডিউল আছে। এর মধ্যে ছয়টিতে (৪, ১০, ১৭, ২৮, ৩৭ ও ৫৩) নতুন কিছু শেখানো হয় না, নিজে কাজ করে জমা দিতে হয়। বাকি ৫২টির মধ্যে ১৯টি এখানে ভালোভাবে ব্যাখ্যা করা হয়েছে, ৮টি আংশিকভাবে আছে এবং ২৫টি এখনো নেই।
+কোর্সের কোনো বিষয় এই রিপোজিটরির কোথায় আছে, তা এই তালিকা থেকে খুঁজে নিন। কোর্সে মোট ৫৮টি মডিউল আছে। এর মধ্যে ছয়টিতে (৪, ১০, ১৭, ২৮, ৩৭ ও ৫৩) নতুন কিছু শেখানো হয় না, নিজে কাজ করে জমা দিতে হয়। বাকি ৫২টির মধ্যে ২৩টি এখানে ভালোভাবে ব্যাখ্যা করা হয়েছে, ৫টি আংশিকভাবে আছে এবং ২৪টি এখনো নেই।
 
 - **আছে:** মূল ধারণাগুলো এখানে ব্যাখ্যা করা হয়েছে।
 - **আংশিক:** কিছু ধারণা আছে। কী বাকি, তা শেষ কলামে লেখা আছে।
@@ -144,9 +164,9 @@ Express প্রকল্পটি JavaScript-এ লেখা, যাতে �
 |---|---|---|---|
 | ৫. Node.js যেভাবে কাজ করে | আংশিক | [REST-এর মূল কথা](06-node-express/CONCEPTS.bn.md#rest-এর-মূল-কথা), [Event Loop](03-javascript/CONCEPTS.bn.md#event-loop), [Promise](03-javascript/CONCEPTS.bn.md#promise), [fetch-এর সঙ্গে async/await](03-javascript/CONCEPTS.bn.md#fetch-এর-সঙ্গে-asyncawait), [try/catch দিয়ে ত্রুটি সামলানো](03-javascript/CONCEPTS.bn.md#trycatch-দিয়ে-ত্রুটি-সামলানো), [ES Module](03-javascript/CONCEPTS.bn.md#es-module) | CommonJS, npm ও `package.json`: [Node.js-এর নির্দেশিকা](https://nodejs.org/learn) |
 | ৬. Framework ছাড়া সার্ভার | আংশিক | [Environment Variable](06-node-express/CONCEPTS.bn.md#environment-variable) | ফাইল, Stream, সাধারণ HTTP সার্ভার, ত্রুটি খোঁজা: [Node.js-এর নির্দেশিকা](https://nodejs.org/learn) |
-| ৭. Express | আছে | [Express App ও Router](06-node-express/CONCEPTS.bn.md#express-app-ও-router), [Route Params, Query ও Body](06-node-express/CONCEPTS.bn.md#route-params-query-ও-body), [নিজস্ব Middleware](06-node-express/CONCEPTS.bn.md#নিজস্ব-middleware), [HTTP Status Code](06-node-express/CONCEPTS.bn.md#http-status-code), [API পরীক্ষা](06-node-express/CONCEPTS.bn.md#api-পরীক্ষা) | TypeScript-এ লেখা Express প্রকল্প, তবে [Docker](12-docker/README.bn.md) অংশে ছোট একটি আছে |
-| ৮. Node.js থেকে PostgreSQL | আছে | [টেবিল, সারি ও কলাম](14-postgresql/CONCEPTS.bn.md#টেবিল-সারি-ও-কলাম), [Data Type](14-postgresql/CONCEPTS.bn.md#data-type), [SELECT, WHERE ও ORDER BY](14-postgresql/CONCEPTS.bn.md#select-where-ও-order-by), [INSERT, UPDATE ও DELETE](14-postgresql/CONCEPTS.bn.md#insert-update-ও-delete), [Node.js থেকে Pool ও নিরাপদ Query](14-postgresql/CONCEPTS.bn.md#nodejs-থেকে-pool-ও-নিরাপদ-query) | PostgreSQL ব্যবহার করে এমন একটি Express API |
-| ৯. গোছানো কোডের গঠন | আংশিক | [Service Layer](06-node-express/CONCEPTS.bn.md#service-layer), [এক জায়গায় ত্রুটি সামলানোর Middleware](06-node-express/CONCEPTS.bn.md#এক-জায়গায়-ত্রুটি-সামলানোর-middleware), [তথ্য যাচাই (Input Validation)](06-node-express/CONCEPTS.bn.md#তথ্য-যাচাই-input-validation) | SOLID, [Zod](https://zod.dev/), API-এর নথি |
+| ৭. Express | আছে | [Express App ও Router](06-node-express/CONCEPTS.bn.md#express-app-ও-router), [Route Params, Query ও Body](06-node-express/CONCEPTS.bn.md#route-params-query-ও-body), [নিজস্ব Middleware](06-node-express/CONCEPTS.bn.md#নিজস্ব-middleware), [HTTP Status Code](06-node-express/CONCEPTS.bn.md#http-status-code), [API পরীক্ষা](06-node-express/CONCEPTS.bn.md#api-পরীক্ষা), [সব উত্তরের একই গঠন](15-express-auth-api/CONCEPTS.bn.md#সব-উত্তরের-একই-গঠন) | – |
+| ৮. Node.js থেকে PostgreSQL | আছে | [টেবিল, সারি ও কলাম](14-postgresql/CONCEPTS.bn.md#টেবিল-সারি-ও-কলাম), [Data Type](14-postgresql/CONCEPTS.bn.md#data-type), [SELECT, WHERE ও ORDER BY](14-postgresql/CONCEPTS.bn.md#select-where-ও-order-by), [INSERT, UPDATE ও DELETE](14-postgresql/CONCEPTS.bn.md#insert-update-ও-delete), [Node.js থেকে Pool ও নিরাপদ Query](14-postgresql/CONCEPTS.bn.md#nodejs-থেকে-pool-ও-নিরাপদ-query), [লগইনসহ Express API](15-express-auth-api/README.bn.md) | – |
+| ৯. গোছানো কোডের গঠন | আছে | [ফোল্ডার ও স্তর](15-express-auth-api/CONCEPTS.bn.md#ফোল্ডার-ও-স্তর), [SOLID ও Dependency Injection](15-express-auth-api/CONCEPTS.bn.md#solid-ও-dependency-injection), [Zod দিয়ে অনুরোধ যাচাই](15-express-auth-api/CONCEPTS.bn.md#zod-দিয়ে-অনুরোধ-যাচাই), [API-এর নথি](15-express-auth-api/CONCEPTS.bn.md#api-এর-নথি), [Service Layer](06-node-express/CONCEPTS.bn.md#service-layer), [এক জায়গায় ত্রুটি সামলানোর Middleware](06-node-express/CONCEPTS.bn.md#এক-জায়গায়-ত্রুটি-সামলানোর-middleware) | – |
 
 ### তৃতীয় মিশন: ডেটাবেসের নকশা
 
@@ -166,13 +186,13 @@ Express প্রকল্পটি JavaScript-এ লেখা, যাতে �
 | ১৮. Drizzle ORM | আছে | [SQL-কে প্রাধান্য দেওয়া](11-drizzle-orm/CONCEPTS.bn.md#sql-কে-প্রাধান্য-দেওয়া), [Schema তৈরি করা](11-drizzle-orm/CONCEPTS.bn.md#schema-তৈরি-করা), [Drizzle Kit ও Migration](11-drizzle-orm/CONCEPTS.bn.md#drizzle-kit-ও-migration), [Type-সহ Query](11-drizzle-orm/CONCEPTS.bn.md#type-সহ-query) | Drizzle Studio |
 | ১৯. Relation ও বড় Query | আছে | [Relation তৈরি করা](11-drizzle-orm/CONCEPTS.bn.md#relation-তৈরি-করা), [Relational Query API](11-drizzle-orm/CONCEPTS.bn.md#relational-query-api), [Join ও Aggregation](11-drizzle-orm/CONCEPTS.bn.md#join-ও-aggregation), [Transaction](11-drizzle-orm/CONCEPTS.bn.md#transaction) | Cursor দিয়ে Pagination |
 | ২০. Multi-tenant নকশা | এখনো নেই | – | এক পণ্যে অনেক প্রতিষ্ঠান: [Microsoft-এর নির্দেশিকা](https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/overview) |
-| ২১. প্রকল্প সাজানো ও তথ্য যাচাই | আছে | [Environment Variable](06-node-express/CONCEPTS.bn.md#environment-variable), [তথ্য যাচাই (Input Validation)](06-node-express/CONCEPTS.bn.md#তথ্য-যাচাই-input-validation), [Async ত্রুটির Wrapper](06-node-express/CONCEPTS.bn.md#async-ত্রুটির-wrapper), [এক জায়গায় ত্রুটি সামলানোর Middleware](06-node-express/CONCEPTS.bn.md#এক-জায়গায়-ত্রুটি-সামলানোর-middleware) | [Zod](https://zod.dev/) |
-| ২২. JWT দিয়ে লগইন | এখনো নেই | – | পাসওয়ার্ড, লগইন, Token: [OWASP-এর নির্দেশিকা](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) |
-| ২৩. ভূমিকা ও সুরক্ষিত Route | আংশিক | [নিজস্ব Middleware](06-node-express/CONCEPTS.bn.md#নিজস্ব-middleware)। কর্মীদের Route-গুলো [একটি অভিন্ন গোপন কী](06-node-express/src/middlewares/require-api-key.js) দিয়ে সুরক্ষিত। | ব্যবহারকারীর ভূমিকা, Refresh Token, নতুন পাসওয়ার্ড |
+| ২১. প্রকল্প সাজানো ও তথ্য যাচাই | আছে | [Environment Variable](06-node-express/CONCEPTS.bn.md#environment-variable), [ফোল্ডার ও স্তর](15-express-auth-api/CONCEPTS.bn.md#ফোল্ডার-ও-স্তর), [Zod দিয়ে অনুরোধ যাচাই](15-express-auth-api/CONCEPTS.bn.md#zod-দিয়ে-অনুরোধ-যাচাই), [সব উত্তরের একই গঠন](15-express-auth-api/CONCEPTS.bn.md#সব-উত্তরের-একই-গঠন), [Async ত্রুটির Wrapper](06-node-express/CONCEPTS.bn.md#async-ত্রুটির-wrapper), [এক জায়গায় ত্রুটি সামলানোর Middleware](06-node-express/CONCEPTS.bn.md#এক-জায়গায়-ত্রুটি-সামলানোর-middleware) | – |
+| ২২. JWT দিয়ে লগইন | আছে | [Authentication বনাম Authorization](15-express-auth-api/CONCEPTS.bn.md#authentication-বনাম-authorization), [পাসওয়ার্ড রাখা](15-express-auth-api/CONCEPTS.bn.md#পাসওয়ার্ড-রাখা), [নিবন্ধন ও লগইন](15-express-auth-api/CONCEPTS.bn.md#নিবন্ধন-ও-লগইন), [JSON Web Token (JWT)](15-express-auth-api/CONCEPTS.bn.md#json-web-token-jwt), [Token কোথায় রাখবেন](15-express-auth-api/CONCEPTS.bn.md#token-কোথায়-রাখবেন) | – |
+| ২৩. ভূমিকা ও সুরক্ষিত Route | আছে | [সুরক্ষিত Route](15-express-auth-api/CONCEPTS.bn.md#সুরক্ষিত-route), [ভূমিকা অনুযায়ী অধিকার](15-express-auth-api/CONCEPTS.bn.md#ভূমিকা-অনুযায়ী-অধিকার), [তথ্যটি কার?](15-express-auth-api/CONCEPTS.bn.md#তথ্যটি-কার), [Refresh Token বদলানো](15-express-auth-api/CONCEPTS.bn.md#refresh-token-বদলানো), [লগআউট ও অ্যাকাউন্ট বন্ধ করা](15-express-auth-api/CONCEPTS.bn.md#লগআউট-ও-অ্যাকাউন্ট-বন্ধ-করা), [ভুলে যাওয়া পাসওয়ার্ড](15-express-auth-api/CONCEPTS.bn.md#ভুলে-যাওয়া-পাসওয়ার্ড), [লগইনের পরীক্ষা](15-express-auth-api/CONCEPTS.bn.md#লগইনের-পরীক্ষা) | – |
 | ২৪. দল ও Workspace | এখনো নেই | – | আমন্ত্রণ ও দলের ভেতরে কার কী অধিকার |
 | ২৫. ফাইল | এখনো নেই | – | আপলোড ও অনলাইনে ফাইল রাখা: [OWASP-এর নির্দেশিকা](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) |
 | ২৬. খোঁজা, বাছাই ও পৃষ্ঠা ভাগ | আছে | [Pagination](06-node-express/CONCEPTS.bn.md#pagination), [Type-সহ Query](11-drizzle-orm/CONCEPTS.bn.md#type-সহ-query), [Filtering, Sorting ও Pagination](10-prisma-orm/CONCEPTS.bn.md#filtering-sorting-ও-pagination), [Index ও EXPLAIN](14-postgresql/CONCEPTS.bn.md#index-ও-explain) | – |
-| ২৭. বাস্তব ব্যবহারের ব্যাকএন্ড | আংশিক | [Transaction](11-drizzle-orm/CONCEPTS.bn.md#transaction), [CORS](06-node-express/CONCEPTS.bn.md#cors), [এক জায়গায় ত্রুটি সামলানোর Middleware](06-node-express/CONCEPTS.bn.md#এক-জায়গায়-ত্রুটি-সামলানোর-middleware), [নিজে থেকে তৈরি Swagger নির্দেশিকা](07-python-fastapi/CONCEPTS.bn.md#নিজে-থেকে-তৈরি-swagger-নির্দেশিকা) | অনুরোধের সীমা, Helmet, নজরদারি: [Express-এর নির্দেশিকা](https://expressjs.com/en/advanced/best-practice-security/) |
+| ২৭. বাস্তব ব্যবহারের ব্যাকএন্ড | আছে | [Transaction ও Lock](14-postgresql/CONCEPTS.bn.md#transaction-ও-lock), [একই মুহূর্তে দুটি অনুরোধ](15-express-auth-api/CONCEPTS.bn.md#একই-মুহূর্তে-দুটি-অনুরোধ), [অনুরোধের সীমা ও নিরাপত্তার Header](15-express-auth-api/CONCEPTS.bn.md#অনুরোধের-সীমা-ও-নিরাপত্তার-header), [CORS](06-node-express/CONCEPTS.bn.md#cors), [Log, অবস্থা যাচাই ও ঠিকভাবে থামা](15-express-auth-api/CONCEPTS.bn.md#log-অবস্থা-যাচাই-ও-ঠিকভাবে-থামা), [API-এর নথি](15-express-auth-api/CONCEPTS.bn.md#api-এর-নথি) | API-এর ওপর নজর রেখে সতর্কবার্তা পাঠানোর ব্যবস্থা |
 | ২৯ থেকে ৩৬. Next.js দিয়ে ফ্রন্টএন্ড | এখনো নেই | – | পৃষ্ঠা, লগইন, ড্যাশবোর্ড, ফর্ম, টেবিল, চার্ট: [Next.js-এর কোর্স](https://nextjs.org/learn) |
 
 ### পঞ্চম মিশন: সবার জন্য প্রকাশ
@@ -200,5 +220,5 @@ Express প্রকল্পটি JavaScript-এ লেখা, যাতে �
 | AI Agent দিয়ে কোড লেখা | এখনো নেই | – | [Claude Code-এর নির্দেশিকা](https://code.claude.com/docs/en/overview) |
 | System Design | এখনো নেই | – | [Microsoft-এর নির্দেশিকা](https://learn.microsoft.com/en-us/azure/architecture/guide/) |
 | NestJS | এখনো নেই | – | [NestJS-এর নির্দেশিকা](https://docs.nestjs.com/first-steps) |
-| Testing | আংশিক | [API পরীক্ষা](06-node-express/CONCEPTS.bn.md#api-পরীক্ষা), [API পরীক্ষা](07-python-fastapi/CONCEPTS.bn.md#api-পরীক্ষা) | নকল অংশ দিয়ে পরীক্ষা, TDD, [Vitest](https://vitest.dev/guide/) |
+| Testing | আংশিক | [API পরীক্ষা](06-node-express/CONCEPTS.bn.md#api-পরীক্ষা), [লগইনের পরীক্ষা](15-express-auth-api/CONCEPTS.bn.md#লগইনের-পরীক্ষা), [API পরীক্ষা](07-python-fastapi/CONCEPTS.bn.md#api-পরীক্ষা) | নকল অংশ দিয়ে পরীক্ষা, TDD, [Vitest](https://vitest.dev/guide/) |
 | AWS | এখনো নেই | – | [Amazon-এর EC2 নির্দেশিকা](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EC2_GetStarted.html) |

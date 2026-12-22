@@ -9,14 +9,15 @@ The order follows the public outline of Programming Hero's [Next Level course](h
 ## How to use this path
 <!-- id: how-to-use -->
 
-There are four steps. Each one uses a few projects from this repository:
+There are five steps. Each one uses a few projects from this repository:
 
 | Step | What you learn | Projects | Course modules |
 |---|---|---|---|
 | [1](#step-1-web-basics) | Build a page that people can use | [HTML](01-html/README.md), [CSS](02-css/README.md), [JavaScript](03-javascript/README.md), [Git and GitHub](13-git-github/README.md) | Before module 1 |
 | [2](#step-2-typescript-and-apis) | Write safer code, and build a server | [TypeScript](04-typescript/README.md), [Node.js + Express](06-node-express/README.md) | 1 to 10 |
 | [3](#step-3-databases) | Keep data and get it back | [PostgreSQL](14-postgresql/README.md), [Drizzle ORM](11-drizzle-orm/README.md), [Prisma ORM](10-prisma-orm/README.md), [MongoDB](09-mongodb/README.md) | 11 to 19 |
-| [4](#step-4-going-live) | Run and test it the same way everywhere | [Docker](12-docker/README.md), [Git and GitHub](13-git-github/README.md) | 38 to 44 |
+| [4](#step-4-a-complete-backend) | Join it all, and decide who may do what | [Express API with login](15-express-auth-api/README.md) | 20 to 27 |
+| [5](#step-5-going-live) | Run and test it the same way everywhere | [Docker](12-docker/README.md), [Git and GitHub](13-git-github/README.md) | 38 to 44 |
 
 In every project, do the same four things:
 
@@ -63,7 +64,7 @@ First you learn to describe your data with types. Then you build a server that o
 | 1 | [TypeScript](04-typescript/README.md) | [Basic Types](04-typescript/CONCEPTS.md#basic-types), [Union and Intersection Types](04-typescript/CONCEPTS.md#union-and-intersection-types), [Generics](04-typescript/CONCEPTS.md#generics), [Utility Types](04-typescript/CONCEPTS.md#utility-types) |
 | 2 | [Node.js + Express](06-node-express/README.md) | [REST Basics](06-node-express/CONCEPTS.md#rest-basics), [Custom Middleware](06-node-express/CONCEPTS.md#custom-middleware), [Service Layer](06-node-express/CONCEPTS.md#service-layer), [Centralized Error-Handling Middleware](06-node-express/CONCEPTS.md#centralized-error-handling-middleware) |
 
-The Express project is written in JavaScript, so that you can look at the server alone. The course uses TypeScript for this. To see both together, read the small API in [Docker](12-docker/README.md), or rewrite the Express project in TypeScript yourself.
+The Express project is written in JavaScript, so that you can look at the server alone. The course uses TypeScript for this. Step 4 brings both together. If you want to practise before that, rewrite this project in TypeScript yourself.
 
 **You are ready for step 3 when you can:**
 
@@ -94,7 +95,26 @@ The course continues with Drizzle after SQL. Read Prisma or MongoDB when a proje
 - say why placing an order needs a transaction
 - find out with `EXPLAIN` why a query is slow
 
-## Step 4: Going live
+## Step 4: A complete backend
+<!-- id: complete-backend -->
+
+Now the pieces come together: an API in TypeScript with a database, in which all people see only what is meant for them.
+
+| Order | Project | Learn these ideas first |
+|---|---|---|
+| 1 | [Express API with login](15-express-auth-api/README.md) | [Folders and Layers](15-express-auth-api/CONCEPTS.md#folders-and-layers), [Authentication vs Authorization](15-express-auth-api/CONCEPTS.md#authentication-vs-authorization), [Registration and Login](15-express-auth-api/CONCEPTS.md#registration-and-login), [JSON Web Tokens (JWT)](15-express-auth-api/CONCEPTS.md#json-web-tokens-jwt), [Protected Routes](15-express-auth-api/CONCEPTS.md#protected-routes), [Whose Data Is It?](15-express-auth-api/CONCEPTS.md#whose-data-is-it) |
+
+This is the largest project here, so take your time. Read its tests too. They show what an attacker could try.
+
+**You are ready for step 5 when you can:**
+
+- follow one request through the guard and the service to the SQL
+- explain the difference between `401` and `403`
+- say why the database holds a hash and not the password
+- say what a thief can do with a stolen access token, and for how long
+- write a test that proves that one person can't open another person's data
+
+## Step 5: Going live
 <!-- id: going-live -->
 
 Your program works on your computer. Now it should work the same way on every other one, and prove it after each change.
@@ -124,7 +144,7 @@ These projects aren't part of the course, and you can skip them:
 ## The course, module by module
 <!-- id: course-modules -->
 
-Use this list to find a course topic in this repository. The course has 58 modules, and six of them are assignments (4, 10, 17, 28, 37 and 53). Of the other 52, this repository explains 19 well, covers 8 in part and doesn't have 25 yet.
+Use this list to find a course topic in this repository. The course has 58 modules, and six of them are assignments (4, 10, 17, 28, 37 and 53). Of the other 52, this repository explains 23 well, covers 5 in part and doesn't have 24 yet.
 
 - **Yes:** the main ideas are explained here.
 - **Partly:** some of them are. The last column says what is missing.
@@ -144,9 +164,9 @@ Use this list to find a course topic in this repository. The course has 58 modul
 |---|---|---|---|
 | 5. How Node.js works | Partly | [REST Basics](06-node-express/CONCEPTS.md#rest-basics), [Event Loop](03-javascript/CONCEPTS.md#event-loop), [Promises](03-javascript/CONCEPTS.md#promises), [async/await with fetch](03-javascript/CONCEPTS.md#asyncawait-with-fetch), [try/catch Error Handling](03-javascript/CONCEPTS.md#trycatch-error-handling), [ES Modules](03-javascript/CONCEPTS.md#es-modules) | CommonJS, npm and `package.json`: [Node.js guide](https://nodejs.org/learn) |
 | 6. A server without a framework | Partly | [Environment Variables](06-node-express/CONCEPTS.md#environment-variables) | Files, streams, a plain HTTP server, debugging: [Node.js guide](https://nodejs.org/learn) |
-| 7. Express | Yes | [Express App and Router](06-node-express/CONCEPTS.md#express-app-and-router), [Route Params, Query and Body](06-node-express/CONCEPTS.md#route-params-query-and-body), [Custom Middleware](06-node-express/CONCEPTS.md#custom-middleware), [HTTP Status Codes](06-node-express/CONCEPTS.md#http-status-codes), [API Testing](06-node-express/CONCEPTS.md#api-testing) | An Express project in TypeScript, apart from the small one in [Docker](12-docker/README.md) |
-| 8. PostgreSQL from Node.js | Yes | [Tables, Rows and Columns](14-postgresql/CONCEPTS.md#tables-rows-and-columns), [Data Types](14-postgresql/CONCEPTS.md#data-types), [SELECT, WHERE and ORDER BY](14-postgresql/CONCEPTS.md#select-where-and-order-by), [INSERT, UPDATE and DELETE](14-postgresql/CONCEPTS.md#insert-update-and-delete), [Pools and Safe Queries from Node.js](14-postgresql/CONCEPTS.md#pools-and-safe-queries-from-nodejs) | An Express API that uses PostgreSQL |
-| 9. Clean architecture | Partly | [Service Layer](06-node-express/CONCEPTS.md#service-layer), [Centralized Error-Handling Middleware](06-node-express/CONCEPTS.md#centralized-error-handling-middleware), [Input Validation](06-node-express/CONCEPTS.md#input-validation) | SOLID, [Zod](https://zod.dev/), API documentation |
+| 7. Express | Yes | [Express App and Router](06-node-express/CONCEPTS.md#express-app-and-router), [Route Params, Query and Body](06-node-express/CONCEPTS.md#route-params-query-and-body), [Custom Middleware](06-node-express/CONCEPTS.md#custom-middleware), [HTTP Status Codes](06-node-express/CONCEPTS.md#http-status-codes), [API Testing](06-node-express/CONCEPTS.md#api-testing), [One Shape for Every Answer](15-express-auth-api/CONCEPTS.md#one-shape-for-every-answer) | – |
+| 8. PostgreSQL from Node.js | Yes | [Tables, Rows and Columns](14-postgresql/CONCEPTS.md#tables-rows-and-columns), [Data Types](14-postgresql/CONCEPTS.md#data-types), [SELECT, WHERE and ORDER BY](14-postgresql/CONCEPTS.md#select-where-and-order-by), [INSERT, UPDATE and DELETE](14-postgresql/CONCEPTS.md#insert-update-and-delete), [Pools and Safe Queries from Node.js](14-postgresql/CONCEPTS.md#pools-and-safe-queries-from-nodejs), [Express API with login](15-express-auth-api/README.md) | – |
+| 9. Clean architecture | Yes | [Folders and Layers](15-express-auth-api/CONCEPTS.md#folders-and-layers), [SOLID and Dependency Injection](15-express-auth-api/CONCEPTS.md#solid-and-dependency-injection), [Checking Requests with Zod](15-express-auth-api/CONCEPTS.md#checking-requests-with-zod), [API Documentation](15-express-auth-api/CONCEPTS.md#api-documentation), [Service Layer](06-node-express/CONCEPTS.md#service-layer), [Centralized Error-Handling Middleware](06-node-express/CONCEPTS.md#centralized-error-handling-middleware) | – |
 
 ### Mission 3: Database design
 
@@ -166,13 +186,13 @@ Use this list to find a course topic in this repository. The course has 58 modul
 | 18. Drizzle ORM | Yes | [SQL-First Approach](11-drizzle-orm/CONCEPTS.md#sql-first-approach), [Schema Definition](11-drizzle-orm/CONCEPTS.md#schema-definition), [Drizzle Kit and Migrations](11-drizzle-orm/CONCEPTS.md#drizzle-kit-and-migrations), [Type-Safe Queries](11-drizzle-orm/CONCEPTS.md#type-safe-queries) | Drizzle Studio |
 | 19. Relations and larger queries | Yes | [Defining Relations](11-drizzle-orm/CONCEPTS.md#defining-relations), [Relational Query API](11-drizzle-orm/CONCEPTS.md#relational-query-api), [Joins and Aggregations](11-drizzle-orm/CONCEPTS.md#joins-and-aggregations), [Transactions](11-drizzle-orm/CONCEPTS.md#transactions) | Pagination with a cursor |
 | 20. Multi-tenant design | Not yet | – | One product for many companies: [Microsoft's guide](https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/overview) |
-| 21. Project setup and validation | Yes | [Environment Variables](06-node-express/CONCEPTS.md#environment-variables), [Input Validation](06-node-express/CONCEPTS.md#input-validation), [Async Error Wrapper](06-node-express/CONCEPTS.md#async-error-wrapper), [Centralized Error-Handling Middleware](06-node-express/CONCEPTS.md#centralized-error-handling-middleware) | [Zod](https://zod.dev/) |
-| 22. Login with JWT | Not yet | – | Passwords, login, tokens: [OWASP guide](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) |
-| 23. Roles and protected routes | Partly | [Custom Middleware](06-node-express/CONCEPTS.md#custom-middleware). The staff routes use [one shared key](06-node-express/src/middlewares/require-api-key.js). | Roles, refresh tokens, a new password |
+| 21. Project setup and validation | Yes | [Environment Variables](06-node-express/CONCEPTS.md#environment-variables), [Folders and Layers](15-express-auth-api/CONCEPTS.md#folders-and-layers), [Checking Requests with Zod](15-express-auth-api/CONCEPTS.md#checking-requests-with-zod), [One Shape for Every Answer](15-express-auth-api/CONCEPTS.md#one-shape-for-every-answer), [Async Error Wrapper](06-node-express/CONCEPTS.md#async-error-wrapper), [Centralized Error-Handling Middleware](06-node-express/CONCEPTS.md#centralized-error-handling-middleware) | – |
+| 22. Login with JWT | Yes | [Authentication vs Authorization](15-express-auth-api/CONCEPTS.md#authentication-vs-authorization), [Storing Passwords](15-express-auth-api/CONCEPTS.md#storing-passwords), [Registration and Login](15-express-auth-api/CONCEPTS.md#registration-and-login), [JSON Web Tokens (JWT)](15-express-auth-api/CONCEPTS.md#json-web-tokens-jwt), [Where to Keep Tokens](15-express-auth-api/CONCEPTS.md#where-to-keep-tokens) | – |
+| 23. Roles and protected routes | Yes | [Protected Routes](15-express-auth-api/CONCEPTS.md#protected-routes), [Roles](15-express-auth-api/CONCEPTS.md#roles), [Whose Data Is It?](15-express-auth-api/CONCEPTS.md#whose-data-is-it), [Refresh Token Rotation](15-express-auth-api/CONCEPTS.md#refresh-token-rotation), [Logging Out and Blocking](15-express-auth-api/CONCEPTS.md#logging-out-and-blocking), [A Forgotten Password](15-express-auth-api/CONCEPTS.md#a-forgotten-password), [Testing Logins](15-express-auth-api/CONCEPTS.md#testing-logins) | – |
 | 24. Teams and workspaces | Not yet | – | Invitations, and rights inside a team |
 | 25. Files | Not yet | – | Uploads and cloud storage: [OWASP guide](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) |
 | 26. Search, filters and pages | Yes | [Pagination](06-node-express/CONCEPTS.md#pagination), [Type-Safe Queries](11-drizzle-orm/CONCEPTS.md#type-safe-queries), [Filtering, Sorting and Pagination](10-prisma-orm/CONCEPTS.md#filtering-sorting-and-pagination), [Indexes and EXPLAIN](14-postgresql/CONCEPTS.md#indexes-and-explain) | – |
-| 27. A backend for real use | Partly | [Transactions](11-drizzle-orm/CONCEPTS.md#transactions), [CORS](06-node-express/CONCEPTS.md#cors), [Centralized Error-Handling Middleware](06-node-express/CONCEPTS.md#centralized-error-handling-middleware), [Automatic Swagger Documentation](07-python-fastapi/CONCEPTS.md#automatic-swagger-documentation) | Rate limits, Helmet, monitoring: [Express guide](https://expressjs.com/en/advanced/best-practice-security/) |
+| 27. A backend for real use | Yes | [Transactions and Locks](14-postgresql/CONCEPTS.md#transactions-and-locks), [Two Requests at Once](15-express-auth-api/CONCEPTS.md#two-requests-at-once), [Rate Limits and Security Headers](15-express-auth-api/CONCEPTS.md#rate-limits-and-security-headers), [CORS](06-node-express/CONCEPTS.md#cors), [Logs, Health and a Clean Stop](15-express-auth-api/CONCEPTS.md#logs-health-and-a-clean-stop), [API Documentation](15-express-auth-api/CONCEPTS.md#api-documentation) | A service that watches the API and sends alerts |
 | 29 to 36. Frontend with Next.js | Not yet | – | Pages, login, dashboards, forms, tables, charts: [Next.js course](https://nextjs.org/learn) |
 
 ### Mission 5: Going live
@@ -200,5 +220,5 @@ Use this list to find a course topic in this repository. The course has 58 modul
 | Coding with AI agents | Not yet | – | [Claude Code guide](https://code.claude.com/docs/en/overview) |
 | System design | Not yet | – | [Microsoft's architecture guide](https://learn.microsoft.com/en-us/azure/architecture/guide/) |
 | NestJS | Not yet | – | [NestJS guide](https://docs.nestjs.com/first-steps) |
-| Testing | Partly | [API Testing](06-node-express/CONCEPTS.md#api-testing), [API Testing](07-python-fastapi/CONCEPTS.md#api-testing) | Test doubles, TDD, [Vitest](https://vitest.dev/guide/) |
+| Testing | Partly | [API Testing](06-node-express/CONCEPTS.md#api-testing), [Testing Logins](15-express-auth-api/CONCEPTS.md#testing-logins), [API Testing](07-python-fastapi/CONCEPTS.md#api-testing) | Test doubles, TDD, [Vitest](https://vitest.dev/guide/) |
 | AWS | Not yet | – | [Amazon's guide to EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EC2_GetStarted.html) |

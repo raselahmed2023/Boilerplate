@@ -4,7 +4,7 @@
 
 A small shop API and its PostgreSQL database, each in its own container. One command builds and starts both. The API is written in TypeScript and gets a small image through a multi-stage build.
 
-**Step 4 of the [learning path](../LEARNING-PATH.md#step-4-going-live).** Read first: [REST Basics](../06-node-express/CONCEPTS.md#rest-basics) and [Environment Variables](../06-node-express/CONCEPTS.md#environment-variables).
+**Step 5 of the [learning path](../LEARNING-PATH.md#step-5-going-live).** Read first: [REST Basics](../06-node-express/CONCEPTS.md#rest-basics) and [Environment Variables](../06-node-express/CONCEPTS.md#environment-variables).
 
 ## How to run
 

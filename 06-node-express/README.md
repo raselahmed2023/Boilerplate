@@ -93,7 +93,7 @@ Follow one new order, `POST /api/orders`, through the code:
 
 1. Copy this folder and replace the products in `src/data/products.js`.
 2. Set a long random `API_KEY` and your website's address in `.env`.
-3. Before real customers use it, add a database, HTTPS and a limit on how many requests one visitor can send. Give each staff member their own login instead of one shared key.
+3. Before real customers use it, add a database, HTTPS and a limit on how many requests one visitor can send. Give each staff member their own login instead of one shared key. The [Express API with login](../15-express-auth-api/README.md) shows how.
 
 The [FastAPI example](../07-python-fastapi/README.md) offers the same API in Python, so you can compare the two.
 

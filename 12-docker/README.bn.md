@@ -4,7 +4,7 @@
 
 এখানে আছে একটি ছোট দোকানের API ও তার PostgreSQL ডেটাবেস, দুটি আলাদা Container-এ। একটিমাত্র কমান্ডেই দুটি তৈরি হয়ে চালু হয়ে যায়। API লেখা হয়েছে TypeScript-এ, আর Multi-Stage Build থাকায় এর Image আকারে ছোট।
 
-**[শেখার পথের](../LEARNING-PATH.bn.md#ধাপ-৪-সবার-জন্য-প্রকাশ) চতুর্থ ধাপ।** আগে পড়ুন: [REST-এর মূল কথা](../06-node-express/CONCEPTS.bn.md#rest-এর-মূল-কথা) এবং [Environment Variable](../06-node-express/CONCEPTS.bn.md#environment-variable)।
+**[শেখার পথের](../LEARNING-PATH.bn.md#ধাপ-৫-সবার-জন্য-প্রকাশ) পঞ্চম ধাপ।** আগে পড়ুন: [REST-এর মূল কথা](../06-node-express/CONCEPTS.bn.md#rest-এর-মূল-কথা) এবং [Environment Variable](../06-node-express/CONCEPTS.bn.md#environment-variable)।
 
 ## যেভাবে চালাবেন
 

@@ -2,7 +2,7 @@
 
 [English](README.md) | [বাংলা](README.bn.md)
 
-This guide explains the ideas behind fourteen real projects. There are three good ways in:
+This guide explains the ideas behind fifteen real projects. There are three good ways in:
 
 - **You are new:** follow the [learning path](../../LEARNING-PATH.md). It tells you what to learn first, and when you are ready to move on.
 - **You know what you are looking for:** type it into the search box, or open a project from the list below.

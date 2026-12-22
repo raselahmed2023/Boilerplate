@@ -181,8 +181,24 @@
       ],
     },
     {
+      id: "complete-backend",
+      title: { en: "Step 4: A complete backend", bn: "ধাপ ৪: একটি পূর্ণাঙ্গ ব্যাকএন্ড" },
+      stacks: [
+        {
+          id: "express-auth",
+          ready: true,
+          title: { en: "Express API with login", bn: "লগইনসহ Express API" },
+          summary: {
+            en: "A clinic's appointments, with accounts, roles and PostgreSQL.",
+            bn: "অ্যাকাউন্ট, ভূমিকা ও PostgreSQL-সহ একটি ক্লিনিকের সময়সূচি।",
+          },
+          ...stackSource("15-express-auth-api"),
+        },
+      ],
+    },
+    {
       id: "going-live",
-      title: { en: "Step 4: Going live", bn: "ধাপ ৪: সবার জন্য প্রকাশ" },
+      title: { en: "Step 5: Going live", bn: "ধাপ ৫: সবার জন্য প্রকাশ" },
       stacks: [
         {
           id: "docker",

@@ -41,7 +41,7 @@
 | **Route** | কোন ঠিকানার উত্তর কোন কোড দেবে, সেই নিয়ম। | [Express App ও Router](06-node-express/CONCEPTS.bn.md#express-app-ও-router) |
 | **Middleware** | অনুরোধ আসা ও উত্তর যাওয়ার মাঝখানে চলা একটি ধাপ। | [নিজস্ব Middleware](06-node-express/CONCEPTS.bn.md#নিজস্ব-middleware) |
 | **Service** | যে অংশে ব্যবসার নিয়মগুলো থাকে। এই অংশ ওয়েব সম্পর্কে কিছুই জানে না। | [Service Layer](06-node-express/CONCEPTS.bn.md#service-layer) |
-| **Validation** | বাইরে থেকে আসা তথ্য ব্যবহারের আগে যাচাই করা। | [তথ্য যাচাই (Input Validation)](06-node-express/CONCEPTS.bn.md#তথ্য-যাচাই-input-validation) |
+| **Validation** | বাইরে থেকে আসা তথ্য ব্যবহারের আগে যাচাই করা। | [Zod দিয়ে অনুরোধ যাচাই](15-express-auth-api/CONCEPTS.bn.md#zod-দিয়ে-অনুরোধ-যাচাই) |
 | **CORS** | কোন ওয়েবসাইট আপনার API-এর উত্তর পড়তে পারবে, সে বিষয়ে ব্রাউজারের নিয়ম। | [CORS](06-node-express/CONCEPTS.bn.md#cors) |
 | **Pagination** | লম্বা তালিকা একবারে না পাঠিয়ে পৃষ্ঠায় ভাগ করে পাঠানো। | [Pagination](06-node-express/CONCEPTS.bn.md#pagination) |
 
@@ -62,6 +62,21 @@
 | **ORM** | এমন একটি লাইব্রেরি, যা টেবিলের সারিকে কোডের Object বানিয়ে দেয়। | [ORM কী](10-prisma-orm/CONCEPTS.bn.md#orm-কী) |
 | **Document** | MongoDB-তে রাখা একটি তথ্য, যা দেখতে JavaScript-এর Object-এর মতো। | [NoSQL ও Document Model](09-mongodb/CONCEPTS.bn.md#nosql-ও-document-model) |
 | **Seed** | নতুন ডেটাবেসে শুরুতেই রাখা নমুনা তথ্য। | [Seeding](10-prisma-orm/CONCEPTS.bn.md#seeding) |
+
+## লগইন
+<!-- id: logins -->
+
+| শব্দ | সহজ অর্থ | বিস্তারিত |
+|---|---|---|
+| **Authentication** | একজন মানুষ আসলে কে, তা জেনে নেওয়া। | [Authentication বনাম Authorization](15-express-auth-api/CONCEPTS.bn.md#authentication-বনাম-authorization) |
+| **Authorization** | সেই মানুষটি কী কী করতে পারবেন, তা ঠিক করা। | [Authentication বনাম Authorization](15-express-auth-api/CONCEPTS.bn.md#authentication-বনাম-authorization) |
+| **Hash** | এমন একটি হিসাবের ফলাফল, যা থেকে আসল মান বের করা যায় না। পাসওয়ার্ড রাখতে এটি কাজে লাগে। | [পাসওয়ার্ড রাখা](15-express-auth-api/CONCEPTS.bn.md#পাসওয়ার্ড-রাখা) |
+| **Token** | এমন একটি লেখা, যা আপনার পরিচয়ের প্রমাণ। ফলে প্রতিবার পাসওয়ার্ড পাঠাতে হয় না। | [JSON Web Token (JWT)](15-express-auth-api/CONCEPTS.bn.md#json-web-token-jwt) |
+| **JWT** | এমন একটি Token, যার লেখা পড়া যায়, আর কেউ তা বদলালে স্বাক্ষর দেখে ধরা পড়ে। | [JSON Web Token (JWT)](15-express-auth-api/CONCEPTS.bn.md#json-web-token-jwt) |
+| **Cookie** | ছোট একটি মান, যা ব্রাউজার জমা রাখে এবং একই ওয়েবসাইটে ফেরত পাঠায়। | [Token কোথায় রাখবেন](15-express-auth-api/CONCEPTS.bn.md#token-কোথায়-রাখবেন) |
+| **Session** | একটি ডিভাইসে একবার লগইন করা থেকে লগআউট পর্যন্ত সময়টুকু। | [লগআউট ও অ্যাকাউন্ট বন্ধ করা](15-express-auth-api/CONCEPTS.bn.md#লগআউট-ও-অ্যাকাউন্ট-বন্ধ-করা) |
+| **ভূমিকা (Role)** | একই অধিকার আছে এমন মানুষের দল, যেমন রোগী বা অ্যাডমিন। | [ভূমিকা অনুযায়ী অধিকার](15-express-auth-api/CONCEPTS.bn.md#ভূমিকা-অনুযায়ী-অধিকার) |
+| **Rate Limit** | নির্দিষ্ট সময়ে একজন কতগুলো অনুরোধ পাঠাতে পারবেন, তার সীমা। | [অনুরোধের সীমা ও নিরাপত্তার Header](15-express-auth-api/CONCEPTS.bn.md#অনুরোধের-সীমা-ও-নিরাপত্তার-header) |
 
 ## সবার জন্য প্রকাশ
 <!-- id: going-live -->

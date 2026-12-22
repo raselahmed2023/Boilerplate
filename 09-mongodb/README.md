@@ -78,4 +78,4 @@ Copy `src/connection.js`, `src/config.js`, `src/errors.js`, `src/models/` and `s
 
 ---
 
-**Next:** [Docker](../12-docker/README.md), or go back to the [learning path](../LEARNING-PATH.md).
+**Next:** [Express API with login](../15-express-auth-api/README.md), or go back to the [learning path](../LEARNING-PATH.md).
