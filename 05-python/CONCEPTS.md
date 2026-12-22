@@ -1,0 +1,440 @@
+# Pure Python concepts
+
+[English](CONCEPTS.md) | [বাংলা](CONCEPTS.bn.md)
+
+Python reads almost like plain English, which makes it a good language for everyday tools. These concepts come from a command-line program that keeps a small shop's expenses and stock.
+
+## Virtual Environments
+<!-- id: virtual-environments; level: beginner -->
+
+A **virtual environment** is a folder with its own copy of Python's packages. Each project gets one, so two projects can use different versions of the same package.
+
+`requirements.txt` lists the packages a project needs. Anyone can then install the same ones with a single command.
+
+<!-- example -->
+### Real-world example: preparing this project
+
+```bash Terminal
+python -m venv .venv
+source .venv/bin/activate        # macOS and Linux
+.venv\Scripts\Activate.ps1       # Windows PowerShell
+python -m pip install -r requirements.txt
+```
+
+Run only the activation line for your system. Afterwards, your terminal shows `(.venv)`, and `python` means the one inside the project.
+
+<!-- mistake -->
+### Common mistake: committing the `.venv` folder
+
+It is large and works only on your own computer. Add `.venv/` to `.gitignore` and commit `requirements.txt` instead.
+
+## Modules and Packages
+<!-- id: modules-and-packages; level: beginner -->
+
+Every `.py` file is a **module**. A folder of modules is a **package**, usually with an `__init__.py` file inside. You use `import` to bring in names from another module.
+
+Give each module one job. In this project, `models.py` holds the rules, `storage.py` reads and writes files, and `cli.py` handles the commands.
+
+`python -m shop_manager` runs a package. Python looks for `__main__.py` inside it and starts there.
+
+<!-- example -->
+### Real-world example: where the program starts
+
+```python shop_manager/__main__.py
+from shop_manager.cli import main
+
+if __name__ == "__main__":
+    sys.exit(main())
+```
+
+`__name__` is `"__main__"` only when the file is run directly. If another file imports it, nothing starts by accident.
+
+<!-- mistake -->
+### Common mistake: naming your file like a standard module
+
+If you call your own file `csv.py` or `logging.py`, `import csv` may load your file instead of Python's. Choose a different name, such as `storage.py`.
+
+## Type Hints
+<!-- id: type-hints; level: beginner -->
+
+**Type hints** say what kind of value goes in and what comes out: `def sell(self, count: int) -> Decimal`. Your editor uses them to suggest code and to show mistakes.
+
+| Hint | Meaning |
+|---|---|
+| `str`, `int`, `bool` | A simple value |
+| `list[Expense]` | A list of expenses |
+| `dict[str, StockItem]` | Text keys with stock items as values |
+| `str \| None` | Text, or nothing |
+| `Iterable[Expense]` | Anything you can loop over |
+
+<!-- example -->
+### Real-world example: a filter with an optional month
+
+```python shop_manager/reports.py
+def filter_by_month(expenses: Iterable[Expense], month: str | None) -> list[Expense]:
+    """Keeps the expenses of one month, written like 2026-12."""
+```
+
+You can tell from the first line alone that the month may be missing and that you get a list back.
+
+<!-- mistake -->
+### Common mistake: expecting Python to enforce them
+
+Python doesn't check type hints when the program runs. Use a tool such as `mypy` to check your code, and validate data that comes from people or files yourself.
+
+## f-strings
+<!-- id: f-strings; level: beginner -->
+
+Put `f` before a string and you can write values inside `{}`: `f"{item.quantity} left"`.
+
+After a colon, you decide how the value looks:
+
+| Format | Result |
+|---|---|
+| `f"{2400:,}"` | `2,400` |
+| `f"{2400:,.2f}"` | `2,400.00` |
+| `f"{'rent':<12}"` | `rent` followed by spaces, 12 characters wide |
+| `f"{total:>14}"` | Aligned to the right, 14 characters wide |
+
+<!-- example -->
+### Real-world example: writing prices in one style
+
+```python shop_manager/reports.py
+def format_taka(amount: Decimal) -> str:
+    return f"৳{amount:,.2f}"
+```
+
+Every price in the program goes through this function, so they all look the same.
+
+<!-- mistake -->
+### Common mistake: forgetting the `f`
+
+Without it, `"{item.name} sold"` prints the braces exactly as you typed them. Python shows no error, so check the output.
+
+## Collections
+<!-- id: collections; level: beginner -->
+
+Python has four everyday collections:
+
+| Type | Use it for | Example |
+|---|---|---|
+| `list` | Items in order | The expenses, as they were added |
+| `dict` | Finding a value by its key | A product by its name |
+| `set` | Unique values | The areas you deliver to |
+| `tuple` | A few values that belong together | A name and a price |
+
+The `collections` module has more. `defaultdict` creates a starting value for each new key, which is handy for totals.
+
+<!-- example -->
+### Real-world example: adding up expenses by category
+
+```python shop_manager/reports.py
+def total_by_category(expenses: Iterable[Expense]) -> dict[Category, Decimal]:
+    totals: defaultdict[Category, Decimal] = defaultdict(Decimal)
+    for expense in expenses:
+        totals[expense.category] += expense.amount
+    return dict(sorted(totals.items(), key=lambda pair: pair[1], reverse=True))
+```
+
+`defaultdict(Decimal)` starts every new category at zero. The last line puts the largest cost first.
+
+<!-- mistake -->
+### Common mistake: reading a key that isn't there
+
+`stock["lamp"]` raises a `KeyError` if there is no lamp. Use `stock.get("lamp")` when a missing key is normal. It returns `None` instead.
+
+## List and Dict Comprehensions
+<!-- id: comprehensions; level: beginner -->
+
+A **comprehension** builds a new collection in one expression: what you want, where it comes from and, if needed, a condition.
+
+- List: `[item.name for item in items if item.quantity == 0]`
+- Dict: `{item.name: item.quantity for item in items}`
+
+<!-- example -->
+### Real-world example: keeping one month's expenses
+
+```python shop_manager/reports.py
+return [expense for expense in expenses if month is None or f"{expense.spent_on:%Y-%m}" == month]
+```
+
+Read it from the middle: go through each expense, and keep it if no month was given or if the month matches.
+
+<!-- mistake -->
+### Common mistake: putting too much into one line
+
+With two loops and several conditions, a comprehension is hard to read. Use an ordinary `for` loop when you can't understand the line at a glance.
+
+## Exception Handling
+<!-- id: exception-handling; level: beginner -->
+
+When something goes wrong, Python raises an **exception**. If nothing handles it, the program stops.
+
+- `try`: the code that may fail
+- `except`: what to do about a certain error
+- `else`: runs only if there was no error
+- `finally`: always runs, error or not
+
+<!-- example -->
+### Real-world example: saving without losing the old records
+
+```python shop_manager/storage.py
+temporary = path.with_suffix(".tmp")
+try:
+    temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    temporary.replace(path)
+except OSError as error:
+    raise StorageError(f"{path} could not be saved: {error}") from error
+finally:
+    temporary.unlink(missing_ok=True)
+```
+
+The program writes a new file and then swaps it with the old one. If the disk is full, the old records are still there. `finally` removes the temporary file either way.
+
+<!-- mistake -->
+### Common mistake: catching everything
+
+A bare `except:` hides spelling mistakes in your own code and even stops `Ctrl+C` from working. Name the errors you expect, such as `except FileNotFoundError:`.
+
+## JSON and CSV Files
+<!-- id: json-and-csv-files; level: beginner -->
+
+**JSON** keeps nested data, so it suits a program's own records. **CSV** is a simple table that opens in Excel or Google Sheets, so it suits sharing.
+
+`json.loads` turns text into Python data and `json.dumps` does the opposite. `csv.DictReader` gives you each row as a dict, using the first line for the names.
+
+<!-- example -->
+### Real-world example: exporting expenses for a spreadsheet
+
+```python shop_manager/storage.py
+with path.open("w", encoding="utf-8-sig", newline="") as file:
+    writer = csv.DictWriter(file, fieldnames=CSV_COLUMNS)
+    writer.writeheader()
+    writer.writerows(expense_to_row(expense) for expense in expenses)
+```
+
+`utf-8-sig` helps Excel show Bangla text correctly. `newline=""` prevents empty lines between the rows on Windows.
+
+<!-- mistake -->
+### Common mistake: leaving out the encoding
+
+Without `encoding="utf-8"`, Windows may use an older encoding, and Bangla text fails or turns into strange characters. Always write the encoding.
+
+## *args and **kwargs
+<!-- id: args-and-kwargs; level: intermediate -->
+
+`*args` collects extra positional values into a tuple. `**kwargs` collects extra named values into a dict. A function that uses both can accept any arguments.
+
+The same symbols also work in the other direction: `sell(*values)` spreads a list out into separate arguments.
+
+<!-- example -->
+### Real-world example: passing any arguments along
+
+```python shop_manager/decorators.py
+def wrapper(*args: Params.args, **kwargs: Params.kwargs) -> Result:
+    started = perf_counter()
+    try:
+        return function(*args, **kwargs)
+```
+
+This wrapper is used on `load_records(path)` and on `save_records(path, records)`. It doesn't need to know how many arguments each one takes.
+
+<!-- mistake -->
+### Common mistake: using `**kwargs` where names are known
+
+`def add_expense(**kwargs)` hides what the function needs, and a misspelled name goes unnoticed. If you know the parameters, write them out.
+
+## OOP and @dataclass
+<!-- id: oop-and-dataclass; level: intermediate -->
+
+A **class** keeps data together with the functions that work on it. Those functions are called **methods**, and `self` is the object they were called on.
+
+`@dataclass` writes the repetitive parts for you, such as `__init__`, a readable printout and comparison with `==`.
+
+- `frozen=True`: the object can't change after it is created
+- `slots=True`: uses less memory and refuses unknown attributes
+- `@property`: a method you read like a value, without `()`
+
+<!-- example -->
+### Real-world example: a product in stock
+
+```python shop_manager/models.py
+@dataclass(slots=True)
+class StockItem:
+    name: str
+    unit_price: Decimal
+    quantity: int = 0
+
+    @property
+    def value(self) -> Decimal:
+        return self.unit_price * self.quantity
+```
+
+`item.value` is worked out each time you read it, so it can never disagree with the price and the quantity.
+
+<!-- mistake -->
+### Common mistake: a list as a default value
+
+`expenses: list[Expense] = []` is an error in a dataclass, because every object would share one list. Write `field(default_factory=list)` so that each object gets its own.
+
+## Context Managers
+<!-- id: context-managers; level: intermediate -->
+
+`with` prepares something, lets you use it and cleans up afterwards. `with path.open() as file:` closes the file even if an error happens inside.
+
+You can make your own with `@contextmanager`. The code before `yield` prepares, and the code after it finishes the work.
+
+<!-- example -->
+### Real-world example: saving only when everything went well
+
+```python shop_manager/storage.py
+@contextmanager
+def open_records(path: Path) -> Iterator[ShopRecords]:
+    """Loads the records and saves them afterwards, but only if nothing went wrong."""
+    records = load_records(path)
+    yield records
+    save_records(path, records)
+```
+
+If a sale fails inside the `with` block, the error appears at `yield` and the last line never runs. The saved records stay as they were.
+
+<!-- mistake -->
+### Common mistake: cleaning up without `finally`
+
+Here, skipping the save after an error is intended. If you must always clean up, for example to close a connection, put `yield` inside `try` and the cleanup in `finally`.
+
+## Custom Exceptions
+<!-- id: custom-exceptions; level: intermediate -->
+
+You can create your own exceptions by extending `Exception`. A clear name such as `OutOfStockError` says exactly what happened, and the object can carry details.
+
+Give all of them one parent. The program can then catch every expected problem in one place, while real bugs stay visible.
+
+<!-- example -->
+### Real-world example: selling more than there is
+
+```python shop_manager/errors.py
+class OutOfStockError(ShopError):
+    def __init__(self, name: str, requested: int, available: int) -> None:
+        super().__init__(f"Can't sell {requested} of {name}: only {available} in stock.")
+        self.name = name
+        self.requested = requested
+        self.available = available
+```
+
+`cli.py` catches `ShopError`, prints the message and returns exit code 1. The shop owner sees a clear sentence instead of a long error report.
+
+<!-- mistake -->
+### Common mistake: losing the original error
+
+When you turn one error into another, write `raise StorageError(...) from error`. The original cause then stays in the report, which makes the problem much easier to find.
+
+## Decorators
+<!-- id: decorators; level: intermediate -->
+
+A **decorator** wraps a function to add behaviour without changing the function itself. You write it with `@` on the line above.
+
+`@log_duration` above `def load_records` means the same as `load_records = log_duration(load_records)`.
+
+<!-- example -->
+### Real-world example: measuring how long a function takes
+
+```python shop_manager/decorators.py
+@wraps(function)
+def wrapper(*args: Params.args, **kwargs: Params.kwargs) -> Result:
+    started = perf_counter()
+    try:
+        return function(*args, **kwargs)
+    finally:
+        logger.debug("%s took %.1f ms", function.__name__, (perf_counter() - started) * 1000)
+```
+
+One line, `@log_duration`, now adds timing to any function. Run a command with `--verbose` to see the times.
+
+<!-- mistake -->
+### Common mistake: leaving out `@wraps`
+
+Without `@wraps(function)`, the function's name becomes `wrapper` and its description disappears. Logs and error reports are then confusing.
+
+## Generators
+<!-- id: generators; level: intermediate -->
+
+A function that uses `yield` is a **generator**. It hands over one value, pauses, and continues when the next value is needed. A large file therefore never has to fit in memory all at once.
+
+`(row for row in rows)` with round brackets is a short way to write one.
+
+<!-- example -->
+### Real-world example: reading a CSV file line by line
+
+```python shop_manager/storage.py
+for line, row in enumerate(csv.DictReader(file), start=2):
+    try:
+        yield parse_expense(row)
+    except InvalidEntryError as error:
+        raise InvalidEntryError(f"{path.name}, line {line}: {error}") from error
+```
+
+Counting starts at 2 because line 1 holds the column names. If a value is wrong, the message tells the shop owner which line to fix.
+
+<!-- mistake -->
+### Common mistake: using a generator twice
+
+A generator can be read only once. The second loop gets nothing, and Python shows no error. If you need the values again, store them with `list(...)`.
+
+## Decimal for Money
+<!-- id: decimal; level: intermediate -->
+
+Computers store a `float` in binary, so `0.1 + 0.2` gives `0.30000000000000004`. Over many sales, such small errors make your accounts wrong.
+
+`Decimal` counts the way people do on paper. `Decimal("0.1") + Decimal("0.2")` is exactly `Decimal("0.3")`.
+
+<!-- example -->
+### Real-world example: reading an amount safely
+
+```python shop_manager/models.py
+def parse_money(text: str) -> Decimal:
+    try:
+        amount = Decimal(text)
+    except InvalidOperation:
+        raise InvalidEntryError(f'"{text}" is not an amount.') from None
+
+    if not amount.is_finite() or amount <= 0:
+        raise InvalidEntryError("The amount must be more than zero.")
+    return amount.quantize(Decimal("0.01"))
+```
+
+`quantize` rounds to two decimal places. `is_finite` refuses `NaN` and `Infinity`, which `Decimal` would otherwise accept.
+
+<!-- mistake -->
+### Common mistake: creating a Decimal from a float
+
+`Decimal(0.1)` copies the float's error into the result. Always pass text: `Decimal("0.1")`. For the same reason, this project saves amounts in JSON as text.
+
+## Logging
+<!-- id: logging; level: intermediate -->
+
+`print` is for the person using the program. **Logging** is for the person looking after it. Every message has a level, and you choose which levels are shown.
+
+| Level | Use it for |
+|---|---|
+| `DEBUG` | Details that help you find a problem |
+| `INFO` | Normal events |
+| `WARNING` | Something unexpected, but the program continues |
+| `ERROR` | Something failed |
+
+<!-- example -->
+### Real-world example: details only when asked for
+
+```python shop_manager/cli.py
+logging.basicConfig(
+    level=logging.DEBUG if args.verbose else logging.WARNING,
+    format="%(levelname)s %(name)s: %(message)s",
+)
+```
+
+Normally the program stays quiet. With `--verbose`, it also shows how long each step took and the full details of an error.
+
+<!-- mistake -->
+### Common mistake: logging private information
+
+Logs are often kept for a long time and read by several people. Never write passwords, card numbers or access keys to them.
