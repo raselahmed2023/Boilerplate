@@ -139,6 +139,16 @@
       title: { en: "Step 3: Databases", bn: "ধাপ ৩: ডেটাবেস" },
       stacks: [
         {
+          id: "postgresql",
+          ready: true,
+          title: { en: "PostgreSQL", bn: "PostgreSQL" },
+          summary: {
+            en: "A library's books, members and loans in plain SQL.",
+            bn: "সাধারণ SQL-এ একটি গ্রন্থাগারের বই, সদস্য ও ধারের হিসাব।",
+          },
+          ...stackSource("14-postgresql"),
+        },
+        {
           id: "drizzle",
           ready: true,
           title: { en: "Drizzle ORM", bn: "Drizzle ORM" },
@@ -471,7 +481,7 @@
     rattle: grammar({ comment: "//[^\\n]*", string: '"[^"\\n]*"', keyword: `#!?\\[[^\\]\\n]*\\]|${words("as assert bool const else enum ensures fn for ghost if impl let match mod move mut pub requires return self Self struct trait type u32 unsafe use while")}` }),
     antt: grammar({ comment: "--[^\\n]*", string: QUOTED, keyword: words("abbrev data elim from grind grind_qf in let mod omega pub record ruleset unfoldable use where") }),
     prisma: grammar({ comment: "//[^\\n]*", string: QUOTED, keyword: `@{1,2}[\\w.]+|${words("datasource enum generator model Boolean DateTime Decimal Float Int Json String")}` }),
-    sql: grammar({ comment: "--[^\\n]*", string: "'[^'\\n]*'", keyword: words("ALTER AND AS BEGIN BY CHECK COMMIT CONSTRAINT COUNT CREATE DEFAULT DELETE FOREIGN FROM GROUP INDEX INSERT INTO JOIN KEY LEFT LIMIT NOT NULL ON ORDER PRIMARY REFERENCES ROLLBACK SELECT SET SUM TABLE UNIQUE UPDATE VALUES WHERE") }),
+    sql: grammar({ comment: "--[^\\n]*", string: "'[^'\\n]*'", keyword: words("ADD AFTER ALTER ANALYZE AND AS BEGIN BETWEEN BUFFERS BY CASCADE CHECK COLUMN COMMIT CONFLICT CONSTRAINT COUNT CREATE DEFAULT DELETE DO EACH EXECUTE EXISTS EXPLAIN FOR FOREIGN FROM FUNCTION GRANT GROUP HAVING IN INDEX INSERT INTO IS JOIN KEY LANGUAGE LEFT LIMIT NOT NULL OF OFF ON OR ORDER PRIMARY REFERENCES RETURN RETURNING RETURNS ROLLBACK ROW SELECT SET SUM TABLE TEMPORARY TO TRIGGER UNIQUE UPDATE VALUES VIEW WHEN WHERE") }),
     yaml: grammar({ comment: HASH_COMMENT, string: QUOTED, keyword: `[\\w./-]+(?=:(?:\\s|$))|${words("true false null")}` }),
     dockerfile: grammar({ comment: HASH_COMMENT, string: QUOTED, keyword: words("ARG AS CMD COPY ENTRYPOINT ENV EXPOSE FROM HEALTHCHECK LABEL RUN USER VOLUME WORKDIR") }),
     starlark: grammar({ comment: HASH_COMMENT, string: QUOTED, keyword: words("load True False") }),

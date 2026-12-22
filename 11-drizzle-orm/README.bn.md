@@ -4,7 +4,7 @@
 
 এটি একটি ছোট শিক্ষাপ্রতিষ্ঠানের তথ্য সংরক্ষণের অংশ, যারা অনলাইনে কোর্স বিক্রি করে। TypeScript, [Drizzle](https://orm.drizzle.team/) ও PostgreSQL দিয়ে এটি লেখা। প্রতিটি কোর্সে আসন সীমিত। শিক্ষার্থীরা কোর্স কেনে, আর প্রতিষ্ঠান দেখতে পায় কোনটি কেমন বিক্রি হচ্ছে।
 
-**[শেখার পথের](../LEARNING-PATH.bn.md#ধাপ-৩-ডেটাবেস) তৃতীয় ধাপ।** আগে পড়ুন: [মৌলিক Type](../04-typescript/CONCEPTS.bn.md#মৌলিক-type), [fetch-এর সঙ্গে async/await](../03-javascript/CONCEPTS.bn.md#fetch-এর-সঙ্গে-asyncawait) এবং অল্প কিছু [SQL](https://www.postgresql.org/docs/current/tutorial-sql.html)।
+**[শেখার পথের](../LEARNING-PATH.bn.md#ধাপ-৩-ডেটাবেস) তৃতীয় ধাপ।** আগে পড়ুন: [মৌলিক Type](../04-typescript/CONCEPTS.bn.md#মৌলিক-type), [fetch-এর সঙ্গে async/await](../03-javascript/CONCEPTS.bn.md#fetch-এর-সঙ্গে-asyncawait) এবং [PostgreSQL](../14-postgresql/README.bn.md)-এর প্রাথমিক স্তরের বিষয়গুলো।
 
 ## যেভাবে চালাবেন
 

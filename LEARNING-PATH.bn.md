@@ -15,7 +15,7 @@
 |---|---|---|---|
 | [১](#ধাপ-১-ওয়েবের-ভিত্তি) | মানুষের ব্যবহারের উপযোগী একটি পৃষ্ঠা তৈরি | [HTML](01-html/README.bn.md), [CSS](02-css/README.bn.md), [JavaScript](03-javascript/README.bn.md), [Git ও GitHub](13-git-github/README.bn.md) | প্রথম মডিউলের আগে |
 | [২](#ধাপ-২-typescript-ও-api) | আরও নিরাপদ কোড লেখা ও সার্ভার তৈরি | [TypeScript](04-typescript/README.bn.md), [Node.js + Express](06-node-express/README.bn.md) | ১ থেকে ১০ |
-| [৩](#ধাপ-৩-ডেটাবেস) | তথ্য জমা রাখা ও আবার খুঁজে আনা | [Drizzle ORM](11-drizzle-orm/README.bn.md), [Prisma ORM](10-prisma-orm/README.bn.md), [MongoDB](09-mongodb/README.bn.md) | ১১ থেকে ১৯ |
+| [৩](#ধাপ-৩-ডেটাবেস) | তথ্য জমা রাখা ও আবার খুঁজে আনা | [PostgreSQL](14-postgresql/README.bn.md), [Drizzle ORM](11-drizzle-orm/README.bn.md), [Prisma ORM](10-prisma-orm/README.bn.md), [MongoDB](09-mongodb/README.bn.md) | ১১ থেকে ১৯ |
 | [৪](#ধাপ-৪-সবার-জন্য-প্রকাশ) | সব জায়গায় একইভাবে চালানো ও পরীক্ষা করা | [Docker](12-docker/README.bn.md), [Git ও GitHub](13-git-github/README.bn.md) | ৩৮ থেকে ৪৪ |
 
 প্রতিটি প্রকল্পে এই চারটি কাজ করুন:
@@ -75,15 +75,16 @@ Express প্রকল্পটি JavaScript-এ লেখা, যাতে �
 ## ধাপ ৩: ডেটাবেস
 <!-- id: databases -->
 
-এই ধাপের আগে অল্প কিছু SQL জানা দরকার: `SELECT`, `INSERT`, `UPDATE`, `DELETE` ও `JOIN`। এই রিপোজিটরিতে এখনো SQL শেখানো হয়নি। শুরু করার জন্য PostgreSQL-এর নির্দেশিকার [SQL অধ্যায়টি](https://www.postgresql.org/docs/current/tutorial-sql.html) পড়ুন। এটি ছোট, আর শুরুর জন্য যথেষ্ট।
+সরাসরি SQL লেখা দিয়ে শুরু করুন। পরে Drizzle ও Prisma-র মতো টুল আপনার হয়ে SQL লিখে দেবে, তবে তারা কী লিখছে তা আপনাকে বুঝতে হবে।
 
 | ক্রম | প্রকল্প | যে ধারণাগুলো আগে শিখবেন |
 |---|---|---|
-| ১ | [Drizzle ORM](11-drizzle-orm/README.bn.md) | [Schema তৈরি করা](11-drizzle-orm/CONCEPTS.bn.md#schema-তৈরি-করা), [Drizzle Kit ও Migration](11-drizzle-orm/CONCEPTS.bn.md#drizzle-kit-ও-migration), [Join ও Aggregation](11-drizzle-orm/CONCEPTS.bn.md#join-ও-aggregation), [Transaction](11-drizzle-orm/CONCEPTS.bn.md#transaction) |
-| ২ | [Prisma ORM](10-prisma-orm/README.bn.md) | [ORM কী](10-prisma-orm/CONCEPTS.bn.md#orm-কী), [One-to-One, One-to-Many ও Many-to-Many Relation](10-prisma-orm/CONCEPTS.bn.md#one-to-one-one-to-many-ও-many-to-many-relation), [include ও select](10-prisma-orm/CONCEPTS.bn.md#include-ও-select) |
-| ৩ | [MongoDB](09-mongodb/README.bn.md) | [NoSQL ও Document Model](09-mongodb/CONCEPTS.bn.md#nosql-ও-document-model), [Embedding বনাম Referencing](09-mongodb/CONCEPTS.bn.md#embedding-বনাম-referencing), [Aggregation Pipeline](09-mongodb/CONCEPTS.bn.md#aggregation-pipeline) |
+| ১ | [PostgreSQL](14-postgresql/README.bn.md) | [টেবিল, সারি ও কলাম](14-postgresql/CONCEPTS.bn.md#টেবিল-সারি-ও-কলাম), [Primary, Candidate ও Foreign Key](14-postgresql/CONCEPTS.bn.md#primary-candidate-ও-foreign-key), [SELECT, WHERE ও ORDER BY](14-postgresql/CONCEPTS.bn.md#select-where-ও-order-by), [ER Diagram](14-postgresql/CONCEPTS.bn.md#er-diagram), [Join](14-postgresql/CONCEPTS.bn.md#join) |
+| ২ | [Drizzle ORM](11-drizzle-orm/README.bn.md) | [Schema তৈরি করা](11-drizzle-orm/CONCEPTS.bn.md#schema-তৈরি-করা), [Drizzle Kit ও Migration](11-drizzle-orm/CONCEPTS.bn.md#drizzle-kit-ও-migration), [Join ও Aggregation](11-drizzle-orm/CONCEPTS.bn.md#join-ও-aggregation), [Transaction](11-drizzle-orm/CONCEPTS.bn.md#transaction) |
+| ৩ | [Prisma ORM](10-prisma-orm/README.bn.md) | [ORM কী](10-prisma-orm/CONCEPTS.bn.md#orm-কী), [One-to-One, One-to-Many ও Many-to-Many Relation](10-prisma-orm/CONCEPTS.bn.md#one-to-one-one-to-many-ও-many-to-many-relation), [include ও select](10-prisma-orm/CONCEPTS.bn.md#include-ও-select) |
+| ৪ | [MongoDB](09-mongodb/README.bn.md) | [NoSQL ও Document Model](09-mongodb/CONCEPTS.bn.md#nosql-ও-document-model), [Embedding বনাম Referencing](09-mongodb/CONCEPTS.bn.md#embedding-বনাম-referencing), [Aggregation Pipeline](09-mongodb/CONCEPTS.bn.md#aggregation-pipeline) |
 
-কোর্সে Drizzle ব্যবহার করা হয়, তাই সেটি দিয়েই শুরু করুন। নিজের কোনো প্রকল্পে দরকার হলে Prisma বা MongoDB পড়ে নিন।
+কোর্সে SQL-এর পরে Drizzle ব্যবহার করা হয়। নিজের কোনো প্রকল্পে দরকার হলে Prisma বা MongoDB পড়ে নিন।
 
 **চতুর্থ ধাপে যাওয়ার আগে নিশ্চিত হোন, আপনি:**
 
@@ -91,6 +92,7 @@ Express প্রকল্পটি JavaScript-এ লেখা, যাতে �
 - প্রতিটি কোর্সের বিক্রির তালিকা বানাতে পারেন, যেখানে একটিও বিক্রি না হওয়া কোর্সও থাকবে
 - কোনো তথ্য না হারিয়ে Migration দিয়ে নতুন কলাম যোগ করতে পারেন
 - অর্ডার নেওয়ার সময় Transaction কেন দরকার, তা বলতে পারেন
+- কোনো Query কেন ধীর, তা `EXPLAIN` দিয়ে খুঁজে বের করতে পারেন
 
 ## ধাপ ৪: সবার জন্য প্রকাশ
 <!-- id: going-live -->
@@ -122,7 +124,7 @@ Express প্রকল্পটি JavaScript-এ লেখা, যাতে �
 ## কোর্সের প্রতিটি মডিউল
 <!-- id: course-modules -->
 
-কোর্সের কোনো বিষয় এই রিপোজিটরির কোথায় আছে, তা এই তালিকা থেকে খুঁজে নিন। কোর্সে মোট ৫৮টি মডিউল আছে। এর মধ্যে ছয়টিতে (৪, ১০, ১৭, ২৮, ৩৭ ও ৫৩) নতুন কিছু শেখানো হয় না, নিজে কাজ করে জমা দিতে হয়। বাকি ৫২টির মধ্যে ১২টি এখানে ভালোভাবে ব্যাখ্যা করা হয়েছে, ১৩টি আংশিকভাবে আছে এবং ২৭টি এখনো নেই।
+কোর্সের কোনো বিষয় এই রিপোজিটরির কোথায় আছে, তা এই তালিকা থেকে খুঁজে নিন। কোর্সে মোট ৫৮টি মডিউল আছে। এর মধ্যে ছয়টিতে (৪, ১০, ১৭, ২৮, ৩৭ ও ৫৩) নতুন কিছু শেখানো হয় না, নিজে কাজ করে জমা দিতে হয়। বাকি ৫২টির মধ্যে ১৯টি এখানে ভালোভাবে ব্যাখ্যা করা হয়েছে, ৮টি আংশিকভাবে আছে এবং ২৫টি এখনো নেই।
 
 - **আছে:** মূল ধারণাগুলো এখানে ব্যাখ্যা করা হয়েছে।
 - **আংশিক:** কিছু ধারণা আছে। কী বাকি, তা শেষ কলামে লেখা আছে।
@@ -143,19 +145,19 @@ Express প্রকল্পটি JavaScript-এ লেখা, যাতে �
 | ৫. Node.js যেভাবে কাজ করে | আংশিক | [REST-এর মূল কথা](06-node-express/CONCEPTS.bn.md#rest-এর-মূল-কথা), [Event Loop](03-javascript/CONCEPTS.bn.md#event-loop), [Promise](03-javascript/CONCEPTS.bn.md#promise), [fetch-এর সঙ্গে async/await](03-javascript/CONCEPTS.bn.md#fetch-এর-সঙ্গে-asyncawait), [try/catch দিয়ে ত্রুটি সামলানো](03-javascript/CONCEPTS.bn.md#trycatch-দিয়ে-ত্রুটি-সামলানো), [ES Module](03-javascript/CONCEPTS.bn.md#es-module) | CommonJS, npm ও `package.json`: [Node.js-এর নির্দেশিকা](https://nodejs.org/learn) |
 | ৬. Framework ছাড়া সার্ভার | আংশিক | [Environment Variable](06-node-express/CONCEPTS.bn.md#environment-variable) | ফাইল, Stream, সাধারণ HTTP সার্ভার, ত্রুটি খোঁজা: [Node.js-এর নির্দেশিকা](https://nodejs.org/learn) |
 | ৭. Express | আছে | [Express App ও Router](06-node-express/CONCEPTS.bn.md#express-app-ও-router), [Route Params, Query ও Body](06-node-express/CONCEPTS.bn.md#route-params-query-ও-body), [নিজস্ব Middleware](06-node-express/CONCEPTS.bn.md#নিজস্ব-middleware), [HTTP Status Code](06-node-express/CONCEPTS.bn.md#http-status-code), [API পরীক্ষা](06-node-express/CONCEPTS.bn.md#api-পরীক্ষা) | TypeScript-এ লেখা Express প্রকল্প, তবে [Docker](12-docker/README.bn.md) অংশে ছোট একটি আছে |
-| ৮. Node.js থেকে PostgreSQL | আংশিক | শুধু কোড আছে: [SQL দিয়ে টেবিল](12-docker/db/init.sql) ও [নিরাপদ Query](12-docker/api/src/shop.ts) | SQL-এর পাঠ: [PostgreSQL-এর নির্দেশিকা](https://www.postgresql.org/docs/current/tutorial.html) |
+| ৮. Node.js থেকে PostgreSQL | আছে | [টেবিল, সারি ও কলাম](14-postgresql/CONCEPTS.bn.md#টেবিল-সারি-ও-কলাম), [Data Type](14-postgresql/CONCEPTS.bn.md#data-type), [SELECT, WHERE ও ORDER BY](14-postgresql/CONCEPTS.bn.md#select-where-ও-order-by), [INSERT, UPDATE ও DELETE](14-postgresql/CONCEPTS.bn.md#insert-update-ও-delete), [Node.js থেকে Pool ও নিরাপদ Query](14-postgresql/CONCEPTS.bn.md#nodejs-থেকে-pool-ও-নিরাপদ-query) | PostgreSQL ব্যবহার করে এমন একটি Express API |
 | ৯. গোছানো কোডের গঠন | আংশিক | [Service Layer](06-node-express/CONCEPTS.bn.md#service-layer), [এক জায়গায় ত্রুটি সামলানোর Middleware](06-node-express/CONCEPTS.bn.md#এক-জায়গায়-ত্রুটি-সামলানোর-middleware), [তথ্য যাচাই (Input Validation)](06-node-express/CONCEPTS.bn.md#তথ্য-যাচাই-input-validation) | SOLID, [Zod](https://zod.dev/), API-এর নথি |
 
 ### তৃতীয় মিশন: ডেটাবেসের নকশা
 
 | মডিউল | এখানে আছে? | যা পড়বেন | যা এখানে নেই |
 |---|---|---|---|
-| ১১. Relational Model | আংশিক | [Relation তৈরি করা](11-drizzle-orm/CONCEPTS.bn.md#relation-তৈরি-করা), [One-to-One, One-to-Many ও Many-to-Many Relation](10-prisma-orm/CONCEPTS.bn.md#one-to-one-one-to-many-ও-many-to-many-relation) | নানা ধরনের Key, ER Diagram |
-| ১২. Normalization | এখনো নেই | – | 1NF থেকে 3NF পর্যন্ত |
-| ১৩. টেবিল ও তার নিয়ম | আংশিক | [Schema তৈরি করা](11-drizzle-orm/CONCEPTS.bn.md#schema-তৈরি-করা), [Drizzle Kit ও Migration](11-drizzle-orm/CONCEPTS.bn.md#drizzle-kit-ও-migration) | `psql`, ব্যবহারকারী ও অনুমতি: [PostgreSQL-এর নথি](https://www.postgresql.org/docs/current/ddl.html) |
-| ১৪. তথ্য পড়া ও বদলানো | আংশিক | [Type-সহ Query](11-drizzle-orm/CONCEPTS.bn.md#type-সহ-query), [Filtering, Sorting ও Pagination](10-prisma-orm/CONCEPTS.bn.md#filtering-sorting-ও-pagination) | একই কাজ সরাসরি SQL-এ: [PostgreSQL-এর নির্দেশিকা](https://www.postgresql.org/docs/current/tutorial-sql.html) |
-| ১৫. Join ও দলভিত্তিক হিসাব | আংশিক | [Join ও Aggregation](11-drizzle-orm/CONCEPTS.bn.md#join-ও-aggregation) | তারিখ, Right Join, Full Join ও Cross Join |
-| ১৬. উন্নত SQL | এখনো নেই | শুধু Index, তা-ও MongoDB-র জন্য: [Indexing ও Query-র গতি](09-mongodb/CONCEPTS.bn.md#indexing-ও-query-র-গতি) | Subquery, View, Function, Trigger: [PostgreSQL-এর নথি](https://www.postgresql.org/docs/current/plpgsql.html) |
+| ১১. Relational Model | আছে | [টেবিল, সারি ও কলাম](14-postgresql/CONCEPTS.bn.md#টেবিল-সারি-ও-কলাম), [Primary, Candidate ও Foreign Key](14-postgresql/CONCEPTS.bn.md#primary-candidate-ও-foreign-key), [ER Diagram](14-postgresql/CONCEPTS.bn.md#er-diagram) | – |
+| ১২. Normalization | আছে | [Normalization](14-postgresql/CONCEPTS.bn.md#normalization), [ER Diagram](14-postgresql/CONCEPTS.bn.md#er-diagram), [PostgreSQL ও psql](14-postgresql/CONCEPTS.bn.md#postgresql-ও-psql) | – |
+| ১৩. টেবিল ও তার নিয়ম | আছে | [PostgreSQL ও psql](14-postgresql/CONCEPTS.bn.md#postgresql-ও-psql), [Data Type](14-postgresql/CONCEPTS.bn.md#data-type), [Constraint](14-postgresql/CONCEPTS.bn.md#constraint), [Role ও Privilege](14-postgresql/CONCEPTS.bn.md#role-ও-privilege) | ধাপে ধাপে pgAdmin-এর ব্যবহার: [pgAdmin-এর নির্দেশিকা](https://www.pgadmin.org/docs/pgadmin4/latest/getting_started.html) |
+| ১৪. তথ্য পড়া ও বদলানো | আছে | [SELECT, WHERE ও ORDER BY](14-postgresql/CONCEPTS.bn.md#select-where-ও-order-by), [NULL ও COALESCE](14-postgresql/CONCEPTS.bn.md#null-ও-coalesce), [INSERT, UPDATE ও DELETE](14-postgresql/CONCEPTS.bn.md#insert-update-ও-delete), [ALTER TABLE](14-postgresql/CONCEPTS.bn.md#alter-table) | – |
+| ১৫. Join ও দলভিত্তিক হিসাব | আছে | [তারিখ ও Time Zone](14-postgresql/CONCEPTS.bn.md#তারিখ-ও-time-zone), [GROUP BY ও HAVING](14-postgresql/CONCEPTS.bn.md#group-by-ও-having), [সম্পর্কযুক্ত সারি মোছা](14-postgresql/CONCEPTS.bn.md#সম্পর্কযুক্ত-সারি-মোছা), [Join](14-postgresql/CONCEPTS.bn.md#join) | – |
+| ১৬. উন্নত SQL | আছে | [Subquery ও WITH](14-postgresql/CONCEPTS.bn.md#subquery-ও-with), [View](14-postgresql/CONCEPTS.bn.md#view), [Function ও Procedure](14-postgresql/CONCEPTS.bn.md#function-ও-procedure), [Trigger](14-postgresql/CONCEPTS.bn.md#trigger), [Index ও EXPLAIN](14-postgresql/CONCEPTS.bn.md#index-ও-explain) | – |
 
 ### চতুর্থ মিশন: একটি পূর্ণাঙ্গ পণ্য
 
@@ -169,7 +171,7 @@ Express প্রকল্পটি JavaScript-এ লেখা, যাতে �
 | ২৩. ভূমিকা ও সুরক্ষিত Route | আংশিক | [নিজস্ব Middleware](06-node-express/CONCEPTS.bn.md#নিজস্ব-middleware)। কর্মীদের Route-গুলো [একটি অভিন্ন গোপন কী](06-node-express/src/middlewares/require-api-key.js) দিয়ে সুরক্ষিত। | ব্যবহারকারীর ভূমিকা, Refresh Token, নতুন পাসওয়ার্ড |
 | ২৪. দল ও Workspace | এখনো নেই | – | আমন্ত্রণ ও দলের ভেতরে কার কী অধিকার |
 | ২৫. ফাইল | এখনো নেই | – | আপলোড ও অনলাইনে ফাইল রাখা: [OWASP-এর নির্দেশিকা](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) |
-| ২৬. খোঁজা, বাছাই ও পৃষ্ঠা ভাগ | আছে | [Pagination](06-node-express/CONCEPTS.bn.md#pagination), [Type-সহ Query](11-drizzle-orm/CONCEPTS.bn.md#type-সহ-query), [Filtering, Sorting ও Pagination](10-prisma-orm/CONCEPTS.bn.md#filtering-sorting-ও-pagination) | ধীর Query খুঁজে বের করা: [PostgreSQL-এর নথি](https://www.postgresql.org/docs/current/using-explain.html) |
+| ২৬. খোঁজা, বাছাই ও পৃষ্ঠা ভাগ | আছে | [Pagination](06-node-express/CONCEPTS.bn.md#pagination), [Type-সহ Query](11-drizzle-orm/CONCEPTS.bn.md#type-সহ-query), [Filtering, Sorting ও Pagination](10-prisma-orm/CONCEPTS.bn.md#filtering-sorting-ও-pagination), [Index ও EXPLAIN](14-postgresql/CONCEPTS.bn.md#index-ও-explain) | – |
 | ২৭. বাস্তব ব্যবহারের ব্যাকএন্ড | আংশিক | [Transaction](11-drizzle-orm/CONCEPTS.bn.md#transaction), [CORS](06-node-express/CONCEPTS.bn.md#cors), [এক জায়গায় ত্রুটি সামলানোর Middleware](06-node-express/CONCEPTS.bn.md#এক-জায়গায়-ত্রুটি-সামলানোর-middleware), [নিজে থেকে তৈরি Swagger নির্দেশিকা](07-python-fastapi/CONCEPTS.bn.md#নিজে-থেকে-তৈরি-swagger-নির্দেশিকা) | অনুরোধের সীমা, Helmet, নজরদারি: [Express-এর নির্দেশিকা](https://expressjs.com/en/advanced/best-practice-security/) |
 | ২৯ থেকে ৩৬. Next.js দিয়ে ফ্রন্টএন্ড | এখনো নেই | – | পৃষ্ঠা, লগইন, ড্যাশবোর্ড, ফর্ম, টেবিল, চার্ট: [Next.js-এর কোর্স](https://nextjs.org/learn) |
 

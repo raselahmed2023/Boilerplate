@@ -15,7 +15,7 @@ There are four steps. Each one uses a few projects from this repository:
 |---|---|---|---|
 | [1](#step-1-web-basics) | Build a page that people can use | [HTML](01-html/README.md), [CSS](02-css/README.md), [JavaScript](03-javascript/README.md), [Git and GitHub](13-git-github/README.md) | Before module 1 |
 | [2](#step-2-typescript-and-apis) | Write safer code, and build a server | [TypeScript](04-typescript/README.md), [Node.js + Express](06-node-express/README.md) | 1 to 10 |
-| [3](#step-3-databases) | Keep data and get it back | [Drizzle ORM](11-drizzle-orm/README.md), [Prisma ORM](10-prisma-orm/README.md), [MongoDB](09-mongodb/README.md) | 11 to 19 |
+| [3](#step-3-databases) | Keep data and get it back | [PostgreSQL](14-postgresql/README.md), [Drizzle ORM](11-drizzle-orm/README.md), [Prisma ORM](10-prisma-orm/README.md), [MongoDB](09-mongodb/README.md) | 11 to 19 |
 | [4](#step-4-going-live) | Run and test it the same way everywhere | [Docker](12-docker/README.md), [Git and GitHub](13-git-github/README.md) | 38 to 44 |
 
 In every project, do the same four things:
@@ -75,15 +75,16 @@ The Express project is written in JavaScript, so that you can look at the server
 ## Step 3: Databases
 <!-- id: databases -->
 
-You need a little SQL first: `SELECT`, `INSERT`, `UPDATE`, `DELETE` and `JOIN`. This repository doesn't teach it yet. The [SQL chapter of PostgreSQL's tutorial](https://www.postgresql.org/docs/current/tutorial-sql.html) is short and enough to begin.
+Begin with plain SQL. Tools like Drizzle and Prisma write it for you later, but you have to understand what they write.
 
 | Order | Project | Learn these ideas first |
 |---|---|---|
-| 1 | [Drizzle ORM](11-drizzle-orm/README.md) | [Schema Definition](11-drizzle-orm/CONCEPTS.md#schema-definition), [Drizzle Kit and Migrations](11-drizzle-orm/CONCEPTS.md#drizzle-kit-and-migrations), [Joins and Aggregations](11-drizzle-orm/CONCEPTS.md#joins-and-aggregations), [Transactions](11-drizzle-orm/CONCEPTS.md#transactions) |
-| 2 | [Prisma ORM](10-prisma-orm/README.md) | [What an ORM Is](10-prisma-orm/CONCEPTS.md#what-an-orm-is), [One-to-One, One-to-Many and Many-to-Many Relations](10-prisma-orm/CONCEPTS.md#one-to-one-one-to-many-and-many-to-many-relations), [include and select](10-prisma-orm/CONCEPTS.md#include-and-select) |
-| 3 | [MongoDB](09-mongodb/README.md) | [NoSQL and the Document Model](09-mongodb/CONCEPTS.md#nosql-and-the-document-model), [Embedding vs Referencing](09-mongodb/CONCEPTS.md#embedding-vs-referencing), [Aggregation Pipeline](09-mongodb/CONCEPTS.md#aggregation-pipeline) |
+| 1 | [PostgreSQL](14-postgresql/README.md) | [Tables, Rows and Columns](14-postgresql/CONCEPTS.md#tables-rows-and-columns), [Primary, Candidate and Foreign Keys](14-postgresql/CONCEPTS.md#primary-candidate-and-foreign-keys), [SELECT, WHERE and ORDER BY](14-postgresql/CONCEPTS.md#select-where-and-order-by), [ER Diagrams](14-postgresql/CONCEPTS.md#er-diagrams), [Joins](14-postgresql/CONCEPTS.md#joins) |
+| 2 | [Drizzle ORM](11-drizzle-orm/README.md) | [Schema Definition](11-drizzle-orm/CONCEPTS.md#schema-definition), [Drizzle Kit and Migrations](11-drizzle-orm/CONCEPTS.md#drizzle-kit-and-migrations), [Joins and Aggregations](11-drizzle-orm/CONCEPTS.md#joins-and-aggregations), [Transactions](11-drizzle-orm/CONCEPTS.md#transactions) |
+| 3 | [Prisma ORM](10-prisma-orm/README.md) | [What an ORM Is](10-prisma-orm/CONCEPTS.md#what-an-orm-is), [One-to-One, One-to-Many and Many-to-Many Relations](10-prisma-orm/CONCEPTS.md#one-to-one-one-to-many-and-many-to-many-relations), [include and select](10-prisma-orm/CONCEPTS.md#include-and-select) |
+| 4 | [MongoDB](09-mongodb/README.md) | [NoSQL and the Document Model](09-mongodb/CONCEPTS.md#nosql-and-the-document-model), [Embedding vs Referencing](09-mongodb/CONCEPTS.md#embedding-vs-referencing), [Aggregation Pipeline](09-mongodb/CONCEPTS.md#aggregation-pipeline) |
 
-The course uses Drizzle, so start there. Read Prisma or MongoDB when a project of yours needs it.
+The course continues with Drizzle after SQL. Read Prisma or MongoDB when a project of yours needs it.
 
 **You are ready for step 4 when you can:**
 
@@ -91,6 +92,7 @@ The course uses Drizzle, so start there. Read Prisma or MongoDB when a project o
 - list every course with its sales, including those that nobody bought
 - add a column with a migration without losing data
 - say why placing an order needs a transaction
+- find out with `EXPLAIN` why a query is slow
 
 ## Step 4: Going live
 <!-- id: going-live -->
@@ -122,7 +124,7 @@ These projects aren't part of the course, and you can skip them:
 ## The course, module by module
 <!-- id: course-modules -->
 
-Use this list to find a course topic in this repository. The course has 58 modules, and six of them are assignments (4, 10, 17, 28, 37 and 53). Of the other 52, this repository explains 12 well, covers 13 in part and doesn't have 27 yet.
+Use this list to find a course topic in this repository. The course has 58 modules, and six of them are assignments (4, 10, 17, 28, 37 and 53). Of the other 52, this repository explains 19 well, covers 8 in part and doesn't have 25 yet.
 
 - **Yes:** the main ideas are explained here.
 - **Partly:** some of them are. The last column says what is missing.
@@ -143,19 +145,19 @@ Use this list to find a course topic in this repository. The course has 58 modul
 | 5. How Node.js works | Partly | [REST Basics](06-node-express/CONCEPTS.md#rest-basics), [Event Loop](03-javascript/CONCEPTS.md#event-loop), [Promises](03-javascript/CONCEPTS.md#promises), [async/await with fetch](03-javascript/CONCEPTS.md#asyncawait-with-fetch), [try/catch Error Handling](03-javascript/CONCEPTS.md#trycatch-error-handling), [ES Modules](03-javascript/CONCEPTS.md#es-modules) | CommonJS, npm and `package.json`: [Node.js guide](https://nodejs.org/learn) |
 | 6. A server without a framework | Partly | [Environment Variables](06-node-express/CONCEPTS.md#environment-variables) | Files, streams, a plain HTTP server, debugging: [Node.js guide](https://nodejs.org/learn) |
 | 7. Express | Yes | [Express App and Router](06-node-express/CONCEPTS.md#express-app-and-router), [Route Params, Query and Body](06-node-express/CONCEPTS.md#route-params-query-and-body), [Custom Middleware](06-node-express/CONCEPTS.md#custom-middleware), [HTTP Status Codes](06-node-express/CONCEPTS.md#http-status-codes), [API Testing](06-node-express/CONCEPTS.md#api-testing) | An Express project in TypeScript, apart from the small one in [Docker](12-docker/README.md) |
-| 8. PostgreSQL from Node.js | Partly | [Tables in SQL](12-docker/db/init.sql) and [safe queries](12-docker/api/src/shop.ts), as code only | Lessons about SQL: [PostgreSQL tutorial](https://www.postgresql.org/docs/current/tutorial.html) |
+| 8. PostgreSQL from Node.js | Yes | [Tables, Rows and Columns](14-postgresql/CONCEPTS.md#tables-rows-and-columns), [Data Types](14-postgresql/CONCEPTS.md#data-types), [SELECT, WHERE and ORDER BY](14-postgresql/CONCEPTS.md#select-where-and-order-by), [INSERT, UPDATE and DELETE](14-postgresql/CONCEPTS.md#insert-update-and-delete), [Pools and Safe Queries from Node.js](14-postgresql/CONCEPTS.md#pools-and-safe-queries-from-nodejs) | An Express API that uses PostgreSQL |
 | 9. Clean architecture | Partly | [Service Layer](06-node-express/CONCEPTS.md#service-layer), [Centralized Error-Handling Middleware](06-node-express/CONCEPTS.md#centralized-error-handling-middleware), [Input Validation](06-node-express/CONCEPTS.md#input-validation) | SOLID, [Zod](https://zod.dev/), API documentation |
 
 ### Mission 3: Database design
 
 | Module | Here? | Read | Missing |
 |---|---|---|---|
-| 11. The relational model | Partly | [Defining Relations](11-drizzle-orm/CONCEPTS.md#defining-relations), [One-to-One, One-to-Many and Many-to-Many Relations](10-prisma-orm/CONCEPTS.md#one-to-one-one-to-many-and-many-to-many-relations) | Kinds of keys, ER diagrams |
-| 12. Normalisation | Not yet | – | From 1NF to 3NF |
-| 13. Tables and rules | Partly | [Schema Definition](11-drizzle-orm/CONCEPTS.md#schema-definition), [Drizzle Kit and Migrations](11-drizzle-orm/CONCEPTS.md#drizzle-kit-and-migrations) | `psql`, users and permissions: [PostgreSQL manual](https://www.postgresql.org/docs/current/ddl.html) |
-| 14. Reading and changing data | Partly | [Type-Safe Queries](11-drizzle-orm/CONCEPTS.md#type-safe-queries), [Filtering, Sorting and Pagination](10-prisma-orm/CONCEPTS.md#filtering-sorting-and-pagination) | The same in plain SQL: [PostgreSQL tutorial](https://www.postgresql.org/docs/current/tutorial-sql.html) |
-| 15. Joins and groups | Partly | [Joins and Aggregations](11-drizzle-orm/CONCEPTS.md#joins-and-aggregations) | Dates, right, full and cross joins |
-| 16. Advanced SQL | Not yet | Only indexes, and for MongoDB: [Indexing and Query Performance](09-mongodb/CONCEPTS.md#indexing-and-query-performance) | Subqueries, views, functions, triggers: [PostgreSQL manual](https://www.postgresql.org/docs/current/plpgsql.html) |
+| 11. The relational model | Yes | [Tables, Rows and Columns](14-postgresql/CONCEPTS.md#tables-rows-and-columns), [Primary, Candidate and Foreign Keys](14-postgresql/CONCEPTS.md#primary-candidate-and-foreign-keys), [ER Diagrams](14-postgresql/CONCEPTS.md#er-diagrams) | – |
+| 12. Normalization | Yes | [Normalization](14-postgresql/CONCEPTS.md#normalization), [ER Diagrams](14-postgresql/CONCEPTS.md#er-diagrams), [PostgreSQL and psql](14-postgresql/CONCEPTS.md#postgresql-and-psql) | – |
+| 13. Tables and rules | Yes | [PostgreSQL and psql](14-postgresql/CONCEPTS.md#postgresql-and-psql), [Data Types](14-postgresql/CONCEPTS.md#data-types), [Constraints](14-postgresql/CONCEPTS.md#constraints), [Roles and Privileges](14-postgresql/CONCEPTS.md#roles-and-privileges) | pgAdmin step by step: [pgAdmin's guide](https://www.pgadmin.org/docs/pgadmin4/latest/getting_started.html) |
+| 14. Reading and changing data | Yes | [SELECT, WHERE and ORDER BY](14-postgresql/CONCEPTS.md#select-where-and-order-by), [NULL and COALESCE](14-postgresql/CONCEPTS.md#null-and-coalesce), [INSERT, UPDATE and DELETE](14-postgresql/CONCEPTS.md#insert-update-and-delete), [ALTER TABLE](14-postgresql/CONCEPTS.md#alter-table) | – |
+| 15. Joins and groups | Yes | [Dates and Time Zones](14-postgresql/CONCEPTS.md#dates-and-time-zones), [GROUP BY and HAVING](14-postgresql/CONCEPTS.md#group-by-and-having), [Deleting Related Rows](14-postgresql/CONCEPTS.md#deleting-related-rows), [Joins](14-postgresql/CONCEPTS.md#joins) | – |
+| 16. Advanced SQL | Yes | [Subqueries and WITH](14-postgresql/CONCEPTS.md#subqueries-and-with), [Views](14-postgresql/CONCEPTS.md#views), [Functions and Procedures](14-postgresql/CONCEPTS.md#functions-and-procedures), [Triggers](14-postgresql/CONCEPTS.md#triggers), [Indexes and EXPLAIN](14-postgresql/CONCEPTS.md#indexes-and-explain) | – |
 
 ### Mission 4: A complete product
 
@@ -169,7 +171,7 @@ Use this list to find a course topic in this repository. The course has 58 modul
 | 23. Roles and protected routes | Partly | [Custom Middleware](06-node-express/CONCEPTS.md#custom-middleware). The staff routes use [one shared key](06-node-express/src/middlewares/require-api-key.js). | Roles, refresh tokens, a new password |
 | 24. Teams and workspaces | Not yet | – | Invitations, and rights inside a team |
 | 25. Files | Not yet | – | Uploads and cloud storage: [OWASP guide](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) |
-| 26. Search, filters and pages | Yes | [Pagination](06-node-express/CONCEPTS.md#pagination), [Type-Safe Queries](11-drizzle-orm/CONCEPTS.md#type-safe-queries), [Filtering, Sorting and Pagination](10-prisma-orm/CONCEPTS.md#filtering-sorting-and-pagination) | Finding slow queries: [PostgreSQL manual](https://www.postgresql.org/docs/current/using-explain.html) |
+| 26. Search, filters and pages | Yes | [Pagination](06-node-express/CONCEPTS.md#pagination), [Type-Safe Queries](11-drizzle-orm/CONCEPTS.md#type-safe-queries), [Filtering, Sorting and Pagination](10-prisma-orm/CONCEPTS.md#filtering-sorting-and-pagination), [Indexes and EXPLAIN](14-postgresql/CONCEPTS.md#indexes-and-explain) | – |
 | 27. A backend for real use | Partly | [Transactions](11-drizzle-orm/CONCEPTS.md#transactions), [CORS](06-node-express/CONCEPTS.md#cors), [Centralized Error-Handling Middleware](06-node-express/CONCEPTS.md#centralized-error-handling-middleware), [Automatic Swagger Documentation](07-python-fastapi/CONCEPTS.md#automatic-swagger-documentation) | Rate limits, Helmet, monitoring: [Express guide](https://expressjs.com/en/advanced/best-practice-security/) |
 | 29 to 36. Frontend with Next.js | Not yet | – | Pages, login, dashboards, forms, tables, charts: [Next.js course](https://nextjs.org/learn) |
 

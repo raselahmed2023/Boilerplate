@@ -50,14 +50,15 @@
 
 | শব্দ | সহজ অর্থ | বিস্তারিত |
 |---|---|---|
+| **SQL** | Relational ডেটাবেসের কাছে কিছু চাওয়ার ভাষা। | [টেবিল, সারি ও কলাম](14-postgresql/CONCEPTS.bn.md#টেবিল-সারি-ও-কলাম) |
 | **Schema** | তথ্যের নকশা: কোন কোন টেবিল আছে এবং কোন কলামে কী থাকবে। | [Schema তৈরি করা](11-drizzle-orm/CONCEPTS.bn.md#schema-তৈরি-করা) |
-| **Primary Key** | যে মান শুধু একটি সারিরই থাকে, সাধারণত তার `id`। | [Model](10-prisma-orm/CONCEPTS.bn.md#model) |
-| **Foreign Key** | যে কলামে অন্য টেবিলের কোনো সারির Key লেখা থাকে। | [One-to-One, One-to-Many ও Many-to-Many Relation](10-prisma-orm/CONCEPTS.bn.md#one-to-one-one-to-many-ও-many-to-many-relation) |
+| **Primary Key** | যে মান শুধু একটি সারিরই থাকে, সাধারণত তার `id`। | [Primary, Candidate ও Foreign Key](14-postgresql/CONCEPTS.bn.md#primary-candidate-ও-foreign-key) |
+| **Foreign Key** | যে কলামে অন্য টেবিলের কোনো সারির Key লেখা থাকে। | [Primary, Candidate ও Foreign Key](14-postgresql/CONCEPTS.bn.md#primary-candidate-ও-foreign-key) |
 | **Migration** | ডেটাবেসকে এক সংস্করণ থেকে পরের সংস্করণে নেওয়ার জন্য লিখে রাখা একটি ধাপ। | [Drizzle Kit ও Migration](11-drizzle-orm/CONCEPTS.bn.md#drizzle-kit-ও-migration) |
-| **Query** | ডেটাবেসকে করা প্রশ্ন, অথবা কিছু বদলানোর নির্দেশ। | [Type-সহ Query](11-drizzle-orm/CONCEPTS.bn.md#type-সহ-query) |
-| **Join** | পরস্পর সম্পর্কিত দুটি টেবিলের সারি একসঙ্গে মেলানো। | [Join ও Aggregation](11-drizzle-orm/CONCEPTS.bn.md#join-ও-aggregation) |
-| **Transaction** | কয়েকটি পরিবর্তন, যা হয় সবগুলো একসঙ্গে সফল হয়, নয়তো একটিও হয় না। | [Transaction](11-drizzle-orm/CONCEPTS.bn.md#transaction) |
-| **Index** | সাজানো একটি তালিকা, যা দেখে ডেটাবেস দ্রুত তথ্য খুঁজে পায়। | [Indexing ও Query-র গতি](09-mongodb/CONCEPTS.bn.md#indexing-ও-query-র-গতি) |
+| **Query** | ডেটাবেসকে করা প্রশ্ন, অথবা কিছু বদলানোর নির্দেশ। | [SELECT, WHERE ও ORDER BY](14-postgresql/CONCEPTS.bn.md#select-where-ও-order-by) |
+| **Join** | পরস্পর সম্পর্কিত দুটি টেবিলের সারি একসঙ্গে মেলানো। | [Join](14-postgresql/CONCEPTS.bn.md#join) |
+| **Transaction** | কয়েকটি পরিবর্তন, যা হয় সবগুলো একসঙ্গে সফল হয়, নয়তো একটিও হয় না। | [Transaction ও Lock](14-postgresql/CONCEPTS.bn.md#transaction-ও-lock) |
+| **Index** | সাজানো একটি তালিকা, যা দেখে ডেটাবেস দ্রুত তথ্য খুঁজে পায়। | [Index ও EXPLAIN](14-postgresql/CONCEPTS.bn.md#index-ও-explain) |
 | **ORM** | এমন একটি লাইব্রেরি, যা টেবিলের সারিকে কোডের Object বানিয়ে দেয়। | [ORM কী](10-prisma-orm/CONCEPTS.bn.md#orm-কী) |
 | **Document** | MongoDB-তে রাখা একটি তথ্য, যা দেখতে JavaScript-এর Object-এর মতো। | [NoSQL ও Document Model](09-mongodb/CONCEPTS.bn.md#nosql-ও-document-model) |
 | **Seed** | নতুন ডেটাবেসে শুরুতেই রাখা নমুনা তথ্য। | [Seeding](10-prisma-orm/CONCEPTS.bn.md#seeding) |

@@ -4,7 +4,7 @@
 
 The data layer of a small school that sells online courses, written in TypeScript with [Drizzle](https://orm.drizzle.team/) and PostgreSQL. Students buy courses with a limited number of seats, and the school sees what sells.
 
-**Step 3 of the [learning path](../LEARNING-PATH.md#step-3-databases).** Read first: [Basic Types](../04-typescript/CONCEPTS.md#basic-types), [async/await with fetch](../03-javascript/CONCEPTS.md#asyncawait-with-fetch) and a little [SQL](https://www.postgresql.org/docs/current/tutorial-sql.html).
+**Step 3 of the [learning path](../LEARNING-PATH.md#step-3-databases).** Read first: [Basic Types](../04-typescript/CONCEPTS.md#basic-types), [async/await with fetch](../03-javascript/CONCEPTS.md#asyncawait-with-fetch) and the beginner topics of [PostgreSQL](../14-postgresql/README.md).
 
 ## How to run
 

@@ -50,14 +50,15 @@ Short meanings for the words you'll meet most often in this repository. Follow t
 
 | Word | In plain words | Learn more |
 |---|---|---|
+| **SQL** | The language you use to ask a relational database for something. | [Tables, Rows and Columns](14-postgresql/CONCEPTS.md#tables-rows-and-columns) |
 | **Schema** | The plan of your data: which tables there are and what each column holds. | [Schema Definition](11-drizzle-orm/CONCEPTS.md#schema-definition) |
-| **Primary key** | The value that belongs to one row only, usually its `id`. | [Models](10-prisma-orm/CONCEPTS.md#models) |
-| **Foreign key** | A column that holds the key of a row in another table. | [One-to-One, One-to-Many and Many-to-Many Relations](10-prisma-orm/CONCEPTS.md#one-to-one-one-to-many-and-many-to-many-relations) |
+| **Primary key** | The value that belongs to one row only, usually its `id`. | [Primary, Candidate and Foreign Keys](14-postgresql/CONCEPTS.md#primary-candidate-and-foreign-keys) |
+| **Foreign key** | A column that holds the key of a row in another table. | [Primary, Candidate and Foreign Keys](14-postgresql/CONCEPTS.md#primary-candidate-and-foreign-keys) |
 | **Migration** | A saved step that takes the database from one version to the next. | [Drizzle Kit and Migrations](11-drizzle-orm/CONCEPTS.md#drizzle-kit-and-migrations) |
-| **Query** | A question to the database, or an instruction to change something. | [Type-Safe Queries](11-drizzle-orm/CONCEPTS.md#type-safe-queries) |
-| **Join** | Combining the rows of two tables that belong together. | [Joins and Aggregations](11-drizzle-orm/CONCEPTS.md#joins-and-aggregations) |
-| **Transaction** | Several changes that all succeed together, or don't happen at all. | [Transactions](11-drizzle-orm/CONCEPTS.md#transactions) |
-| **Index** | A sorted list that helps the database find rows quickly. | [Indexing and Query Performance](09-mongodb/CONCEPTS.md#indexing-and-query-performance) |
+| **Query** | A question to the database, or an instruction to change something. | [SELECT, WHERE and ORDER BY](14-postgresql/CONCEPTS.md#select-where-and-order-by) |
+| **Join** | Combining the rows of two tables that belong together. | [Joins](14-postgresql/CONCEPTS.md#joins) |
+| **Transaction** | Several changes that all succeed together, or don't happen at all. | [Transactions and Locks](14-postgresql/CONCEPTS.md#transactions-and-locks) |
+| **Index** | A sorted list that helps the database find rows quickly. | [Indexes and EXPLAIN](14-postgresql/CONCEPTS.md#indexes-and-explain) |
 | **ORM** | A library that turns rows of a table into objects in your code. | [What an ORM Is](10-prisma-orm/CONCEPTS.md#what-an-orm-is) |
 | **Document** | One record in MongoDB, which looks like a JavaScript object. | [NoSQL and the Document Model](09-mongodb/CONCEPTS.md#nosql-and-the-document-model) |
 | **Seed** | Sample data that a new database starts with. | [Seeding](10-prisma-orm/CONCEPTS.md#seeding) |

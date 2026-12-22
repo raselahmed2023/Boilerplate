@@ -2,7 +2,7 @@
 
 [English](README.md) | [বাংলা](README.bn.md)
 
-Thirteen small, real projects that teach web development step by step: pages, servers, databases, containers and teamwork. Every idea is explained in English and in Bangla, with code from a working project such as an online shop's cart or its order API.
+Fourteen small, real projects that teach web development step by step: pages, servers, databases, containers and teamwork. Every idea is explained in English and in Bangla, with code from a working project such as an online shop's cart or its order API.
 
 ## Where to start
 
@@ -26,7 +26,8 @@ Learn them from top to bottom. Each one uses ideas from the ones above it.
 | | [Git and GitHub](13-git-github/README.md) | A team's workflow with branches, reviews and tests | `13-git-github` |
 | 2. TypeScript and APIs | [TypeScript](04-typescript/README.md) | Safe code for a shop's users and orders | `04-typescript` |
 | | [Node.js + Express](06-node-express/README.md) | An API that takes and manages orders | `06-node-express` |
-| 3. Databases | [Drizzle ORM](11-drizzle-orm/README.md) | A school's courses and orders in PostgreSQL | `11-drizzle-orm` |
+| 3. Databases | [PostgreSQL](14-postgresql/README.md) | A library's books, members and loans in plain SQL | `14-postgresql` |
+| | [Drizzle ORM](11-drizzle-orm/README.md) | A school's courses and orders in PostgreSQL | `11-drizzle-orm` |
 | | [Prisma ORM](10-prisma-orm/README.md) | A shop's users, products and orders in SQLite | `10-prisma-orm` |
 | | [MongoDB](09-mongodb/README.md) | A shop's products, orders and sales reports | `09-mongodb` |
 | 4. Going live | [Docker](12-docker/README.md) | An API and its database, started with one command | `12-docker` |

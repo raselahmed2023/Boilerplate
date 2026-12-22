@@ -1,0 +1,27 @@
+{
+  "name": "library-postgresql",
+  "version": "1.0.0",
+  "description": "A small library's database in plain SQL, with a PostgreSQL that needs no installation",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "setup": "node src/setup.ts",
+    "query": "node src/query.ts",
+    "start": "node src/main.ts",
+    "check": "tsc",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "typescript": "^7.1.2"
+  }
+}

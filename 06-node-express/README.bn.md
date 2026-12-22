@@ -99,4 +99,4 @@ curl http://localhost:4000/api/orders -H "Authorization: Bearer change-this-to-a
 
 ---
 
-**এরপর পড়ুন:** [Drizzle ORM](../11-drizzle-orm/README.bn.md), অথবা [শেখার পথ](../LEARNING-PATH.bn.md) পৃষ্ঠায় ফিরে যান।
+**এরপর পড়ুন:** [PostgreSQL](../14-postgresql/README.bn.md), অথবা [শেখার পথ](../LEARNING-PATH.bn.md) পৃষ্ঠায় ফিরে যান।
