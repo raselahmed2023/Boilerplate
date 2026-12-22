@@ -1,0 +1,5 @@
+# Store every text file with the same line endings, on Windows too
+* text=auto
+
+# These must keep Linux line endings, or they won't run
+*.sh text eol=lf

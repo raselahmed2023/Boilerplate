@@ -1,0 +1,18 @@
+# Secrets: commit .env.example, never the real values
+.env
+.env.*
+!.env.example
+
+# Installed packages and build output
+node_modules/
+dist/
+coverage/
+
+# Logs
+*.log
+
+# Files from the operating system and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

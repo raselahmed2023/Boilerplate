@@ -1,0 +1,14 @@
+{
+  "name": "shop-delivery",
+  "version": "1.0.0",
+  "description": "A tiny project that shows a team workflow",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
