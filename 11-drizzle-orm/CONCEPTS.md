@@ -4,6 +4,12 @@
 
 Drizzle lets you write SQL queries in TypeScript, and it knows the type of every result. These concepts come from the data layer of a small school that sells online courses with a limited number of seats. The database is PostgreSQL.
 
+<!-- contents -->
+**Beginner:** [SQL-First Approach](#sql-first-approach) · [Drizzle vs Prisma](#drizzle-vs-prisma) · [Schema Definition](#schema-definition) · [Drizzle Kit and Migrations](#drizzle-kit-and-migrations) · [Type-Safe Queries](#type-safe-queries)
+
+**Intermediate:** [Defining Relations](#defining-relations) · [Joins and Aggregations](#joins-and-aggregations) · [Relational Query API](#relational-query-api) · [Prepared Statements](#prepared-statements) · [Transactions](#transactions)
+<!-- /contents -->
+
 ## SQL-First Approach
 <!-- id: sql-first; level: beginner -->
 

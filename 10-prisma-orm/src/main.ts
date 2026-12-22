@@ -1,3 +1,4 @@
+// A complete example: uses each part once and prints the results.
 import { createDatabase, getDatabaseUrl } from "./database.ts";
 import { cancelOrder, placeOrder } from "./orders.ts";
 import { listProducts } from "./products.ts";

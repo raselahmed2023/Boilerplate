@@ -1,3 +1,4 @@
+// What an order looks like in MongoDB, and the rules for it.
 import mongoose from "mongoose";
 
 export const STATUSES = ["pending", "packed", "shipped", "delivered", "cancelled"];

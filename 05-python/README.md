@@ -4,6 +4,8 @@
 
 A command-line program that keeps a small shop's expenses and stock. It saves its records as JSON, imports and exports expenses as CSV, and shows clear reports. The program itself uses only Python's standard library.
 
+**A side route of the [learning path](../LEARNING-PATH.md#side-routes).** You only need to know how to open a terminal.
+
 ## How to run
 
 You need [Python](https://www.python.org/downloads/) 3.11 or newer.
@@ -52,6 +54,16 @@ python -m pytest
 
 If PowerShell refuses to run the activation script, skip that line and write `.venv\Scripts\python` instead of `python`.
 
+## Read the code in this order
+
+Follow what happens when you type `spend 350 transport`:
+
+1. [`shop_manager/cli.py`](shop_manager/cli.py), from the bottom up: `main()` reads what you typed, `build_parser()` knows every command, and `add_expense()` does the work.
+2. [`shop_manager/models.py`](shop_manager/models.py): what an expense is, and which amounts are allowed.
+3. [`shop_manager/storage.py`](shop_manager/storage.py): loads the records before the command and saves them after it.
+4. [`shop_manager/reports.py`](shop_manager/reports.py): turns the records into text for people.
+5. [`shop_manager/errors.py`](shop_manager/errors.py): the problems that the program can explain to you.
+
 ## Files
 
 | File | What it contains |
@@ -76,3 +88,7 @@ If PowerShell refuses to run the activation script, skip that line and write `.v
 
 1. Copy this folder and change the categories in `shop_manager/models.py`.
 2. To use a database, replace `load_records` and `save_records` in `storage.py`. The commands can stay as they are.
+
+---
+
+**Next:** [Python + FastAPI](../07-python-fastapi/README.md), or go back to the [learning path](../LEARNING-PATH.md).

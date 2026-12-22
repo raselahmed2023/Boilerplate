@@ -1,3 +1,4 @@
+// The rules for users: registering, changing and listing them.
 import { randomUUID } from "node:crypto";
 import { failure, success, type Result } from "../types/result.ts";
 import type { NewUser, PublicUser, User, UserChanges } from "../types/user.ts";

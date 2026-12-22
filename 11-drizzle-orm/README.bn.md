@@ -4,6 +4,8 @@
 
 এটি একটি ছোট শিক্ষাপ্রতিষ্ঠানের তথ্য সংরক্ষণের অংশ, যারা অনলাইনে কোর্স বিক্রি করে। TypeScript, [Drizzle](https://orm.drizzle.team/) ও PostgreSQL দিয়ে এটি লেখা। প্রতিটি কোর্সে আসন সীমিত। শিক্ষার্থীরা কোর্স কেনে, আর প্রতিষ্ঠান দেখতে পায় কোনটি কেমন বিক্রি হচ্ছে।
 
+**[শেখার পথের](../LEARNING-PATH.bn.md#ধাপ-৩-ডেটাবেস) তৃতীয় ধাপ।** আগে পড়ুন: [মৌলিক Type](../04-typescript/CONCEPTS.bn.md#মৌলিক-type), [fetch-এর সঙ্গে async/await](../03-javascript/CONCEPTS.bn.md#fetch-এর-সঙ্গে-asyncawait) এবং অল্প কিছু [SQL](https://www.postgresql.org/docs/current/tutorial-sql.html)।
+
 ## যেভাবে চালাবেন
 
 [Node.js](https://nodejs.org/) ২২.১৮ বা তার পরের সংস্করণ লাগবে। PostgreSQL আলাদা করে ইনস্টল করতে হবে না। শুরুতে এতে [PGlite](https://pglite.dev/) ব্যবহার করা হয়, যা Node.js-এর ভেতরেই চলা সত্যিকারের PostgreSQL। এর তথ্য থাকে `data/` ফোল্ডারে।
@@ -38,6 +40,15 @@ DATABASE_URL=postgres://USER:PASSWORD@localhost:5432/courses
 | `npm run check` | Type যাচাই করে |
 | `npm test` | মেমোরিতে থাকা ডেটাবেসে পরীক্ষাগুলো চালায় |
 
+## এই ক্রমে কোড পড়ুন
+
+1. [`src/db/schema.ts`](src/db/schema.ts): টেবিলগুলো ও তাদের সম্পর্ক। এখান থেকেই শুরু করুন, কারণ বাকি সবকিছু এগুলো ব্যবহার করে।
+2. [`drizzle/0000_init.sql`](drizzle/0000_init.sql): আগের ফাইলটি দেখে Drizzle Kit যে SQL লিখেছে। দুটি মিলিয়ে দেখুন।
+3. [`src/services/courses.ts`](src/services/courses.ts): সহজ Query, যা দিয়ে তথ্য খোঁজা, যোগ করা, বদলানো ও মোছা যায়।
+4. [`src/services/orders.ts`](src/services/orders.ts): এক Transaction-এর ভেতরে কয়েকটি পরিবর্তন।
+5. [`src/services/reports.ts`](src/services/reports.ts): Join ও মোট হিসাব।
+6. [`src/main.ts`](src/main.ts): সবগুলোকে একসঙ্গে কাজে লাগায়। `npm start`-এর ফলাফলের সঙ্গে মিলিয়ে দেখুন।
+
 ## ফাইলের তালিকা
 
 | ফাইল | যা আছে |
@@ -63,3 +74,7 @@ DATABASE_URL=postgres://USER:PASSWORD@localhost:5432/courses
 ## নিজের প্রকল্পে ব্যবহার করুন
 
 `drizzle.config.ts`, `src/db/client.ts` ও `src/db/migrate.ts` কপি করুন। `schema.ts` ফাইলে নিজের টেবিলগুলো লিখুন, `drizzle/`-এর পুরোনো ফাইলগুলো মুছে ফেলুন এবং `npm run generate` চালান। শুধু সত্যিকারের সার্ভার ব্যবহার করলে `client.ts` ও `package.json` থেকে PGlite বাদ দিন।
+
+---
+
+**এরপর পড়ুন:** [Prisma ORM](../10-prisma-orm/README.bn.md), অথবা [শেখার পথ](../LEARNING-PATH.bn.md) পৃষ্ঠায় ফিরে যান।

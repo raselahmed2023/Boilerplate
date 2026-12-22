@@ -1,3 +1,5 @@
+"""What a product looks like in an answer."""
+
 from app.schemas.common import ApiModel
 
 

@@ -1,3 +1,4 @@
+// Reads the database's address from .env.
 import dotenv from "dotenv";
 
 dotenv.config({ quiet: true });

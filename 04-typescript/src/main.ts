@@ -1,3 +1,4 @@
+// A complete example: registers a customer, reads an order from a file and moves it along.
 import { readFile } from "node:fs/promises";
 import { calculateTotal, describePayment, OrderService } from "./services/order-service.ts";
 import { UserService } from "./services/user-service.ts";

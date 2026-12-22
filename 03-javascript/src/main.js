@@ -1,3 +1,4 @@
+// The starting point: loads the shop's data, then connects the page, the cart and the buttons.
 import { fetchShopData, ApiError } from "./api/shop.js";
 import { createCart, fitToStock, CartError } from "./cart/cart.js";
 import { calculateTotals, findCoupon, getCartLines, CouponError } from "./cart/pricing.js";

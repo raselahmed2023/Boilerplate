@@ -4,6 +4,8 @@
 
 এখানে আছে একটি ছোট দোকানের API ও তার PostgreSQL ডেটাবেস, দুটি আলাদা Container-এ। একটিমাত্র কমান্ডেই দুটি তৈরি হয়ে চালু হয়ে যায়। API লেখা হয়েছে TypeScript-এ, আর Multi-Stage Build থাকায় এর Image আকারে ছোট।
 
+**[শেখার পথের](../LEARNING-PATH.bn.md#ধাপ-৪-সবার-জন্য-প্রকাশ) চতুর্থ ধাপ।** আগে পড়ুন: [REST-এর মূল কথা](../06-node-express/CONCEPTS.bn.md#rest-এর-মূল-কথা) এবং [Environment Variable](../06-node-express/CONCEPTS.bn.md#environment-variable)।
+
 ## যেভাবে চালাবেন
 
 [Docker Desktop](https://www.docker.com/products/docker-desktop/) লাগবে, আর Linux হলে Compose Plugin-সহ Docker Engine। Node.js বা PostgreSQL আলাদা করে লাগবে না।
@@ -48,6 +50,14 @@ docker compose down
 | `GET /api/products` | পণ্যের তালিকা দেখায় |
 | `POST /api/orders` | অর্ডার নেয় ও মজুত কমায় |
 
+## এই ক্রমে কোড পড়ুন
+
+1. [`docker-compose.yml`](docker-compose.yml): পুরো ব্যবস্থার ছবি। প্রথমে দুটি Service খুঁজে বের করুন, তারপর দেখুন কী দিয়ে এগুলো যুক্ত।
+2. [`api/Dockerfile`](api/Dockerfile): API কীভাবে ধাপে ধাপে একটি Image হয়ে ওঠে।
+3. [`db/init.sql`](db/init.sql): নতুন ডেটাবেসে শুরুতে যে টেবিল ও পণ্যগুলো থাকে।
+4. [`api/src/server.ts`](api/src/server.ts): ডেটাবেসের সঙ্গে যুক্ত হয়, API চালু করে এবং গুছিয়ে বন্ধ করে।
+5. [`api/src/app.ts`](api/src/app.ts), [`api/src/shop.ts`](api/src/shop.ts): ঠিকানাগুলো এবং সেগুলোর পেছনের SQL।
+
 ## ফাইলের তালিকা
 
 | ফাইল | যা আছে |
@@ -83,3 +93,7 @@ npm test
 ## নিজের প্রকল্পে ব্যবহার করুন
 
 `Dockerfile` ও `.dockerignore` নিজের `package.json`-এর পাশে কপি করুন, আর `docker-compose.yml` রাখুন তার এক ফোল্ডার ওপরে। শেষের `CMD`-তে নিজের শুরুর ফাইলের নাম দিন। সত্যিকারের সার্ভারে লম্বা একটি পাসওয়ার্ড দিন এবং API-র সামনে HTTPS-সহ একটি ওয়েব সার্ভার রাখুন।
+
+---
+
+**এরপর:** [শেখার পথ](../LEARNING-PATH.bn.md) পৃষ্ঠায় ফিরে যান।

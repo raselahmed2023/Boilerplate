@@ -1,3 +1,4 @@
+// What a product looks like in MongoDB, and the rules for it.
 import mongoose from "mongoose";
 
 export const CATEGORIES = ["bags", "home", "kitchen"];

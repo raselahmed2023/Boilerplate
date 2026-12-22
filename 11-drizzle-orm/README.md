@@ -4,6 +4,8 @@
 
 The data layer of a small school that sells online courses, written in TypeScript with [Drizzle](https://orm.drizzle.team/) and PostgreSQL. Students buy courses with a limited number of seats, and the school sees what sells.
 
+**Step 3 of the [learning path](../LEARNING-PATH.md#step-3-databases).** Read first: [Basic Types](../04-typescript/CONCEPTS.md#basic-types), [async/await with fetch](../03-javascript/CONCEPTS.md#asyncawait-with-fetch) and a little [SQL](https://www.postgresql.org/docs/current/tutorial-sql.html).
+
 ## How to run
 
 You need [Node.js](https://nodejs.org/) 22.18 or newer. You don't have to install PostgreSQL. By default the code uses [PGlite](https://pglite.dev/), a real PostgreSQL that runs inside Node.js and keeps its data in the `data/` folder.
@@ -38,6 +40,15 @@ DATABASE_URL=postgres://USER:PASSWORD@localhost:5432/courses
 | `npm run check` | Checks the types |
 | `npm test` | Runs the tests with a database in memory |
 
+## Read the code in this order
+
+1. [`src/db/schema.ts`](src/db/schema.ts): the tables and how they belong together. Start here, because everything else uses them.
+2. [`drizzle/0000_init.sql`](drizzle/0000_init.sql): the SQL that Drizzle Kit wrote from that file. Compare the two.
+3. [`src/services/courses.ts`](src/services/courses.ts): simple queries, to find, add, change and delete.
+4. [`src/services/orders.ts`](src/services/orders.ts): several changes in one transaction.
+5. [`src/services/reports.ts`](src/services/reports.ts): joins and totals.
+6. [`src/main.ts`](src/main.ts): calls all of them. Compare it with what `npm start` prints.
+
 ## Files
 
 | File | What it contains |
@@ -63,3 +74,7 @@ DATABASE_URL=postgres://USER:PASSWORD@localhost:5432/courses
 ## Use it in your project
 
 Copy `drizzle.config.ts`, `src/db/client.ts` and `src/db/migrate.ts`. Write your own tables in `schema.ts`, delete the old files in `drizzle/`, and run `npm run generate`. If you use only a real server, remove PGlite from `client.ts` and `package.json`.
+
+---
+
+**Next:** [Prisma ORM](../10-prisma-orm/README.md), or go back to the [learning path](../LEARNING-PATH.md).

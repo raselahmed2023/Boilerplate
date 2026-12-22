@@ -1,3 +1,4 @@
+// Registers users, and loads what a customer's page needs.
 import type { Database } from "./database.ts";
 
 export interface NewUser {

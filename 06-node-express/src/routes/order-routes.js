@@ -1,3 +1,4 @@
+// Connects the addresses under /api/orders to the code that answers them.
 import { Router } from "express";
 import { validate } from "../middlewares/validate.js";
 import { checkNewOrder, checkOrderQuery, checkStatusChange } from "../utils/validators.js";

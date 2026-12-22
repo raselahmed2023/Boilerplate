@@ -1,3 +1,4 @@
+// Works out the best sellers and the sales of each day.
 import { Order } from "../models/order.js";
 
 export async function bestSellers(limit = 5) {

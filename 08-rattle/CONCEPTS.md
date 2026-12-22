@@ -4,6 +4,12 @@
 
 Rattle is a research language from Anthropic. It looks like Rust, but you can also **prove** that your code does what you promise. These concepts come from a small crate that works out order totals and stock. Rattle is an unmaintained research preview for x86-64 Linux, so use it to learn and not for real shops.
 
+<!-- contents -->
+**Beginner:** [Crate Structure](#crate-structure) · [Rust-like Syntax](#rust-like-syntax) · [Borrow Checker](#borrow-checker) · [Linear, Drop and Copy Types](#linear-drop-and-copy-types) · [--unproved Mode vs Verified Builds](#--unproved-mode-vs-verified-builds)
+
+**Intermediate:** [Function Contracts](#function-contracts) · [AnTT Specifications](#antt-specifications) · [AnTT Proofs and Tactics](#antt-proofs-and-tactics) · [Proof Obligations](#proof-obligations) · [Verified unsafe Blocks](#verified-unsafe-blocks) · [Trait Laws and Named Impls](#trait-laws-and-named-impls)
+<!-- /contents -->
+
 ## Crate Structure
 <!-- id: crate-structure; level: beginner -->
 

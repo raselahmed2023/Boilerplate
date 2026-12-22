@@ -4,6 +4,12 @@
 
 Prisma থাকলে SQL না লিখে TypeScript-এর Type-সহ Method দিয়েই ডেটাবেসের কাজ করা যায়। এখানকার ধারণাগুলো একটি অনলাইন দোকানের তথ্য সংরক্ষণের কোড থেকে নেওয়া হয়েছে, যেখানে আছে ব্যবহারকারী, পণ্য ও অর্ডার।
 
+<!-- contents -->
+**প্রাথমিক স্তর:** [ORM কী](#orm-কী) · [schema.prisma ও Datasource](#schemaprisma-ও-datasource) · [Model](#model) · [Migration](#migration) · [Prisma Client দিয়ে CRUD](#prisma-client-দিয়ে-crud) · [Seeding](#seeding)
+
+**মধ্যম স্তর:** [One-to-One, One-to-Many ও Many-to-Many Relation](#one-to-one-one-to-many-ও-many-to-many-relation) · [Filtering, Sorting ও Pagination](#filtering-sorting-ও-pagination) · [Nested Write](#nested-write) · [include ও select](#include-ও-select) · [Transaction](#transaction) · [শুরু থেকে শেষ পর্যন্ত Type Safety](#শুরু-থেকে-শেষ-পর্যন্ত-type-safety)
+<!-- /contents -->
+
 ## ORM কী
 <!-- id: what-is-an-orm; level: beginner -->
 

@@ -4,6 +4,8 @@
 
 A small shop API and its PostgreSQL database, each in its own container. One command builds and starts both. The API is written in TypeScript and gets a small image through a multi-stage build.
 
+**Step 4 of the [learning path](../LEARNING-PATH.md#step-4-going-live).** Read first: [REST Basics](../06-node-express/CONCEPTS.md#rest-basics) and [Environment Variables](../06-node-express/CONCEPTS.md#environment-variables).
+
 ## How to run
 
 You need [Docker Desktop](https://www.docker.com/products/docker-desktop/), or Docker Engine with the Compose plugin on Linux. You don't need Node.js or PostgreSQL.
@@ -48,6 +50,14 @@ docker compose down
 | `GET /api/products` | Lists the products |
 | `POST /api/orders` | Places an order and takes the stock |
 
+## Read the code in this order
+
+1. [`docker-compose.yml`](docker-compose.yml): the whole picture. Find the two services, then see what connects them.
+2. [`api/Dockerfile`](api/Dockerfile): how the API becomes an image, step by step.
+3. [`db/init.sql`](db/init.sql): the tables and products that a new database starts with.
+4. [`api/src/server.ts`](api/src/server.ts): connects to the database, starts the API and stops it cleanly.
+5. [`api/src/app.ts`](api/src/app.ts), [`api/src/shop.ts`](api/src/shop.ts): the addresses, and the SQL behind them.
+
 ## Files
 
 | File | What it contains |
@@ -83,3 +93,7 @@ npm test
 ## Use it in your project
 
 Copy `Dockerfile` and `.dockerignore` next to your own `package.json`, and `docker-compose.yml` one folder above. Change the last `CMD` to your start file. On a real server, choose a long password and put a web server with HTTPS in front of the API.
+
+---
+
+**Next:** go back to the [learning path](../LEARNING-PATH.md).

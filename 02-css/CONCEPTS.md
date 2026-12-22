@@ -4,6 +4,12 @@
 
 CSS controls how a page looks and where things go. These concepts come from two pages of an online shop: a product grid (`index.html`) and a seller's dashboard (`dashboard.html`). The code samples are from the `styles/` folder.
 
+<!-- contents -->
+**Beginner:** [Selectors](#selectors) · [Modern CSS Reset](#modern-css-reset) · [Box Model](#box-model) · [Specificity and Cascade](#specificity-and-cascade) · [Units](#units) · [Typography](#typography) · [Positioning](#positioning)
+
+**Intermediate:** [CSS Variables](#css-variables) · [Flexbox](#flexbox) · [CSS Grid](#css-grid) · [Mobile-First Media Queries](#mobile-first-media-queries) · [Pseudo-classes and pseudo-elements](#pseudo-classes-and-pseudo-elements) · [Transitions and Animations](#transitions-and-animations) · [Dark Mode](#dark-mode)
+<!-- /contents -->
+
 ## Selectors
 <!-- id: selectors; level: beginner -->
 

@@ -4,6 +4,12 @@
 
 Node.js runs JavaScript on a server, and Express makes it easy to answer web requests there. These concepts come from an API that shows a shop's products, accepts orders and lets staff manage them.
 
+<!-- contents -->
+**Beginner:** [REST Basics](#rest-basics) · [Express App and Router](#express-app-and-router) · [Route Params, Query and Body](#route-params-query-and-body) · [HTTP Status Codes](#http-status-codes) · [Environment Variables](#environment-variables)
+
+**Intermediate:** [Custom Middleware](#custom-middleware) · [Service Layer](#service-layer) · [Centralized Error-Handling Middleware](#centralized-error-handling-middleware) · [Async Error Wrapper](#async-error-wrapper) · [Input Validation](#input-validation) · [CORS](#cors) · [Pagination](#pagination) · [API Testing](#api-testing)
+<!-- /contents -->
+
 ## REST Basics
 <!-- id: rest-basics; level: beginner -->
 

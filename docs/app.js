@@ -39,144 +39,193 @@
     id: "guide",
     ready: true,
     title: { en: "Getting started", bn: "শুরু করার নির্দেশনা" },
+    base: `${REPOSITORY}/blob/main/docs/guide/`,
     files: { en: "guide/README.md", bn: "guide/README.bn.md" },
   };
 
+  const PATH = {
+    id: "path",
+    ready: true,
+    title: { en: "Learning path", bn: "শেখার পথ" },
+    base: `${REPOSITORY}/blob/main/`,
+    files: { en: "content/LEARNING-PATH.md", bn: "content/LEARNING-PATH.bn.md" },
+  };
+
+  const GLOSSARY = {
+    id: "glossary",
+    ready: true,
+    title: { en: "Glossary", bn: "শব্দকোষ" },
+    base: `${REPOSITORY}/blob/main/`,
+    files: { en: "content/GLOSSARY.md", bn: "content/GLOSSARY.bn.md" },
+  };
+
+  // The order of the menu. Each step's id is also its id in LEARNING-PATH.md.
   // `topics` is only shown until a stack is ready.
-  const STACKS = [
+  const STEPS = [
     {
-      id: "html",
-      ready: true,
-      title: { en: "Pure HTML", bn: "Pure HTML" },
-      summary: {
-        en: "A product page and an order form for an online shop.",
-        bn: "একটি অনলাইন দোকানের পণ্যের পৃষ্ঠা ও অর্ডার করার ফর্ম।",
-      },
-      ...stackSource("01-html"),
+      id: "web-basics",
+      title: { en: "Step 1: Web basics", bn: "ধাপ ১: ওয়েবের ভিত্তি" },
+      stacks: [
+        {
+          id: "html",
+          ready: true,
+          title: { en: "Pure HTML", bn: "Pure HTML" },
+          summary: {
+            en: "A product page and an order form for an online shop.",
+            bn: "একটি অনলাইন দোকানের পণ্যের পৃষ্ঠা ও অর্ডার করার ফর্ম।",
+          },
+          ...stackSource("01-html"),
+        },
+        {
+          id: "css",
+          ready: true,
+          title: { en: "Pure CSS", bn: "Pure CSS" },
+          summary: {
+            en: "A responsive product grid and a dashboard layout.",
+            bn: "সব মাপের পর্দার উপযোগী পণ্যের তালিকা ও ড্যাশবোর্ডের বিন্যাস।",
+          },
+          ...stackSource("02-css"),
+        },
+        {
+          id: "javascript",
+          ready: true,
+          title: { en: "Pure JavaScript", bn: "Pure JavaScript" },
+          summary: {
+            en: "An interactive shopping cart that loads products from an API.",
+            bn: "একটি কেনাকাটার কার্ট, যা API থেকে পণ্যের তথ্য নিয়ে আসে।",
+          },
+          ...stackSource("03-javascript"),
+        },
+        {
+          id: "git",
+          ready: true,
+          title: { en: "Git and GitHub", bn: "Git ও GitHub" },
+          summary: {
+            en: "A team workflow with feature branches, pull requests and CI.",
+            bn: "Feature Branch, Pull Request ও CI দিয়ে দলগতভাবে কাজ করার পদ্ধতি।",
+          },
+          ...stackSource("13-git-github"),
+        },
+      ],
     },
     {
-      id: "css",
-      ready: true,
-      title: { en: "Pure CSS", bn: "Pure CSS" },
-      summary: {
-        en: "A responsive product grid and a dashboard layout.",
-        bn: "সব মাপের পর্দার উপযোগী পণ্যের তালিকা ও ড্যাশবোর্ডের বিন্যাস।",
-      },
-      ...stackSource("02-css"),
+      id: "typescript-and-apis",
+      title: { en: "Step 2: TypeScript and APIs", bn: "ধাপ ২: TypeScript ও API" },
+      stacks: [
+        {
+          id: "typescript",
+          ready: true,
+          title: { en: "Pure TypeScript", bn: "Pure TypeScript" },
+          summary: {
+            en: "A type-safe module for managing orders and users.",
+            bn: "অর্ডার ও ব্যবহারকারী ব্যবস্থাপনার জন্য Type-Safe একটি মডিউল।",
+          },
+          ...stackSource("04-typescript"),
+        },
+        {
+          id: "express",
+          ready: true,
+          title: { en: "Node.js + Express", bn: "Node.js + Express" },
+          summary: {
+            en: "A modular order management API.",
+            bn: "অর্ডার ব্যবস্থাপনার জন্য আলাদা আলাদা অংশে সাজানো একটি API।",
+          },
+          ...stackSource("06-node-express"),
+        },
+      ],
     },
     {
-      id: "javascript",
-      ready: true,
-      title: { en: "Pure JavaScript", bn: "Pure JavaScript" },
-      summary: {
-        en: "An interactive shopping cart that loads products from an API.",
-        bn: "একটি কেনাকাটার কার্ট, যা API থেকে পণ্যের তথ্য নিয়ে আসে।",
-      },
-      ...stackSource("03-javascript"),
+      id: "databases",
+      title: { en: "Step 3: Databases", bn: "ধাপ ৩: ডেটাবেস" },
+      stacks: [
+        {
+          id: "drizzle",
+          ready: true,
+          title: { en: "Drizzle ORM", bn: "Drizzle ORM" },
+          summary: {
+            en: "A type-safe database layer for courses and orders.",
+            bn: "কোর্স ও অর্ডার ব্যবস্থাপনার জন্য Type-Safe ডেটাবেস স্তর।",
+          },
+          ...stackSource("11-drizzle-orm"),
+        },
+        {
+          id: "prisma",
+          ready: true,
+          title: { en: "Prisma ORM", bn: "Prisma ORM" },
+          summary: {
+            en: "A typed database layer for shop users, products and orders.",
+            bn: "দোকানের ব্যবহারকারী, পণ্য ও অর্ডারের জন্য Type-Safe ডেটাবেস স্তর।",
+          },
+          ...stackSource("10-prisma-orm"),
+        },
+        {
+          id: "mongodb",
+          ready: true,
+          title: { en: "MongoDB", bn: "MongoDB" },
+          summary: {
+            en: "A product catalogue and orders data layer.",
+            bn: "পণ্যের তালিকা ও অর্ডারের তথ্য রাখার ব্যবস্থা।",
+          },
+          ...stackSource("09-mongodb"),
+        },
+      ],
     },
     {
-      id: "typescript",
-      ready: true,
-      title: { en: "Pure TypeScript", bn: "Pure TypeScript" },
-      summary: {
-        en: "A type-safe module for managing orders and users.",
-        bn: "অর্ডার ও ব্যবহারকারী ব্যবস্থাপনার জন্য Type-Safe একটি মডিউল।",
-      },
-      ...stackSource("04-typescript"),
+      id: "going-live",
+      title: { en: "Step 4: Going live", bn: "ধাপ ৪: সবার জন্য প্রকাশ" },
+      stacks: [
+        {
+          id: "docker",
+          ready: true,
+          title: { en: "Docker", bn: "Docker" },
+          summary: {
+            en: "A web API and its database running in containers.",
+            bn: "Container-এ চালানো একটি ওয়েব API ও তার ডেটাবেস।",
+          },
+          ...stackSource("12-docker"),
+        },
+      ],
     },
     {
-      id: "python",
-      ready: true,
-      title: { en: "Pure Python", bn: "Pure Python" },
-      summary: {
-        en: "A command-line manager for expenses and stock.",
-        bn: "কমান্ড লাইনে খরচ ও মজুত পণ্যের হিসাব রাখার প্রোগ্রাম।",
-      },
-      ...stackSource("05-python"),
-    },
-    {
-      id: "express",
-      ready: true,
-      title: { en: "Node.js + Express", bn: "Node.js + Express" },
-      summary: {
-        en: "A modular order management API.",
-        bn: "অর্ডার ব্যবস্থাপনার জন্য আলাদা আলাদা অংশে সাজানো একটি API।",
-      },
-      ...stackSource("06-node-express"),
-    },
-    {
-      id: "fastapi",
-      ready: true,
-      title: { en: "Python + FastAPI", bn: "Python + FastAPI" },
-      summary: {
-        en: "A modular async API for products and orders.",
-        bn: "পণ্য ও অর্ডারের জন্য আলাদা আলাদা অংশে সাজানো একটি async API।",
-      },
-      ...stackSource("07-python-fastapi"),
-    },
-    {
-      id: "rattle",
-      ready: true,
-      title: { en: "Rattle", bn: "Rattle" },
-      summary: {
-        en: "A verified order total and stock calculator, in a research language.",
-        bn: "গবেষণামূলক একটি ভাষায় প্রমাণসহ অর্ডারের মোট দাম ও মজুতের হিসাব।",
-      },
-      ...stackSource("08-rattle"),
-    },
-    {
-      id: "mongodb",
-      ready: true,
-      title: { en: "MongoDB", bn: "MongoDB" },
-      summary: {
-        en: "A product catalogue and orders data layer.",
-        bn: "পণ্যের তালিকা ও অর্ডারের তথ্য রাখার ব্যবস্থা।",
-      },
-      ...stackSource("09-mongodb"),
-    },
-    {
-      id: "prisma",
-      ready: true,
-      title: { en: "Prisma ORM", bn: "Prisma ORM" },
-      summary: {
-        en: "A typed database layer for shop users, products and orders.",
-        bn: "দোকানের ব্যবহারকারী, পণ্য ও অর্ডারের জন্য Type-Safe ডেটাবেস স্তর।",
-      },
-      ...stackSource("10-prisma-orm"),
-    },
-    {
-      id: "drizzle",
-      ready: true,
-      title: { en: "Drizzle ORM", bn: "Drizzle ORM" },
-      summary: {
-        en: "A type-safe database layer for courses and orders.",
-        bn: "কোর্স ও অর্ডার ব্যবস্থাপনার জন্য Type-Safe ডেটাবেস স্তর।",
-      },
-      ...stackSource("11-drizzle-orm"),
-    },
-    {
-      id: "docker",
-      ready: true,
-      title: { en: "Docker", bn: "Docker" },
-      summary: {
-        en: "A web API and its database running in containers.",
-        bn: "Container-এ চালানো একটি ওয়েব API ও তার ডেটাবেস।",
-      },
-      ...stackSource("12-docker"),
-    },
-    {
-      id: "git",
-      ready: true,
-      title: { en: "Git and GitHub", bn: "Git ও GitHub" },
-      summary: {
-        en: "A team workflow with feature branches, pull requests and CI.",
-        bn: "Feature Branch, Pull Request ও CI দিয়ে দলগতভাবে কাজ করার পদ্ধতি।",
-      },
-      ...stackSource("13-git-github"),
+      id: "side-routes",
+      title: { en: "Side routes", bn: "বাড়তি পথ" },
+      stacks: [
+        {
+          id: "python",
+          ready: true,
+          title: { en: "Pure Python", bn: "Pure Python" },
+          summary: {
+            en: "A command-line manager for expenses and stock.",
+            bn: "কমান্ড লাইনে খরচ ও মজুত পণ্যের হিসাব রাখার প্রোগ্রাম।",
+          },
+          ...stackSource("05-python"),
+        },
+        {
+          id: "fastapi",
+          ready: true,
+          title: { en: "Python + FastAPI", bn: "Python + FastAPI" },
+          summary: {
+            en: "A modular async API for products and orders.",
+            bn: "পণ্য ও অর্ডারের জন্য আলাদা আলাদা অংশে সাজানো একটি async API।",
+          },
+          ...stackSource("07-python-fastapi"),
+        },
+        {
+          id: "rattle",
+          ready: true,
+          title: { en: "Rattle", bn: "Rattle" },
+          summary: {
+            en: "A verified order total and stock calculator, in a research language.",
+            bn: "গবেষণামূলক একটি ভাষায় প্রমাণসহ অর্ডারের মোট দাম ও মজুতের হিসাব।",
+          },
+          ...stackSource("08-rattle"),
+        },
+      ],
     },
   ];
 
-  const PAGES = [GUIDE, ...STACKS];
+  const STACKS = STEPS.flatMap((step) => step.stacks);
+  const PAGES = [GUIDE, PATH, GLOSSARY, ...STACKS];
   const LANGS = { en: "English", bn: "বাংলা" };
 
   const TEXT = {
@@ -184,7 +233,7 @@
       site: "Boilerplate guide",
       skip: "Skip to content",
       menu: "Menu",
-      nav: "Stacks",
+      nav: "Pages",
       search: "Search concepts",
       noResults: "No concepts match your search.",
       language: "Language",
@@ -194,7 +243,9 @@
       copy: "Copy",
       copied: "Copied",
       copyFailed: "Selected. Press Ctrl+C",
-      viewCode: "View the code on GitHub",
+      viewCode: "Run this project and read its code on GitHub",
+      previous: "Previous",
+      next: "Next",
       planned: "This stack isn't written yet. These are the concepts it will cover.",
       untranslated: "This explanation isn't available in English yet.",
       loadFailed: "The explanations couldn't be loaded. If you're running the guide on your computer, start the server from the repository's root folder and open /docs/.",
@@ -204,7 +255,7 @@
       site: "Boilerplate নির্দেশিকা",
       skip: "মূল অংশে যান",
       menu: "তালিকা",
-      nav: "প্রযুক্তির তালিকা",
+      nav: "পৃষ্ঠার তালিকা",
       search: "ধারণা খুঁজুন",
       noResults: "এই শব্দের সঙ্গে মেলে এমন কোনো ধারণা পাওয়া যায়নি।",
       language: "ভাষা",
@@ -214,7 +265,9 @@
       copy: "কপি করুন",
       copied: "কপি হয়েছে",
       copyFailed: "নির্বাচিত হয়েছে, Ctrl+C চাপুন",
-      viewCode: "GitHub-এ কোড দেখুন",
+      viewCode: "GitHub-এ প্রকল্পটি চালানোর নিয়ম ও কোড দেখুন",
+      previous: "আগেরটি",
+      next: "পরেরটি",
       planned: "এই অংশটি এখনো লেখা হয়নি। এখানে নিচের ধারণাগুলো ব্যাখ্যা করা হবে।",
       untranslated: "এই ব্যাখ্যাটি এখনো বাংলায় পাওয়া যাচ্ছে না।",
       loadFailed: "ব্যাখ্যাগুলো লোড করা যায়নি। নিজের কম্পিউটারে চালালে রিপোজিটরির মূল ফোল্ডার থেকে সার্ভার চালু করে /docs/ ঠিকানাটি খুলুন।",
@@ -243,7 +296,8 @@
   };
 
   const normalise = (text) => text.normalize("NFC").toLowerCase();
-  const slugify = (text) => text.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+  // The same rule that GitHub uses for the address of a heading.
+  const slugify = (title) => title.trim().toLowerCase().replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, "").replaceAll(" ", "-");
 
   /* Markdown ------------------------------------------------------------- */
 
@@ -252,11 +306,16 @@
     const doc = { intro: [], concepts: [] };
     let concept = null;
     let inCode = false;
+    let inContents = false;
 
     for (const line of source.replace(/\r\n?/g, "\n").split("\n")) {
       if (line.startsWith("```")) inCode = !inCode;
       if (!inCode) {
         if (line.startsWith("# ") || line.startsWith("[English](")) continue;
+
+        // The list of topics is for GitHub. Here, the menu shows them.
+        if (/^<!-- \/?contents -->$/.test(line)) inContents = line === "<!-- contents -->";
+        if (inContents) continue;
 
         if (line.startsWith("## ")) {
           const title = line.slice(3).trim();
@@ -301,7 +360,12 @@
     const content = renderInline(label, base);
     if (href.startsWith("#/")) return el("a", { href }, content);
     const url = new URL(href, base);
-    return /^(https?|mailto):$/.test(url.protocol) ? el("a", { href: url.href }, content) : content;
+    if (!/^(https?|mailto):$/.test(url.protocol)) return content;
+
+    // A link to another file of this guide opens here instead of on GitHub.
+    const address = url.href.split("#")[0].replace(".bn.md", ".md");
+    const page = PAGES.find((item) => address === item.base + item.files.en.split("/").at(-1));
+    return el("a", { href: page ? `#/${page.id}/${url.hash.slice(1)}` : url.href }, content);
   }
 
   function renderBlocks(lines, base, lang) {
@@ -463,11 +527,11 @@
 
   const cache = new Map();
 
-  async function fetchDocument(path, base) {
-    const url = new URL(path, document.baseURI);
-    const response = await fetch(url);
+  async function fetchDocument(path, folder) {
+    const response = await fetch(new URL(path, document.baseURI));
     if (!response.ok) throw new Error(`${response.status} ${path}`);
-    return { ...parseDocument(await response.text()), base: base ?? url.href };
+    // Links are written for GitHub, so they start from the file's address there.
+    return { ...parseDocument(await response.text()), base: folder + path.split("/").at(-1) };
   }
 
   // Resolves to { en, bn }. One of them may be null if a translation is missing.
@@ -515,6 +579,13 @@
 
     if (page.summary) nodes.push(el("p", { class: "lead" }, page.summary[lang]));
 
+    const step = STEPS.find(({ stacks }) => stacks.includes(page));
+    if (step) {
+      nodes.push(el("p", {},
+        el("a", { href: `#/path/${step.id}` }, step.title[lang]),
+        ...(page.ready ? [" · ", el("a", { href: page.code }, text.viewCode)] : [])));
+    }
+
     if (state.error) {
       const isFile = location.protocol === "file:";
       nodes.push(el("div", { class: "notice" },
@@ -529,21 +600,31 @@
       nodes.push(intro);
     }
 
-    if (page === GUIDE) nodes.push(renderStackList(lang));
-    if (docs && page.code) nodes.push(el("p", {}, el("a", { href: page.code }, text.viewCode)));
+    if (page === GUIDE) nodes.push(...renderStackLists(lang));
 
     if (docs) nodes.push(...pairConcepts(docs).map((concept) => renderConcept(concept, docs)));
     else if (page.topics && !page.ready) nodes.push(renderPlanned(page, text));
+    if (step) nodes.push(renderPager(page, lang));
 
     main.replaceChildren(...nodes);
     watchConcepts();
   }
 
-  function renderStackList(lang) {
-    return el("ol", { class: "stack-list" }, ...STACKS.map((stack) =>
-      el("li", {}, el("a", { href: `#/${stack.id}` },
-        el("strong", {}, stack.title[lang]),
-        el("span", {}, stack.summary[lang])))));
+  function renderStackLists(lang) {
+    return STEPS.map((step) => el("section", { class: "step" },
+      el("h2", {}, el("a", { href: `#/path/${step.id}` }, step.title[lang])),
+      el("ul", { class: "stack-list" }, ...step.stacks.map((stack) =>
+        el("li", {}, el("a", { href: `#/${stack.id}` },
+          el("strong", {}, stack.title[lang]),
+          el("span", {}, stack.summary[lang])))))));
+  }
+
+  function renderPager(page, lang) {
+    const index = STACKS.indexOf(page);
+    const link = (stack, label, rel) => stack && el("a", { href: `#/${stack.id}`, rel },
+      el("span", {}, label), el("strong", {}, stack.title[lang]));
+    return el("nav", { class: "pager", "aria-label": `${TEXT[lang].previous}, ${TEXT[lang].next}` },
+      ...[link(STACKS[index - 1], TEXT[lang].previous, "prev"), link(STACKS[index + 1], TEXT[lang].next, "next")].filter(Boolean));
   }
 
   function renderPlanned(page, text) {
@@ -608,7 +689,8 @@
 
   function renderNav() {
     const { page, docs, lang } = state;
-    $("#nav").replaceChildren(el("ul", {}, ...PAGES.map((item) => {
+
+    const list = (items) => el("ul", {}, ...items.map((item) => {
       const current = item === page;
       const entry = el("li", {}, el("a", { href: `#/${item.id}`, "aria-current": current && "page" }, item.title[lang]));
       if (current && docs) {
@@ -616,7 +698,11 @@
           el("li", {}, el("a", { href: `#/${item.id}/${concept.id}`, "data-concept": concept.id }, conceptTitle(concept, lang))))));
       }
       return entry;
-    })));
+    }));
+
+    $("#nav").replaceChildren(
+      list([GUIDE, PATH, GLOSSARY]),
+      ...STEPS.flatMap((step) => [el("h2", {}, step.title[lang]), list(step.stacks)]));
   }
 
   // Marks the concept being read in the sidebar.
@@ -668,6 +754,15 @@
     history.replaceState(null, "", `#/${path}?lang=${state.lang}`);
   }
 
+  // Links from Markdown files name a heading, in either language, and not an id.
+  function findConceptId(address) {
+    if (!address || !state.docs) return null;
+    let name = address;
+    try { name = decodeURIComponent(address); } catch { /* not an encoded address */ }
+    return pairConcepts(state.docs)
+      .find(({ id, en, bn }) => id === name || [en, bn].some((version) => version && slugify(version.title) === name))?.id ?? null;
+  }
+
   async function navigate({ initial = false } = {}) {
     // Ignore ordinary in-page links such as the skip link.
     if (location.hash && !location.hash.startsWith("#/")) return;
@@ -679,7 +774,6 @@
       state.lang = route.lang;
       storage.set("lang", route.lang);
     }
-    state.concept = route.concept;
     closeMenu();
     closeSearch();
 
@@ -695,6 +789,7 @@
         state.error = docs === null;
       }
     }
+    state.concept = findConceptId(route.concept);
 
     if (pageChanged || langChanged) {
       renderChrome();

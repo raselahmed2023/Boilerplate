@@ -1,3 +1,5 @@
+// The shop's rules and the SQL behind them.
+
 // Anything that can run a query: the real connection pool, or a test database.
 export interface Database {
   query(sql: string, values?: unknown[]): Promise<{ rows: unknown[] }>;

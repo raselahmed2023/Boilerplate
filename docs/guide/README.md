@@ -2,7 +2,11 @@
 
 [English](README.md) | [বাংলা](README.bn.md)
 
-This guide explains the ideas behind each starter project. Pick a stack from the menu, or read the short topics below first.
+This guide explains the ideas behind thirteen real projects. There are three good ways in:
+
+- **You are new:** follow the [learning path](../../LEARNING-PATH.md). It tells you what to learn first, and when you are ready to move on.
+- **You know what you are looking for:** type it into the search box, or open a project from the list below.
+- **You met a word you don't know:** look it up in the [glossary](../../GLOSSARY.md).
 
 ## How each concept is explained
 <!-- id: concept-layout; level: beginner -->
@@ -11,7 +15,7 @@ Every concept follows the same order, so you always know where to look:
 
 1. **What it is**, in plain words.
 2. **Why it matters** when you build something real.
-3. **A real-world example** taken from the starter project's own code.
+3. **A real-world example** taken from the project's own code.
 4. **A common mistake** and how to avoid it.
 
 Use the tabs above any explanation to read just that one in the other language. Use the switch at the top of the page to change everything at once.

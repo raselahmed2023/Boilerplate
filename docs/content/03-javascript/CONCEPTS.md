@@ -4,6 +4,12 @@
 
 JavaScript makes a page respond to people. These concepts come from an online shop where customers search products, fill a cart and use a coupon. The code samples are from the `src/` folder.
 
+<!-- contents -->
+**Beginner:** [Types](#types) · [let, const and Scope](#let-const-and-scope) · [Functions](#functions) · [Template Literals](#template-literals) · [Array Methods](#array-methods) · [DOM Manipulation](#dom-manipulation) · [localStorage](#localstorage)
+
+**Intermediate:** [Closures](#closures) · [Destructuring](#destructuring) · [Spread and Rest](#spread-and-rest) · [Optional Chaining](#optional-chaining) · [Event Delegation](#event-delegation) · [ES Modules](#es-modules) · [Event Loop](#event-loop) · [Promises](#promises) · [async/await with fetch](#asyncawait-with-fetch) · [try/catch Error Handling](#trycatch-error-handling) · [Debounce](#debounce)
+<!-- /contents -->
+
 ## Types
 <!-- id: types; level: beginner -->
 

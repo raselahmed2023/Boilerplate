@@ -1,3 +1,4 @@
+// The sample courses and students, and the code that adds them.
 import type { Database } from "./client.ts";
 import { courses, lessons, students } from "./schema.ts";
 

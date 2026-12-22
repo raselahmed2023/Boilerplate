@@ -1,3 +1,4 @@
+// Puts the API together. Every request passes through this list from top to bottom.
 import cors from "cors";
 import express from "express";
 import { createOrderController } from "./controllers/order-controller.js";

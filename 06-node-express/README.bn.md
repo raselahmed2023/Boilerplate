@@ -4,6 +4,8 @@
 
 এটি একটি ছোট দোকানের REST API। ক্রেতারা এর মাধ্যমে পণ্য দেখতে ও অর্ডার দিতে পারেন। কর্মীরা অর্ডারের তালিকা দেখতে পারেন এবং প্রতিটি অর্ডারকে ধাপে ধাপে "pending" থেকে "delivered" পর্যন্ত এগিয়ে নিতে পারেন। কোড ভাগ করা আছে Route, Controller, Service ও Middleware-এ।
 
+**[শেখার পথের](../LEARNING-PATH.bn.md#ধাপ-২-typescript-ও-api) দ্বিতীয় ধাপ।** আগে পড়ুন: [ES Module](../03-javascript/CONCEPTS.bn.md#es-module), [fetch-এর সঙ্গে async/await](../03-javascript/CONCEPTS.bn.md#fetch-এর-সঙ্গে-asyncawait) এবং [try/catch দিয়ে ত্রুটি সামলানো](../03-javascript/CONCEPTS.bn.md#trycatch-দিয়ে-ত্রুটি-সামলানো)।
+
 ## যেভাবে চালাবেন
 
 আপনার কম্পিউটারে [Node.js](https://nodejs.org/) 22 বা তার পরের সংস্করণ থাকতে হবে।
@@ -54,6 +56,17 @@ curl http://localhost:4000/api/orders -H "Authorization: Bearer change-this-to-a
 { "error": { "code": "conflict", "message": "Only 3 of \"Floor rug\" left in stock.", "details": [] } }
 ```
 
+## এই ক্রমে কোড পড়ুন
+
+একটি নতুন অর্ডার, অর্থাৎ `POST /api/orders`, কোডের ভেতর দিয়ে কীভাবে যায় তা অনুসরণ করুন:
+
+1. [`src/app.js`](src/app.js): প্রতিটি অনুরোধ এই তালিকার ওপর থেকে নিচের দিকে যায়।
+2. [`src/routes/order-routes.js`](src/routes/order-routes.js): ঠিকানা অনুযায়ী কোন কোড চলবে, তা ঠিক করে।
+3. [`src/middlewares/validate.js`](src/middlewares/validate.js), [`src/utils/validators.js`](src/utils/validators.js): কোনো মান ভুল হলে অর্ডারটি ফিরিয়ে দেয়।
+4. [`src/controllers/order-controller.js`](src/controllers/order-controller.js): অনুরোধ পড়ে এবং উত্তর পাঠায়।
+5. [`src/services/order-service.js`](src/services/order-service.js): দাম হিসাব করে, মজুত থেকে পণ্য কমায় এবং অর্ডারটি জমা রাখে।
+6. [`src/middlewares/error-handler.js`](src/middlewares/error-handler.js): সব ত্রুটি শেষে এখানে আসে এবং একই রকম গঠন পায়।
+
 ## ফাইলের তালিকা
 
 | ফাইল | যা আছে |
@@ -83,3 +96,7 @@ curl http://localhost:4000/api/orders -H "Authorization: Bearer change-this-to-a
 3. সত্যিকারের ক্রেতাদের জন্য চালু করার আগে ডেটাবেস ও HTTPS যোগ করুন এবং একজন কতবার অনুরোধ পাঠাতে পারবেন তার সীমা ঠিক করুন। সবার জন্য একটি Key না রেখে প্রত্যেক কর্মীর আলাদা লগইনের ব্যবস্থা করুন।
 
 [FastAPI-এর উদাহরণে](../07-python-fastapi/README.bn.md) একই API Python দিয়ে বানানো হয়েছে, তাই দুটি মিলিয়ে দেখতে পারেন।
+
+---
+
+**এরপর পড়ুন:** [Drizzle ORM](../11-drizzle-orm/README.bn.md), অথবা [শেখার পথ](../LEARNING-PATH.bn.md) পৃষ্ঠায় ফিরে যান।

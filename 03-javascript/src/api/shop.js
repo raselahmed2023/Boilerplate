@@ -1,3 +1,5 @@
+// Loads the products and delivery areas. This is the only file that uses the network.
+
 const DATA_FOLDER = new URL("../../data/", import.meta.url);
 const TIMEOUT_MS = 8000;
 

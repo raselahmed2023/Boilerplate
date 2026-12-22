@@ -4,6 +4,8 @@
 
 এটি ছোট দোকানের খরচ ও মজুত পণ্যের হিসাব রাখার একটি প্রোগ্রাম, যা কমান্ড লাইনে চলে। এটি JSON ফাইলে হিসাব রাখে, CSV ফাইল থেকে খরচ আনে ও CSV ফাইলে খরচ পাঠায় এবং সহজবোধ্য প্রতিবেদন দেখায়। প্রোগ্রামটি চালাতে Python ছাড়া আর কিছুই লাগে না।
 
+**[শেখার পথের](../LEARNING-PATH.bn.md#বাড়তি-পথ) একটি বাড়তি পথ।** শুধু টার্মিনাল খুলতে জানলেই চলবে।
+
 ## যেভাবে চালাবেন
 
 আপনার কম্পিউটারে [Python](https://www.python.org/downloads/) 3.11 বা তার পরের সংস্করণ থাকতে হবে।
@@ -52,6 +54,16 @@ python -m pytest
 
 PowerShell চালু করার Script-টি চালাতে না দিলে ওই লাইনটি বাদ দিন এবং `python`-এর বদলে `.venv\Scripts\python` লিখুন।
 
+## এই ক্রমে কোড পড়ুন
+
+`spend 350 transport` লিখলে কী কী ঘটে, তা অনুসরণ করুন:
+
+1. [`shop_manager/cli.py`](shop_manager/cli.py), নিচ থেকে ওপরে: আপনি যা লিখেছেন তা পড়ে `main()`, সব কমান্ড চেনে `build_parser()`, আর আসল কাজটি করে `add_expense()`।
+2. [`shop_manager/models.py`](shop_manager/models.py): খরচ বলতে কী বোঝায় এবং কোন পরিমাণ লেখা যাবে।
+3. [`shop_manager/storage.py`](shop_manager/storage.py): কমান্ড চলার আগে তথ্য নিয়ে আসে এবং পরে জমা রাখে।
+4. [`shop_manager/reports.py`](shop_manager/reports.py): জমা রাখা তথ্যকে মানুষের পড়ার উপযোগী লেখায় বদলে দেয়।
+5. [`shop_manager/errors.py`](shop_manager/errors.py): যে সমস্যাগুলো প্রোগ্রাম আপনাকে বুঝিয়ে বলতে পারে।
+
 ## ফাইলের তালিকা
 
 | ফাইল | যা আছে |
@@ -76,3 +88,7 @@ PowerShell চালু করার Script-টি চালাতে না দ
 
 1. এই ফোল্ডারটি কপি করুন এবং `shop_manager/models.py` ফাইলে খরচের খাতগুলো নিজের মতো বদলে নিন।
 2. ডেটাবেস ব্যবহার করতে চাইলে `storage.py` ফাইলের `load_records` ও `save_records` বদলে নিন। কমান্ডের কোড যেমন আছে তেমনই থাকবে।
+
+---
+
+**এরপর পড়ুন:** [Python + FastAPI](../07-python-fastapi/README.bn.md), অথবা [শেখার পথ](../LEARNING-PATH.bn.md) পৃষ্ঠায় ফিরে যান।

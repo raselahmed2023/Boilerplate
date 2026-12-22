@@ -1,3 +1,4 @@
+// The sample user and products, and the code that adds them.
 import type { Database } from "./database.ts";
 import type { NewProduct } from "./products.ts";
 

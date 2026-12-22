@@ -1,3 +1,4 @@
+// Decides which values are allowed in an order, a status change or a search.
 import { DELIVERY_CHARGES, NEXT_STATUSES } from "../services/order-service.js";
 
 const PHONE = /^(\+88)?01[3-9]\d{8}$/;

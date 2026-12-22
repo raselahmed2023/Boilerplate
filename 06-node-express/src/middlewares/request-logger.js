@@ -1,3 +1,5 @@
+// Writes one line for each request: what was asked, the result and the time it took.
+
 export function requestLogger(req, res, next) {
   const started = performance.now();
 

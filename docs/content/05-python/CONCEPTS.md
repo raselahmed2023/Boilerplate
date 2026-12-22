@@ -4,6 +4,12 @@
 
 Python reads almost like plain English, which makes it a good language for everyday tools. These concepts come from a command-line program that keeps a small shop's expenses and stock.
 
+<!-- contents -->
+**Beginner:** [Virtual Environments](#virtual-environments) · [Modules and Packages](#modules-and-packages) · [Type Hints](#type-hints) · [f-strings](#f-strings) · [Collections](#collections) · [List and Dict Comprehensions](#list-and-dict-comprehensions) · [Exception Handling](#exception-handling) · [JSON and CSV Files](#json-and-csv-files)
+
+**Intermediate:** [\*args and \*\*kwargs](#args-and-kwargs) · [OOP and @dataclass](#oop-and-dataclass) · [Context Managers](#context-managers) · [Custom Exceptions](#custom-exceptions) · [Decorators](#decorators) · [Generators](#generators) · [Decimal for Money](#decimal-for-money) · [Logging](#logging)
+<!-- /contents -->
+
 ## Virtual Environments
 <!-- id: virtual-environments; level: beginner -->
 

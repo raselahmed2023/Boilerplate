@@ -1,3 +1,4 @@
+// The sample products, and the code that adds them.
 import { pathToFileURL } from "node:url";
 
 import { getDatabaseUri } from "./config.js";

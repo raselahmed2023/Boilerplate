@@ -1,3 +1,4 @@
+// Answers questions about sales with joins and totals.
 import { and, count, desc, eq, isNull, sql, sum } from "drizzle-orm";
 
 import type { Database } from "../db/client.ts";

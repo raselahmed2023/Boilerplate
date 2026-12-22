@@ -1,3 +1,4 @@
+// Adds the sample data. Run it with: npm run seed
 import { createDatabase, getDatabaseUrl } from "../src/database.ts";
 import { seed } from "../src/seed-data.ts";
 

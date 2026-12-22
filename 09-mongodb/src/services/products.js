@@ -1,3 +1,4 @@
+// Finds, adds, changes and deletes products.
 import { ShopError } from "../errors.js";
 import { Product } from "../models/product.js";
 

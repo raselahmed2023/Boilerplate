@@ -1,3 +1,4 @@
+// Places and cancels orders, and keeps the stock right.
 import mongoose from "mongoose";
 
 import { ShopError } from "../errors.js";

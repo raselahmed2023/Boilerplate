@@ -4,6 +4,8 @@
 
 এটি একটি ছোট দোকানের Async REST API। ক্রেতারা এর মাধ্যমে পণ্য দেখতে ও অর্ডার দিতে পারেন। কর্মীরা অর্ডারের তালিকা দেখতে পারেন এবং প্রতিটি অর্ডারকে ধাপে ধাপে "pending" থেকে "delivered" পর্যন্ত এগিয়ে নিতে পারেন। প্রতিটি অনুরোধ যাচাই করা ও নির্দেশিকার পেজ তৈরির কাজ FastAPI নিজেই করে।
 
+**[শেখার পথের](../LEARNING-PATH.bn.md#বাড়তি-পথ) একটি বাড়তি পথ।** আগে পড়ুন: [Virtual Environment](../05-python/CONCEPTS.bn.md#virtual-environment), [Type Hint](../05-python/CONCEPTS.bn.md#type-hint) এবং [Decorator](../05-python/CONCEPTS.bn.md#decorator)।
+
 ## যেভাবে চালাবেন
 
 আপনার কম্পিউটারে [Python](https://www.python.org/downloads/) 3.11 বা তার পরের সংস্করণ থাকতে হবে। macOS বা Linux-এ:
@@ -61,6 +63,16 @@ curl -X POST http://localhost:4000/api/orders -H "Content-Type: application/json
 curl http://localhost:4000/api/orders -H "Authorization: Bearer change-this-to-a-long-random-value"
 ```
 
+## এই ক্রমে কোড পড়ুন
+
+একটি নতুন অর্ডার, অর্থাৎ `POST /api/orders`, কোডের ভেতর দিয়ে কীভাবে যায় তা অনুসরণ করুন:
+
+1. [`app/main.py`](app/main.py): পুরো অ্যাপটি সাজায়।
+2. [`app/routers/orders.py`](app/routers/orders.py): ঠিকানা অনুযায়ী কোন Function চলবে, তা ঠিক করে।
+3. [`app/schemas/order.py`](app/schemas/order.py): অর্ডারের নিয়ম। FastAPI প্রতিটি অনুরোধ এগুলোর সঙ্গে মিলিয়ে যাচাই করে।
+4. [`app/services/order_service.py`](app/services/order_service.py): দাম হিসাব করে, মজুত থেকে পণ্য কমায় এবং অর্ডারটি জমা রাখে।
+5. [`app/core/errors.py`](app/core/errors.py): সব ত্রুটি শেষে এখানে আসে এবং একই রকম গঠন পায়।
+
 ## ফাইলের তালিকা
 
 | ফাইল | যা আছে |
@@ -88,3 +100,7 @@ curl http://localhost:4000/api/orders -H "Authorization: Bearer change-this-to-a
 3. সত্যিকারের ক্রেতাদের জন্য চালু করার আগে ডেটাবেস ও HTTPS যোগ করুন। অনুরোধের আকারের এবং একজন কতবার অনুরোধ পাঠাতে পারবেন তার সীমাও ঠিক করুন। সবার জন্য একটি Key না রেখে প্রত্যেক কর্মীর আলাদা লগইনের ব্যবস্থা করুন।
 
 [Express-এর উদাহরণে](../06-node-express/README.bn.md) একই API JavaScript দিয়ে বানানো হয়েছে, তাই দুটি মিলিয়ে দেখতে পারেন। কিছু ত্রুটির বার্তার ভাষা আলাদা, আর অর্ডারের পরিচয় ভুল গঠনে লিখলে এখানে `422` ও সেখানে `404` পাওয়া যায়।
+
+---
+
+**এরপর:** [শেখার পথ](../LEARNING-PATH.bn.md) পৃষ্ঠায় ফিরে যান।

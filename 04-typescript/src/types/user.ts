@@ -1,3 +1,4 @@
+// What a user looks like, and which parts others may see or change.
 import type { Entity } from "./entity.ts";
 
 export type Role = "customer" | "staff";

@@ -1,3 +1,4 @@
+// What an order looks like. The other files build on these types.
 import type { Entity } from "./entity.ts";
 import type { PublicUser } from "./user.ts";
 

@@ -1,3 +1,4 @@
+// Connects the addresses under /api/products to the code that answers them.
 import { Router } from "express";
 import { validate } from "../middlewares/validate.js";
 import { checkProductQuery } from "../utils/validators.js";

@@ -4,6 +4,8 @@
 
 A REST API for a small shop. Customers can see products and place orders. Staff can list orders and move them from "pending" to "delivered". The code is split into routes, controllers, services and middlewares.
 
+**Step 2 of the [learning path](../LEARNING-PATH.md#step-2-typescript-and-apis).** Read first: [ES Modules](../03-javascript/CONCEPTS.md#es-modules), [async/await with fetch](../03-javascript/CONCEPTS.md#asyncawait-with-fetch) and [try/catch Error Handling](../03-javascript/CONCEPTS.md#trycatch-error-handling).
+
 ## How to run
 
 You need [Node.js](https://nodejs.org/) 22 or newer.
@@ -54,6 +56,17 @@ Every error has the same shape:
 { "error": { "code": "conflict", "message": "Only 3 of \"Floor rug\" left in stock.", "details": [] } }
 ```
 
+## Read the code in this order
+
+Follow one new order, `POST /api/orders`, through the code:
+
+1. [`src/app.js`](src/app.js): every request passes through this list from top to bottom.
+2. [`src/routes/order-routes.js`](src/routes/order-routes.js): finds the code that belongs to the address.
+3. [`src/middlewares/validate.js`](src/middlewares/validate.js), [`src/utils/validators.js`](src/utils/validators.js): refuse the order if a value is wrong.
+4. [`src/controllers/order-controller.js`](src/controllers/order-controller.js): reads the request and sends the answer.
+5. [`src/services/order-service.js`](src/services/order-service.js): works out the price, takes the stock and saves the order.
+6. [`src/middlewares/error-handler.js`](src/middlewares/error-handler.js): every error ends up here and gets the same shape.
+
 ## Files
 
 | File | What it contains |
@@ -83,3 +96,7 @@ Every error has the same shape:
 3. Before real customers use it, add a database, HTTPS and a limit on how many requests one visitor can send. Give each staff member their own login instead of one shared key.
 
 The [FastAPI example](../07-python-fastapi/README.md) offers the same API in Python, so you can compare the two.
+
+---
+
+**Next:** [Drizzle ORM](../11-drizzle-orm/README.md), or go back to the [learning path](../LEARNING-PATH.md).

@@ -4,6 +4,12 @@
 
 Git আপনার প্রকল্পের প্রতিটি সংস্করণ মনে রাখে, আর GitHub-এ পুরো দল একসঙ্গে সেই প্রকল্পে কাজ করতে পারে। এখানকার ধারণাগুলোতে একটি ছোট দলকে অনুসরণ করা হয়েছে, যারা একটি অনলাইন দোকানের ডেলিভারি খরচের নিয়ম বদলাচ্ছে।
 
+<!-- contents -->
+**প্রাথমিক স্তর:** [Working Tree, Staging ও Commit](#working-tree-staging-ও-commit) · [মূল কমান্ডগুলো](#মূল-কমান্ডগুলো) · [Branch ও Merge](#branch-ও-merge) · [Conventional Commits](#conventional-commits) · [Pull Request ও Code Review](#pull-request-ও-code-review)
+
+**মধ্যম স্তর:** [Merge Conflict মেটানো](#merge-conflict-মেটানো) · [merge বনাম rebase](#merge-বনাম-rebase) · [stash](#stash) · [reset বনাম revert](#reset-বনাম-revert) · [GitHub Actions দিয়ে CI](#github-actions-দিয়ে-ci)
+<!-- /contents -->
+
 ## Working Tree, Staging ও Commit
 <!-- id: working-tree-staging-commits; level: beginner -->
 

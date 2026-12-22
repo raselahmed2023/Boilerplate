@@ -4,6 +4,12 @@
 
 Docker packs a program together with everything it needs, so it runs the same way on every computer. These concepts come from a small shop API and its PostgreSQL database, which start together with one command.
 
+<!-- contents -->
+**Beginner:** [Images vs Containers](#images-vs-containers) · [Dockerfile Anatomy](#dockerfile-anatomy) · [.dockerignore](#dockerignore) · [Port Mapping](#port-mapping) · [Environment Variables](#environment-variables) · [Logs](#logs)
+
+**Intermediate:** [Layer Caching](#layer-caching) · [Multi-Stage Builds](#multi-stage-builds) · [Volumes](#volumes) · [Docker Networks](#docker-networks) · [Docker Compose](#docker-compose) · [Healthchecks](#healthchecks)
+<!-- /contents -->
+
 ## Images vs Containers
 <!-- id: images-vs-containers; level: beginner -->
 

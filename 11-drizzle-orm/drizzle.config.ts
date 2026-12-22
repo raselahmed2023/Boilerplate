@@ -1,3 +1,4 @@
+// Settings for Drizzle Kit, which writes the migrations.
 import { defineConfig } from "drizzle-kit";
 
 export default defineConfig({

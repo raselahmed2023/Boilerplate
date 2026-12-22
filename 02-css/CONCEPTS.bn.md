@@ -4,6 +4,12 @@
 
 পৃষ্ঠা দেখতে কেমন হবে এবং কোন জিনিস কোথায় বসবে, তা ঠিক করে CSS। এখানকার ধারণাগুলো একটি অনলাইন দোকানের দুটি পৃষ্ঠা থেকে নেওয়া হয়েছে: পণ্যের তালিকা (`index.html`) এবং বিক্রেতার ড্যাশবোর্ড (`dashboard.html`)। কোডের নমুনাগুলো আছে `styles/` ফোল্ডারে।
 
+<!-- contents -->
+**প্রাথমিক স্তর:** [Selector](#selector) · [আধুনিক CSS Reset](#আধুনিক-css-reset) · [Box Model](#box-model) · [Specificity ও Cascade](#specificity-ও-cascade) · [মাপের একক (Unit)](#মাপের-একক-unit) · [অক্ষরবিন্যাস (Typography)](#অক্ষরবিন্যাস-typography) · [Positioning](#positioning)
+
+**মধ্যম স্তর:** [CSS Variable](#css-variable) · [Flexbox](#flexbox) · [CSS Grid](#css-grid) · [Mobile-First Media Query](#mobile-first-media-query) · [Pseudo-class ও Pseudo-element](#pseudo-class-ও-pseudo-element) · [Transition ও Animation](#transition-ও-animation) · [Dark Mode](#dark-mode)
+<!-- /contents -->
+
 ## Selector
 <!-- id: selectors; level: beginner -->
 

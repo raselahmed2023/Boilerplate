@@ -1,3 +1,4 @@
+// Shows the products on the page, and finds the ones that match a search.
 import { formatPrice } from "../utils/format-price.js";
 
 const template = document.querySelector("#product-template");

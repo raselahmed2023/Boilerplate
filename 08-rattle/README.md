@@ -10,6 +10,8 @@ A small crate that works out a shop's order totals, discounts and stock, with co
 > [!NOTE]
 > This crate has **not been compiled yet**. It was written on Windows, where Rattle doesn't run. Each part follows Rattle's own guide and tested examples (commit `3237c14`, December 2026), but a proof may still need a small fix. If a build fails, its message names the open goal.
 
+**A side route of the [learning path](../LEARNING-PATH.md#side-routes).** This one is for experienced readers: you should already know [Rust](https://doc.rust-lang.org/book/).
+
 ## What you need
 
 - x86-64 Linux with AVX2, or WSL 2 on Windows
@@ -67,6 +69,13 @@ build/rattle build --unproved --crate-name shop --output build/shop \
 build/shop
 ```
 
+## Read the code in this order
+
+1. [`src/lib.rt`](src/lib.rt): the functions. Above each one, `requires` and `ensures` say what it needs and what it promises.
+2. [`specs/Lib.antt`](specs/Lib.antt): the definitions that those promises use.
+3. [`app/src/main.rt`](app/src/main.rt): a short program that uses the library.
+4. [`proofs/Lib.antt`](proofs/Lib.antt): the proofs. They are the hardest part, so keep them for last.
+
 ## Files
 
 | File | What it contains |
@@ -90,3 +99,7 @@ The program has its own folder because all Bazel rules in one folder share the s
 ## Use it in your project
 
 Copy the folder and read [Rattle's guide](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md) first. For software that people rely on, choose a maintained language such as Rust.
+
+---
+
+**Next:** go back to the [learning path](../LEARNING-PATH.md).

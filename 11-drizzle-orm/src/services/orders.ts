@@ -1,3 +1,4 @@
+// Places and cancels orders, and keeps the number of seats right.
 import { and, desc, eq, gt, inArray, sql } from "drizzle-orm";
 
 import type { Database } from "../db/client.ts";

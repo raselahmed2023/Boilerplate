@@ -1,3 +1,4 @@
+// The rules for orders: prices, delivery and the steps from pending to delivered.
 import { randomUUID } from "node:crypto";
 import { conflict, notFound } from "../utils/app-error.js";
 

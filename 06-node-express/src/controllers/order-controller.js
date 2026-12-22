@@ -1,3 +1,5 @@
+// Reads requests about orders and sends the answers. The rules are in the service.
+
 export function createOrderController(orderService) {
   return {
     async create(req, res) {

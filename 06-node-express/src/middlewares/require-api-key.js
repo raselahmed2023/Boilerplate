@@ -1,3 +1,4 @@
+// Lets only staff through, by checking a secret key.
 import { createHash, timingSafeEqual } from "node:crypto";
 import { AppError } from "../utils/app-error.js";
 

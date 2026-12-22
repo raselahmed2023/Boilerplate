@@ -4,6 +4,12 @@
 
 MongoDB is a database that stores data as documents, which look a lot like JavaScript objects. These concepts come from the data layer of a small shop: its product catalogue, its orders and its sales reports. The code uses Mongoose, a library that adds schemas to MongoDB.
 
+<!-- contents -->
+**Beginner:** [NoSQL and the Document Model](#nosql-and-the-document-model) · [BSON vs JSON](#bson-vs-json) · [Collections and CRUD](#collections-and-crud) · [Connection Handling](#connection-handling) · [Pagination and Filtering](#pagination-and-filtering)
+
+**Intermediate:** [Embedding vs Referencing](#embedding-vs-referencing) · [Schema Validation](#schema-validation) · [Indexing and Query Performance](#indexing-and-query-performance) · [Aggregation Pipeline](#aggregation-pipeline) · [Transactions](#transactions)
+<!-- /contents -->
+
 ## NoSQL and the Document Model
 <!-- id: nosql-document-model; level: beginner -->
 

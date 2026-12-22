@@ -4,6 +4,12 @@
 
 FastAPI দিয়ে Type Hint যুক্ত সাধারণ Python Function থেকেই ওয়েব API তৈরি করা যায়। Type দেখে এটি অনুরোধ যাচাই করে, মান রূপান্তর করে এবং API-এর নির্দেশিকাও লিখে দেয়। এখানকার ধারণাগুলো একটি দোকানের API থেকে নেওয়া হয়েছে, যা পণ্য দেখায় ও অর্ডার সামলায়।
 
+<!-- contents -->
+**প্রাথমিক স্তর:** [FastAPI App ও APIRouter](#fastapi-app-ও-apirouter) · [Path, Query ও Body Parameter](#path-query-ও-body-parameter) · [HTTP Status Code](#http-status-code) · [Response Model](#response-model) · [নিজে থেকে তৈরি Swagger নির্দেশিকা](#নিজে-থেকে-তৈরি-swagger-নির্দেশিকা) · [Environment-এর সেটিং](#environment-এর-সেটিং)
+
+**মধ্যম স্তর:** [Pydantic v2 দিয়ে তথ্য যাচাই](#pydantic-v2-দিয়ে-তথ্য-যাচাই) · [Dependency Injection](#dependency-injection) · [async def ও def-এর পার্থক্য](#async-def-ও-def-এর-পার্থক্য) · [HTTPException ও নিজস্ব Handler](#httpexception-ও-নিজস্ব-handler) · [Middleware ও CORS](#middleware-ও-cors) · [API পরীক্ষা](#api-পরীক্ষা)
+<!-- /contents -->
+
 ## FastAPI App ও APIRouter
 <!-- id: app-and-apirouter; level: beginner -->
 

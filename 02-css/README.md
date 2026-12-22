@@ -4,6 +4,8 @@
 
 A product grid and a seller's dashboard for an online shop, styled with plain CSS. There is no framework, no build step and no JavaScript. Both pages adapt to phones and large screens, and follow the device's light or dark theme.
 
+**Step 1 of the [learning path](../LEARNING-PATH.md#step-1-web-basics).** Read first: [Elements, tags and attributes](../01-html/CONCEPTS.md#elements-tags-and-attributes) and [Semantic HTML](../01-html/CONCEPTS.md#semantic-html).
+
 ## How to run
 
 Double-click `index.html` to open it in your browser. There is nothing to install.
@@ -13,6 +15,14 @@ To use a local server instead, run this from the repository's root folder and op
 ```bash
 python -m http.server 8000 --bind 127.0.0.1
 ```
+
+## Read the code in this order
+
+1. [`index.html`](index.html): look at the class names, such as `card` and `product-grid`. The CSS files use the same names.
+2. [`styles/main.css`](styles/main.css): a short list that loads the other files in the right order.
+3. [`styles/tokens.css`](styles/tokens.css): the colours, sizes and spacing that every other file uses.
+4. [`styles/layout.css`](styles/layout.css): where things go. Resize the window while you read it.
+5. [`styles/components.css`](styles/components.css): how each part looks. Read only the part you are curious about.
 
 ## Files
 
@@ -44,3 +54,7 @@ The "Add to cart" buttons don't do anything yet. The [JavaScript stack](../03-ja
 3. Delete the components you don't need.
 
 For a busy website, combine the files into one with a build tool. `@import` makes the browser load `main.css` first and the others after it, which takes a little longer.
+
+---
+
+**Next:** [JavaScript](../03-javascript/README.md), or go back to the [learning path](../LEARNING-PATH.md).

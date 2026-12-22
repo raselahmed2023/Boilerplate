@@ -1,3 +1,4 @@
+// The API's addresses, and what each one answers.
 import express, { type ErrorRequestHandler } from "express";
 
 import { listProducts, placeOrder, readOrder, type Database } from "./shop.ts";

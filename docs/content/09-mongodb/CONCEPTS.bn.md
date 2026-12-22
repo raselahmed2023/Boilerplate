@@ -4,6 +4,12 @@
 
 MongoDB এমন একটি ডেটাবেস, যেখানে তথ্য Document আকারে রাখা হয়। এগুলো দেখতে অনেকটা JavaScript-এর Object-এর মতো। এখানকার ধারণাগুলো একটি ছোট দোকানের তথ্য সংরক্ষণের কোড থেকে নেওয়া হয়েছে, যার মধ্যে আছে পণ্যের তালিকা, অর্ডার ও বিক্রির প্রতিবেদন। কোডে Mongoose ব্যবহার করা হয়েছে, যা MongoDB-র সঙ্গে Schema ব্যবহারের সুযোগ দেয়।
 
+<!-- contents -->
+**প্রাথমিক স্তর:** [NoSQL ও Document Model](#nosql-ও-document-model) · [BSON বনাম JSON](#bson-বনাম-json) · [Collection ও CRUD](#collection-ও-crud) · [Connection সামলানো](#connection-সামলানো) · [Pagination ও Filtering](#pagination-ও-filtering)
+
+**মধ্যম স্তর:** [Embedding বনাম Referencing](#embedding-বনাম-referencing) · [Schema Validation](#schema-validation) · [Indexing ও Query-র গতি](#indexing-ও-query-র-গতি) · [Aggregation Pipeline](#aggregation-pipeline) · [Transaction](#transaction)
+<!-- /contents -->
+
 ## NoSQL ও Document Model
 <!-- id: nosql-document-model; level: beginner -->
 

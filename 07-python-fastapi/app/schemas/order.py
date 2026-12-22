@@ -1,3 +1,5 @@
+"""What an order looks like, and which values are allowed."""
+
 from datetime import datetime
 from enum import StrEnum
 from typing import Annotated

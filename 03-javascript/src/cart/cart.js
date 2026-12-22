@@ -1,3 +1,5 @@
+// The cart itself: what is in it, and how many. It knows nothing about the page.
+
 export class CartError extends Error {
   name = "CartError";
 }

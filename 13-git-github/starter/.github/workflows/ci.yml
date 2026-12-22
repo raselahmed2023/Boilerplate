@@ -1,3 +1,4 @@
+# GitHub runs these steps after every push to main and for every pull request.
 name: CI
 
 on:

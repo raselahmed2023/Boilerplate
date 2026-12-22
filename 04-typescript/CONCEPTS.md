@@ -4,6 +4,12 @@
 
 TypeScript is JavaScript with types. It checks your code while you write it, so many mistakes never reach your customers. These concepts come from a module that manages an online shop's users and orders.
 
+<!-- contents -->
+**Beginner:** [Strict tsconfig](#strict-tsconfig) · [Basic Types](#basic-types) · [Union and Intersection Types](#union-and-intersection-types) · [type vs interface](#type-vs-interface) · [Function and Async Return Types](#function-and-async-return-types)
+
+**Intermediate:** [Generics](#generics) · [Utility Types](#utility-types) · [Narrowing and Type Guards](#narrowing-and-type-guards) · [Discriminated Unions](#discriminated-unions) · [unknown vs any](#unknown-vs-any) · [as const and Enums](#as-const-and-enums) · [keyof](#keyof)
+<!-- /contents -->
+
 ## Strict tsconfig
 <!-- id: strict-tsconfig; level: beginner -->
 

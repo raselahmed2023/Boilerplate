@@ -1,3 +1,4 @@
+// The starting point: reads the settings, then starts the server.
 import { createApp } from "./app.js";
 import { readConfig } from "./config/env.js";
 import { products } from "./data/products.js";

@@ -1,3 +1,4 @@
+// Shows what BSON keeps and JSON loses. Run it with: npm run bson
 import mongoose from "mongoose";
 
 const { BSON } = mongoose.mongo;

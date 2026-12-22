@@ -1,3 +1,4 @@
+// Shows the cart on the page. It only draws; the rules are in cart/.
 import { formatPrice } from "../utils/format-price.js";
 
 const template = document.querySelector("#cart-line-template");

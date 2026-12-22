@@ -1,3 +1,4 @@
+// A complete example: uses each service once and prints the results.
 import { eq } from "drizzle-orm";
 
 import { withDatabase } from "./db/client.ts";

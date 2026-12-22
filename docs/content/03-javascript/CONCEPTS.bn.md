@@ -4,6 +4,12 @@
 
 JavaScript পৃষ্ঠাকে মানুষের কাজে সাড়া দিতে শেখায়। এখানকার ধারণাগুলো একটি অনলাইন দোকান থেকে নেওয়া, যেখানে ক্রেতা পণ্য খোঁজেন, কার্টে যোগ করেন এবং কুপন ব্যবহার করেন। কোডের নমুনাগুলো আছে `src/` ফোল্ডারে।
 
+<!-- contents -->
+**প্রাথমিক স্তর:** [তথ্যের ধরন (Type)](#তথ্যের-ধরন-type) · [let, const ও Scope](#let-const-ও-scope) · [Function](#function) · [Template Literal](#template-literal) · [Array Method](#array-method) · [DOM পরিবর্তন করা](#dom-পরিবর্তন-করা) · [localStorage](#localstorage)
+
+**মধ্যম স্তর:** [Closure](#closure) · [Destructuring](#destructuring) · [Spread ও Rest](#spread-ও-rest) · [Optional Chaining](#optional-chaining) · [Event Delegation](#event-delegation) · [ES Module](#es-module) · [Event Loop](#event-loop) · [Promise](#promise) · [fetch-এর সঙ্গে async/await](#fetch-এর-সঙ্গে-asyncawait) · [try/catch দিয়ে ত্রুটি সামলানো](#trycatch-দিয়ে-ত্রুটি-সামলানো) · [Debounce](#debounce)
+<!-- /contents -->
+
 ## তথ্যের ধরন (Type)
 <!-- id: types; level: beginner -->
 

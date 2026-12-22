@@ -1,0 +1,88 @@
+# Glossary
+
+[English](GLOSSARY.md) | [বাংলা](GLOSSARY.bn.md)
+
+Short meanings for the words you'll meet most often in this repository. Follow the link beside a word to see it explained with real code.
+
+## Web pages
+<!-- id: web-pages -->
+
+| Word | In plain words | Learn more |
+|---|---|---|
+| **HTML element** | One part of a page, such as a heading, a picture or a button. | [Elements, tags and attributes](01-html/CONCEPTS.md#elements-tags-and-attributes) |
+| **Attribute** | Extra information inside a tag, such as the address of a link. | [Elements, tags and attributes](01-html/CONCEPTS.md#elements-tags-and-attributes) |
+| **Semantic HTML** | Choosing the tag that says what something is, such as `<nav>` for a menu. | [Semantic HTML](01-html/CONCEPTS.md#semantic-html) |
+| **CSS selector** | The part of a CSS rule that says which elements it changes. | [Selectors](02-css/CONCEPTS.md#selectors) |
+| **Media query** | CSS that applies only in some situations, for example on wide screens. | [Mobile-First Media Queries](02-css/CONCEPTS.md#mobile-first-media-queries) |
+| **DOM** | The browser's live copy of the page, which JavaScript can read and change. | [DOM Manipulation](03-javascript/CONCEPTS.md#dom-manipulation) |
+
+## Code
+<!-- id: code -->
+
+| Word | In plain words | Learn more |
+|---|---|---|
+| **Function** | A named set of steps that you can run again and again. | [Functions](03-javascript/CONCEPTS.md#functions) |
+| **Module** | A file that shares some of its code with other files. | [ES Modules](03-javascript/CONCEPTS.md#es-modules) |
+| **Promise** | A result that will arrive later, or fail. | [Promises](03-javascript/CONCEPTS.md#promises) |
+| **`async` and `await`** | Words that let you write waiting code from top to bottom. | [async/await with fetch](03-javascript/CONCEPTS.md#asyncawait-with-fetch) |
+| **Type** | The kind of a value, such as text or a number. | [Basic Types](04-typescript/CONCEPTS.md#basic-types) |
+| **Generic** | A function or type that works with many types and still remembers which one it got. | [Generics](04-typescript/CONCEPTS.md#generics) |
+| **Environment variable** | A setting that lives outside the code, such as a password or a port. | [Environment Variables](06-node-express/CONCEPTS.md#environment-variables) |
+| **Dependency** | Code written by others that your project needs. | [Virtual Environments](05-python/CONCEPTS.md#virtual-environments) |
+
+## APIs
+<!-- id: apis -->
+
+| Word | In plain words | Learn more |
+|---|---|---|
+| **API** | A way for one program to ask another for something. | [REST Basics](06-node-express/CONCEPTS.md#rest-basics) |
+| **REST** | A common style of API: the address names a thing, and the method says what to do with it. | [REST Basics](06-node-express/CONCEPTS.md#rest-basics) |
+| **Status code** | A number in every answer that says how it went, such as `200` or `404`. | [HTTP Status Codes](06-node-express/CONCEPTS.md#http-status-codes) |
+| **Route** | The rule that connects an address to the code that answers it. | [Express App and Router](06-node-express/CONCEPTS.md#express-app-and-router) |
+| **Middleware** | A step that runs between the request and the answer. | [Custom Middleware](06-node-express/CONCEPTS.md#custom-middleware) |
+| **Service** | The part that holds the business rules and knows nothing about the web. | [Service Layer](06-node-express/CONCEPTS.md#service-layer) |
+| **Validation** | Checking data from outside before you use it. | [Input Validation](06-node-express/CONCEPTS.md#input-validation) |
+| **CORS** | The browser's rule about which websites may read your API's answers. | [CORS](06-node-express/CONCEPTS.md#cors) |
+| **Pagination** | Sending a long list one page at a time. | [Pagination](06-node-express/CONCEPTS.md#pagination) |
+
+## Databases
+<!-- id: databases -->
+
+| Word | In plain words | Learn more |
+|---|---|---|
+| **Schema** | The plan of your data: which tables there are and what each column holds. | [Schema Definition](11-drizzle-orm/CONCEPTS.md#schema-definition) |
+| **Primary key** | The value that belongs to one row only, usually its `id`. | [Models](10-prisma-orm/CONCEPTS.md#models) |
+| **Foreign key** | A column that holds the key of a row in another table. | [One-to-One, One-to-Many and Many-to-Many Relations](10-prisma-orm/CONCEPTS.md#one-to-one-one-to-many-and-many-to-many-relations) |
+| **Migration** | A saved step that takes the database from one version to the next. | [Drizzle Kit and Migrations](11-drizzle-orm/CONCEPTS.md#drizzle-kit-and-migrations) |
+| **Query** | A question to the database, or an instruction to change something. | [Type-Safe Queries](11-drizzle-orm/CONCEPTS.md#type-safe-queries) |
+| **Join** | Combining the rows of two tables that belong together. | [Joins and Aggregations](11-drizzle-orm/CONCEPTS.md#joins-and-aggregations) |
+| **Transaction** | Several changes that all succeed together, or don't happen at all. | [Transactions](11-drizzle-orm/CONCEPTS.md#transactions) |
+| **Index** | A sorted list that helps the database find rows quickly. | [Indexing and Query Performance](09-mongodb/CONCEPTS.md#indexing-and-query-performance) |
+| **ORM** | A library that turns rows of a table into objects in your code. | [What an ORM Is](10-prisma-orm/CONCEPTS.md#what-an-orm-is) |
+| **Document** | One record in MongoDB, which looks like a JavaScript object. | [NoSQL and the Document Model](09-mongodb/CONCEPTS.md#nosql-and-the-document-model) |
+| **Seed** | Sample data that a new database starts with. | [Seeding](10-prisma-orm/CONCEPTS.md#seeding) |
+
+## Going live
+<!-- id: going-live -->
+
+| Word | In plain words | Learn more |
+|---|---|---|
+| **Image** | A package with your program and everything it needs to run. | [Images vs Containers](12-docker/CONCEPTS.md#images-vs-containers) |
+| **Container** | A running copy of an image. | [Images vs Containers](12-docker/CONCEPTS.md#images-vs-containers) |
+| **Port** | A numbered door on a computer, through which a program receives requests. | [Port Mapping](12-docker/CONCEPTS.md#port-mapping) |
+| **Volume** | Storage outside a container, so the data stays when the container goes. | [Volumes](12-docker/CONCEPTS.md#volumes) |
+| **Docker Compose** | One file that describes several containers and starts them together. | [Docker Compose](12-docker/CONCEPTS.md#docker-compose) |
+| **Healthcheck** | A small test that Docker repeats to see whether a program still works. | [Healthchecks](12-docker/CONCEPTS.md#healthchecks) |
+| **CI** | A server that tests every change by itself. | [GitHub Actions CI](13-git-github/CONCEPTS.md#github-actions-ci) |
+
+## Teamwork
+<!-- id: teamwork -->
+
+| Word | In plain words | Learn more |
+|---|---|---|
+| **Repository** | A project folder whose whole history Git remembers. | [Working Tree, Staging and Commits](13-git-github/CONCEPTS.md#working-tree-staging-and-commits) |
+| **Commit** | A saved version of the project, with a short message. | [Working Tree, Staging and Commits](13-git-github/CONCEPTS.md#working-tree-staging-and-commits) |
+| **Branch** | A separate line of work that doesn't disturb the others. | [Branching and Merging](13-git-github/CONCEPTS.md#branching-and-merging) |
+| **Merge** | Bringing the work of one branch into another. | [Branching and Merging](13-git-github/CONCEPTS.md#branching-and-merging) |
+| **Merge conflict** | Two people changed the same lines, so Git asks you to choose. | [Resolving Merge Conflicts](13-git-github/CONCEPTS.md#resolving-merge-conflicts) |
+| **Pull request** | Asking the team to check your branch before it joins the main one. | [Pull Requests and Code Reviews](13-git-github/CONCEPTS.md#pull-requests-and-code-reviews) |

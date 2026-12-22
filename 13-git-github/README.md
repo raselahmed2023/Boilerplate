@@ -4,6 +4,8 @@
 
 How a team works on one project with feature branches, pull requests and automatic tests. The `starter/` folder has everything that a new repository needs. The practice script creates a real merge conflict for you to solve.
 
+**Step 1 of the [learning path](../LEARNING-PATH.md#step-1-web-basics).** You don't need to know anything first. You can learn this beside any other project.
+
 ## How to run
 
 You need [Git](https://git-scm.com/) 2.28 or newer and [Node.js](https://nodejs.org/) 22 or newer.
@@ -62,6 +64,13 @@ git push -u origin feat/free-delivery
 
 Then open a pull request on GitHub, answer the review and merge it when the checks are green.
 
+## Read the code in this order
+
+1. [`starter/CONTRIBUTING.md`](starter/CONTRIBUTING.md): the rules that everyone in the team follows.
+2. [`starter/.github/pull_request_template.md`](starter/.github/pull_request_template.md): the questions that every pull request answers.
+3. [`starter/.github/workflows/ci.yml`](starter/.github/workflows/ci.yml): the steps that GitHub runs by itself after each change.
+4. [`starter/src/delivery.js`](starter/src/delivery.js), [`starter/tests/delivery.test.js`](starter/tests/delivery.test.js): the small program and its tests, which those steps check.
+
 ## Files
 
 | File | What it contains |
@@ -80,3 +89,7 @@ Then open a pull request on GitHub, answer the review and merge it when the chec
 1. Solve the merge conflict. Then create a new one and leave it with `git merge --abort`.
 2. Create another practice repository. Before you merge, run `git revert --no-edit HEAD` in it and look at `git log --oneline`. The charge is 60 again, and both commits are still there.
 3. In your own repository, break a test on a branch and open a pull request. Watch how CI finds it.
+
+---
+
+**Next:** [TypeScript](../04-typescript/README.md), or go back to the [learning path](../LEARNING-PATH.md).

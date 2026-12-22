@@ -1,3 +1,4 @@
+// The starting point: connects to the database, starts the API and stops it cleanly.
 import pg from "pg";
 
 import { createApp } from "./app.ts";

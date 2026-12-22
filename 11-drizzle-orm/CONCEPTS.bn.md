@@ -4,6 +4,12 @@
 
 Drizzle দিয়ে TypeScript-এই SQL Query লেখা যায়, আর প্রতিটি ফলাফলের Type আগে থেকেই জানা থাকে। এখানকার ধারণাগুলো একটি ছোট শিক্ষাপ্রতিষ্ঠানের তথ্য সংরক্ষণের কোড থেকে নেওয়া হয়েছে, যারা অনলাইনে কোর্স বিক্রি করে এবং প্রতিটি কোর্সে আসন সীমিত। ডেটাবেস হিসেবে আছে PostgreSQL।
 
+<!-- contents -->
+**প্রাথমিক স্তর:** [SQL-কে প্রাধান্য দেওয়া](#sql-কে-প্রাধান্য-দেওয়া) · [Drizzle বনাম Prisma](#drizzle-বনাম-prisma) · [Schema তৈরি করা](#schema-তৈরি-করা) · [Drizzle Kit ও Migration](#drizzle-kit-ও-migration) · [Type-সহ Query](#type-সহ-query)
+
+**মধ্যম স্তর:** [Relation তৈরি করা](#relation-তৈরি-করা) · [Join ও Aggregation](#join-ও-aggregation) · [Relational Query API](#relational-query-api) · [Prepared Statement](#prepared-statement) · [Transaction](#transaction)
+<!-- /contents -->
+
 ## SQL-কে প্রাধান্য দেওয়া
 <!-- id: sql-first; level: beginner -->
 

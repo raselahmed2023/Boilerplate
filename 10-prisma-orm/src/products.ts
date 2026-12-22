@@ -1,3 +1,4 @@
+// Finds, adds, changes and deletes products.
 import type { Database } from "./database.ts";
 import { ShopError } from "./errors.ts";
 import { Prisma } from "./generated/client.ts";

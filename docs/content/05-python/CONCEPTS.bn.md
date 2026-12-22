@@ -4,6 +4,12 @@
 
 Python-এর কোড পড়তে প্রায় সাধারণ ইংরেজি বাক্যের মতো লাগে, তাই দৈনন্দিন কাজের প্রোগ্রাম বানাতে ভাষাটি খুব উপযোগী। এখানকার ধারণাগুলো একটি ছোট দোকানের খরচ ও মজুত পণ্যের হিসাব রাখার প্রোগ্রাম থেকে নেওয়া হয়েছে, যা কমান্ড লাইনে চলে।
 
+<!-- contents -->
+**প্রাথমিক স্তর:** [Virtual Environment](#virtual-environment) · [Module ও Package](#module-ও-package) · [Type Hint](#type-hint) · [f-string](#f-string) · [Collection](#collection) · [List ও Dict Comprehension](#list-ও-dict-comprehension) · [Exception Handling](#exception-handling) · [JSON ও CSV ফাইল](#json-ও-csv-ফাইল)
+
+**মধ্যম স্তর:** [\*args ও \*\*kwargs](#args-ও-kwargs) · [OOP ও @dataclass](#oop-ও-dataclass) · [Context Manager](#context-manager) · [নিজস্ব Exception](#নিজস্ব-exception) · [Decorator](#decorator) · [Generator](#generator) · [টাকার হিসাবে Decimal](#টাকার-হিসাবে-decimal) · [Logging](#logging)
+<!-- /contents -->
+
 ## Virtual Environment
 <!-- id: virtual-environments; level: beginner -->
 

@@ -1,3 +1,4 @@
+# The whole shop: the API, its database, and how they are connected.
 name: golden-fibre
 
 services:

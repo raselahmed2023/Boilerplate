@@ -1,3 +1,4 @@
+// The products and their stock.
 import { conflict, notFound } from "../utils/app-error.js";
 
 // The methods are async so that a database can replace the Map later.

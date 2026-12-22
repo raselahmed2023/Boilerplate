@@ -1,3 +1,4 @@
+// Turns unknown data from outside into an order that is safe to use.
 import { MOBILE_PROVIDERS, type OrderDetails, type OrderItem, type Payment } from "../types/order.ts";
 import { failure, success, type Result } from "../types/result.ts";
 

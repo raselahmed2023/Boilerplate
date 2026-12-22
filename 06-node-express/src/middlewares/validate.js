@@ -1,3 +1,4 @@
+// Stops a request with wrong values before it reaches the controller.
 import { invalid } from "../utils/app-error.js";
 
 // Checks one part of the request ("body" or "query") and keeps the clean

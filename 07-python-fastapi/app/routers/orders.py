@@ -1,3 +1,5 @@
+"""The addresses under /api/orders."""
+
 from typing import Annotated
 from uuid import UUID
 

@@ -1,3 +1,4 @@
+// The rules for orders: placing them, adding them up and changing their status.
 import { randomUUID } from "node:crypto";
 import {
   STATUS_LABELS,

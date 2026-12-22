@@ -4,6 +4,12 @@
 
 HTML gives a web page its structure and meaning. These concepts come from two pages of an online shop: a product page (`index.html`) and an order form (`order.html`).
 
+<!-- contents -->
+**Beginner:** [Elements, tags and attributes](#elements-tags-and-attributes) · [Document structure](#document-structure) · [Headings and text](#headings-and-text) · [Links and lists](#links-and-lists) · [Semantic HTML](#semantic-html) · [Images and media](#images-and-media) · [Tables](#tables) · [Forms](#forms) · [Input types](#input-types)
+
+**Intermediate:** [Native validation](#native-validation) · [Accessibility](#accessibility) · [Responsive images](#responsive-images) · [SEO meta tags](#seo-meta-tags) · [Details and summary](#details-and-summary)
+<!-- /contents -->
+
 ## Elements, tags and attributes
 <!-- id: elements-and-attributes; level: beginner -->
 

@@ -4,6 +4,12 @@
 
 Prisma lets you work with a database through typed TypeScript methods instead of SQL. These concepts come from the data layer of an online shop: its users, products and orders.
 
+<!-- contents -->
+**Beginner:** [What an ORM Is](#what-an-orm-is) · [schema.prisma and Datasources](#schemaprisma-and-datasources) · [Models](#models) · [Migrations](#migrations) · [Prisma Client CRUD](#prisma-client-crud) · [Seeding](#seeding)
+
+**Intermediate:** [One-to-One, One-to-Many and Many-to-Many Relations](#one-to-one-one-to-many-and-many-to-many-relations) · [Filtering, Sorting and Pagination](#filtering-sorting-and-pagination) · [Nested Writes](#nested-writes) · [include and select](#include-and-select) · [Transactions](#transactions) · [End-to-End Type Safety](#end-to-end-type-safety)
+<!-- /contents -->
+
 ## What an ORM Is
 <!-- id: what-is-an-orm; level: beginner -->
 

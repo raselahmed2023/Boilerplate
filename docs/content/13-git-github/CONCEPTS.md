@@ -4,6 +4,12 @@
 
 Git remembers every version of your project, and GitHub lets a team work on it together. These concepts follow a small team that changes the delivery charges of an online shop.
 
+<!-- contents -->
+**Beginner:** [Working Tree, Staging and Commits](#working-tree-staging-and-commits) · [Core Commands](#core-commands) · [Branching and Merging](#branching-and-merging) · [Conventional Commits](#conventional-commits) · [Pull Requests and Code Reviews](#pull-requests-and-code-reviews)
+
+**Intermediate:** [Resolving Merge Conflicts](#resolving-merge-conflicts) · [merge vs rebase](#merge-vs-rebase) · [stash](#stash) · [reset vs revert](#reset-vs-revert) · [GitHub Actions CI](#github-actions-ci)
+<!-- /contents -->
+
 ## Working Tree, Staging and Commits
 <!-- id: working-tree-staging-commits; level: beginner -->
 

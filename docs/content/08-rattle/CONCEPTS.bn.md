@@ -4,6 +4,12 @@
 
 Rattle হলো Anthropic-এর তৈরি একটি গবেষণামূলক ভাষা। দেখতে Rust-এর মতো, তবে কোড যে কথা রাখছে তা এখানে **প্রমাণ** করেও দেখানো যায়। এখানকার ধারণাগুলো একটি ছোট Crate থেকে নেওয়া হয়েছে, যা অর্ডারের মোট দাম ও মজুতের হিসাব করে। Rattle এখনো পরীক্ষামূলক, এর রক্ষণাবেক্ষণ করা হয় না এবং এটি শুধু x86-64 Linux-এ চলে। তাই এটি শেখার জন্য ব্যবহার করুন, সত্যিকারের দোকানের জন্য নয়।
 
+<!-- contents -->
+**প্রাথমিক স্তর:** [Crate-এর গঠন](#crate-এর-গঠন) · [Rust-এর মতো Syntax](#rust-এর-মতো-syntax) · [Borrow Checker](#borrow-checker) · [Linear, Drop ও Copy Type](#linear-drop-ও-copy-type) · [--unproved ও প্রমাণসহ Build](#--unproved-ও-প্রমাণসহ-build)
+
+**মধ্যম স্তর:** [Function-এর Contract](#function-এর-contract) · [AnTT-তে Specification](#antt-তে-specification) · [AnTT-তে প্রমাণ ও Tactic](#antt-তে-প্রমাণ-ও-tactic) · [যা প্রমাণ করতেই হবে (Proof Obligation)](#যা-প্রমাণ-করতেই-হবে-proof-obligation) · [প্রমাণিত unsafe Block](#প্রমাণিত-unsafe-block) · [Trait-এর নিয়ম ও নামযুক্ত Impl](#trait-এর-নিয়ম-ও-নামযুক্ত-impl)
+<!-- /contents -->
+
 ## Crate-এর গঠন
 <!-- id: crate-structure; level: beginner -->
 

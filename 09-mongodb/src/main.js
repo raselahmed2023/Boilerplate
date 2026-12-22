@@ -1,3 +1,4 @@
+// A complete example: uses every service once and prints the results.
 import { getDatabaseUri } from "./config.js";
 import { withDatabase } from "./connection.js";
 import { seedProducts } from "./seed.js";

@@ -1,3 +1,4 @@
+// Reads the settings and checks them, so that a mistake shows up at the start.
 import { config } from "dotenv";
 
 // Reads .env if there is one. Real environment variables always win.

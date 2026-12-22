@@ -1,3 +1,5 @@
+// Keeps the cart in the browser, so it is still there after a reload.
+
 const STORAGE_KEY = "golden-fibre-cart";
 
 const isValidItem = (item) =>

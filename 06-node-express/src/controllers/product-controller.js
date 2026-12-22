@@ -1,3 +1,5 @@
+// Reads requests about products and sends the answers.
+
 export function createProductController(productService) {
   return {
     async list(req, res) {

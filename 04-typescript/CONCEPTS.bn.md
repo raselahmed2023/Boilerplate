@@ -4,6 +4,12 @@
 
 TypeScript হলো Type যুক্ত JavaScript। কোড লেখার সময়ই এটি ভুল ধরিয়ে দেয়, তাই অনেক ভুল ক্রেতার কাছে পৌঁছানোর আগেই ঠিক হয়ে যায়। এখানকার ধারণাগুলো একটি অনলাইন দোকানের ব্যবহারকারী ও অর্ডার ব্যবস্থাপনার মডিউল থেকে নেওয়া হয়েছে।
 
+<!-- contents -->
+**প্রাথমিক স্তর:** [কঠোর tsconfig](#কঠোর-tsconfig) · [মৌলিক Type](#মৌলিক-type) · [Union ও Intersection Type](#union-ও-intersection-type) · [type বনাম interface](#type-বনাম-interface) · [Function ও async Function-এর ফলাফলের Type](#function-ও-async-function-এর-ফলাফলের-type)
+
+**মধ্যম স্তর:** [Generics](#generics) · [Utility Type](#utility-type) · [Narrowing ও Type Guard](#narrowing-ও-type-guard) · [Discriminated Union](#discriminated-union) · [unknown বনাম any](#unknown-বনাম-any) · [as const ও Enum](#as-const-ও-enum) · [keyof](#keyof)
+<!-- /contents -->
+
 ## কঠোর tsconfig
 <!-- id: strict-tsconfig; level: beginner -->
 

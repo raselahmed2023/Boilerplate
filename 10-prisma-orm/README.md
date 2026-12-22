@@ -4,6 +4,8 @@
 
 The data layer of an online shop, written in TypeScript with [Prisma](https://www.prisma.io/). It stores users, products, categories and orders in SQLite, so there is no database server to install.
 
+**Step 3 of the [learning path](../LEARNING-PATH.md#step-3-databases).** Read first: [Basic Types](../04-typescript/CONCEPTS.md#basic-types) and [async/await with fetch](../03-javascript/CONCEPTS.md#asyncawait-with-fetch).
+
 ## How to run
 
 You need [Node.js](https://nodejs.org/) 22.18 or newer (not 23).
@@ -32,6 +34,15 @@ npm start
 | `npm test` | Runs the tests on a temporary database |
 
 If you have just cloned the project and only want to run the tests, run `npm run generate` first.
+
+## Read the code in this order
+
+1. [`prisma/schema.prisma`](prisma/schema.prisma): the tables and how they belong together. Start here, because everything else uses them.
+2. [`src/database.ts`](src/database.ts): opens the database, once for the whole program.
+3. [`src/products.ts`](src/products.ts): simple queries, to find, add, change and delete.
+4. [`src/users.ts`](src/users.ts): saves and loads a user together with related data.
+5. [`src/orders.ts`](src/orders.ts): several changes in one transaction.
+6. [`src/main.ts`](src/main.ts): calls all of them. Compare it with what `npm start` prints.
 
 ## Files
 
@@ -68,3 +79,7 @@ The tests build a SQLite file, so they need their own PostgreSQL database after 
 ## Use it in your project
 
 Copy `prisma.config.ts`, `src/database.ts` and the `prisma/` folder. Replace the models with your own and create a new first migration. The Prisma packages in `package.json` have fixed versions, because all of them must match. Update them together.
+
+---
+
+**Next:** [MongoDB](../09-mongodb/README.md), or go back to the [learning path](../LEARNING-PATH.md).

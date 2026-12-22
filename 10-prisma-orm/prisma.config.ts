@@ -1,3 +1,4 @@
+// Settings for the Prisma commands.
 import "dotenv/config";
 import { defineConfig, env } from "prisma/config";
 

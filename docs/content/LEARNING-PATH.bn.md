@@ -1,0 +1,202 @@
+# শেখার পথ
+
+[English](LEARNING-PATH.md) | [বাংলা](LEARNING-PATH.bn.md)
+
+কোন বিষয়টি আগে শিখবেন, কোন প্রকল্প থেকে শিখবেন এবং কখন পরের ধাপে যাবেন, তা এই পৃষ্ঠায় বলা আছে।
+
+বিষয়গুলোর ক্রম Programming Hero-র [Next Level কোর্সের](https://next.programming-hero.com/) অষ্টম ব্যাচের প্রকাশিত সূচি অনুসরণ করে সাজানো। এই রিপোজিটরি সেই কোর্সের অংশ নয়, আর এখানে কোর্সের সব বিষয়ও নেই। কোন কোন মডিউল এখানে শেখা যাবে, তা [শেষ অংশে](#কোর্সের-প্রতিটি-মডিউল) দেখুন।
+
+## এই পথ যেভাবে ব্যবহার করবেন
+<!-- id: how-to-use -->
+
+মোট চারটি ধাপ আছে। প্রতিটি ধাপে এই রিপোজিটরির কয়েকটি প্রকল্প কাজে লাগবে:
+
+| ধাপ | যা শিখবেন | প্রকল্প | কোর্সের মডিউল |
+|---|---|---|---|
+| [১](#ধাপ-১-ওয়েবের-ভিত্তি) | মানুষের ব্যবহারের উপযোগী একটি পৃষ্ঠা তৈরি | [HTML](01-html/README.bn.md), [CSS](02-css/README.bn.md), [JavaScript](03-javascript/README.bn.md), [Git ও GitHub](13-git-github/README.bn.md) | প্রথম মডিউলের আগে |
+| [২](#ধাপ-২-typescript-ও-api) | আরও নিরাপদ কোড লেখা ও সার্ভার তৈরি | [TypeScript](04-typescript/README.bn.md), [Node.js + Express](06-node-express/README.bn.md) | ১ থেকে ১০ |
+| [৩](#ধাপ-৩-ডেটাবেস) | তথ্য জমা রাখা ও আবার খুঁজে আনা | [Drizzle ORM](11-drizzle-orm/README.bn.md), [Prisma ORM](10-prisma-orm/README.bn.md), [MongoDB](09-mongodb/README.bn.md) | ১১ থেকে ১৯ |
+| [৪](#ধাপ-৪-সবার-জন্য-প্রকাশ) | সব জায়গায় একইভাবে চালানো ও পরীক্ষা করা | [Docker](12-docker/README.bn.md), [Git ও GitHub](13-git-github/README.bn.md) | ৩৮ থেকে ৪৪ |
+
+প্রতিটি প্রকল্পে এই চারটি কাজ করুন:
+
+1. **চালিয়ে দেখুন।** প্রকল্পের `README.bn.md` ফাইলে "যেভাবে চালাবেন" অংশটি অনুসরণ করুন।
+2. **কোডের পথ ধরে এগোন।** একই ফাইলে "এই ক্রমে কোড পড়ুন" নামে একটি ছোট তালিকা আছে।
+3. **ধারণাগুলো পড়ুন।** `CONCEPTS.bn.md` ফাইলের প্রাথমিক স্তরের বিষয়গুলো দিয়ে শুরু করুন।
+4. **কিছু একটা বদলান।** "নিজে পরীক্ষা করুন" অংশে কয়েকটি ছোট পরীক্ষার কথা বলা আছে।
+
+কোনো শব্দ অচেনা লাগলে [শব্দকোষ](GLOSSARY.bn.md) থেকে তার অর্থ দেখে নিন।
+
+<!-- mistake -->
+### সাধারণ ভুল: শুধু পড়ে যাওয়া
+
+পড়ার সময় সবকিছু সহজ মনে হয়, কিন্তু ফাঁকা ফাইলের সামনে বসলে হাত থেমে যায়। তাই প্রকল্পটি চালু রেখে পড়ুন। একটি লাইন বদলান এবং ফলাফল দেখার আগে নিজেই অনুমান করুন কী ঘটবে।
+
+## ধাপ ১: ওয়েবের ভিত্তি
+<!-- id: web-basics -->
+
+কোর্সটি TypeScript দিয়ে শুরু হয়, তাই তার আগে এই বিষয়গুলো শিখে নিন। এগুলো আগে থেকেই জানা থাকলে সরাসরি দ্বিতীয় ধাপে চলে যান।
+
+| ক্রম | প্রকল্প | যে ধারণাগুলো আগে শিখবেন |
+|---|---|---|
+| ১ | [HTML](01-html/README.bn.md) | [Element, Tag ও Attribute](01-html/CONCEPTS.bn.md#element-tag-ও-attribute), [Semantic HTML](01-html/CONCEPTS.bn.md#semantic-html), [ফর্ম](01-html/CONCEPTS.bn.md#ফর্ম) |
+| ২ | [CSS](02-css/README.bn.md) | [Box Model](02-css/CONCEPTS.bn.md#box-model), [Flexbox](02-css/CONCEPTS.bn.md#flexbox), [CSS Grid](02-css/CONCEPTS.bn.md#css-grid), [Mobile-First Media Query](02-css/CONCEPTS.bn.md#mobile-first-media-query) |
+| ৩ | [JavaScript](03-javascript/README.bn.md) | [Function](03-javascript/CONCEPTS.bn.md#function), [Array Method](03-javascript/CONCEPTS.bn.md#array-method), [DOM পরিবর্তন করা](03-javascript/CONCEPTS.bn.md#dom-পরিবর্তন-করা), [Promise](03-javascript/CONCEPTS.bn.md#promise), [fetch-এর সঙ্গে async/await](03-javascript/CONCEPTS.bn.md#fetch-এর-সঙ্গে-asyncawait) |
+| ৪ | [Git ও GitHub](13-git-github/README.bn.md) | [Working Tree, Staging ও Commit](13-git-github/CONCEPTS.bn.md#working-tree-staging-ও-commit), [Branch ও Merge](13-git-github/CONCEPTS.bn.md#branch-ও-merge), [Pull Request ও Code Review](13-git-github/CONCEPTS.bn.md#pull-request-ও-code-review) |
+
+Git শেখার জন্য শেষ পর্যন্ত অপেক্ষা করার দরকার নেই। প্রথম পৃষ্ঠা বানানোর সময় থেকেই এটি ব্যবহার করুন।
+
+**দ্বিতীয় ধাপে যাওয়ার আগে নিশ্চিত হোন, আপনি:**
+
+- এমন একটি ফর্মসহ পৃষ্ঠা বানাতে পারেন, যা ফোনেও ঠিকমতো কাজ করে
+- `fetch` দিয়ে তথ্য এনে পৃষ্ঠায় দেখাতে পারেন
+- `await` কিসের জন্য অপেক্ষা করে, তা বলতে পারেন
+- একটি Branch তৈরি করে তাতে Commit করতে এবং Pull Request খুলতে পারেন
+
+## ধাপ ২: TypeScript ও API
+<!-- id: typescript-and-apis -->
+
+প্রথমে শিখবেন Type দিয়ে নিজের তথ্যের গঠন কীভাবে বর্ণনা করতে হয়। এরপর এমন একটি সার্ভার তৈরি করবেন, যার সঙ্গে অন্য প্রোগ্রাম কথা বলতে পারে।
+
+| ক্রম | প্রকল্প | যে ধারণাগুলো আগে শিখবেন |
+|---|---|---|
+| ১ | [TypeScript](04-typescript/README.bn.md) | [মৌলিক Type](04-typescript/CONCEPTS.bn.md#মৌলিক-type), [Union ও Intersection Type](04-typescript/CONCEPTS.bn.md#union-ও-intersection-type), [Generics](04-typescript/CONCEPTS.bn.md#generics), [Utility Type](04-typescript/CONCEPTS.bn.md#utility-type) |
+| ২ | [Node.js + Express](06-node-express/README.bn.md) | [REST-এর মূল কথা](06-node-express/CONCEPTS.bn.md#rest-এর-মূল-কথা), [নিজস্ব Middleware](06-node-express/CONCEPTS.bn.md#নিজস্ব-middleware), [Service Layer](06-node-express/CONCEPTS.bn.md#service-layer), [এক জায়গায় ত্রুটি সামলানোর Middleware](06-node-express/CONCEPTS.bn.md#এক-জায়গায়-ত্রুটি-সামলানোর-middleware) |
+
+Express প্রকল্পটি JavaScript-এ লেখা, যাতে আপনি শুধু সার্ভারের দিকেই মনোযোগ দিতে পারেন। কোর্সে এই কাজে TypeScript ব্যবহার করা হয়। দুটি একসঙ্গে দেখতে চাইলে [Docker](12-docker/README.bn.md) প্রকল্পের ছোট API-টি পড়ুন, অথবা Express প্রকল্পটি নিজেই TypeScript-এ আবার লিখুন।
+
+**তৃতীয় ধাপে যাওয়ার আগে নিশ্চিত হোন, আপনি:**
+
+- `any` ছাড়াই একটি Function-এর Parameter ও ফলাফলের Type লিখতে পারেন
+- Generic কী, তা নিজের একটি উদাহরণ দিয়ে বোঝাতে পারেন
+- একটি অনুরোধ Route থেকে Service পর্যন্ত গিয়ে কীভাবে ফিরে আসে, তা অনুসরণ করতে পারেন
+- "পাওয়া যায়নি" ও "ভুল মান", এই দুই অবস্থার জন্য সঠিক Status Code বেছে নিতে পারেন
+
+## ধাপ ৩: ডেটাবেস
+<!-- id: databases -->
+
+এই ধাপের আগে অল্প কিছু SQL জানা দরকার: `SELECT`, `INSERT`, `UPDATE`, `DELETE` ও `JOIN`। এই রিপোজিটরিতে এখনো SQL শেখানো হয়নি। শুরু করার জন্য PostgreSQL-এর নির্দেশিকার [SQL অধ্যায়টি](https://www.postgresql.org/docs/current/tutorial-sql.html) পড়ুন। এটি ছোট, আর শুরুর জন্য যথেষ্ট।
+
+| ক্রম | প্রকল্প | যে ধারণাগুলো আগে শিখবেন |
+|---|---|---|
+| ১ | [Drizzle ORM](11-drizzle-orm/README.bn.md) | [Schema তৈরি করা](11-drizzle-orm/CONCEPTS.bn.md#schema-তৈরি-করা), [Drizzle Kit ও Migration](11-drizzle-orm/CONCEPTS.bn.md#drizzle-kit-ও-migration), [Join ও Aggregation](11-drizzle-orm/CONCEPTS.bn.md#join-ও-aggregation), [Transaction](11-drizzle-orm/CONCEPTS.bn.md#transaction) |
+| ২ | [Prisma ORM](10-prisma-orm/README.bn.md) | [ORM কী](10-prisma-orm/CONCEPTS.bn.md#orm-কী), [One-to-One, One-to-Many ও Many-to-Many Relation](10-prisma-orm/CONCEPTS.bn.md#one-to-one-one-to-many-ও-many-to-many-relation), [include ও select](10-prisma-orm/CONCEPTS.bn.md#include-ও-select) |
+| ৩ | [MongoDB](09-mongodb/README.bn.md) | [NoSQL ও Document Model](09-mongodb/CONCEPTS.bn.md#nosql-ও-document-model), [Embedding বনাম Referencing](09-mongodb/CONCEPTS.bn.md#embedding-বনাম-referencing), [Aggregation Pipeline](09-mongodb/CONCEPTS.bn.md#aggregation-pipeline) |
+
+কোর্সে Drizzle ব্যবহার করা হয়, তাই সেটি দিয়েই শুরু করুন। নিজের কোনো প্রকল্পে দরকার হলে Prisma বা MongoDB পড়ে নিন।
+
+**চতুর্থ ধাপে যাওয়ার আগে নিশ্চিত হোন, আপনি:**
+
+- পরস্পর সম্পর্কিত দুটি টেবিলের নকশা করতে এবং Foreign Key কী কাজ করে তা বোঝাতে পারেন
+- প্রতিটি কোর্সের বিক্রির তালিকা বানাতে পারেন, যেখানে একটিও বিক্রি না হওয়া কোর্সও থাকবে
+- কোনো তথ্য না হারিয়ে Migration দিয়ে নতুন কলাম যোগ করতে পারেন
+- অর্ডার নেওয়ার সময় Transaction কেন দরকার, তা বলতে পারেন
+
+## ধাপ ৪: সবার জন্য প্রকাশ
+<!-- id: going-live -->
+
+আপনার প্রোগ্রাম নিজের কম্পিউটারে চলছে। এবার সেটি অন্য সব কম্পিউটারেও একইভাবে চলা দরকার, আর প্রতিটি পরিবর্তনের পর তার প্রমাণও পাওয়া দরকার।
+
+| ক্রম | প্রকল্প | যে ধারণাগুলো আগে শিখবেন |
+|---|---|---|
+| ১ | [Docker](12-docker/README.bn.md) | [Image বনাম Container](12-docker/CONCEPTS.bn.md#image-বনাম-container), [Dockerfile-এর গঠন](12-docker/CONCEPTS.bn.md#dockerfile-এর-গঠন), [Volume](12-docker/CONCEPTS.bn.md#volume), [Docker Compose](12-docker/CONCEPTS.bn.md#docker-compose) |
+| ২ | [Git ও GitHub](13-git-github/README.bn.md) | [GitHub Actions দিয়ে CI](13-git-github/CONCEPTS.bn.md#github-actions-দিয়ে-ci) |
+
+আসল সার্ভারে তোলার আগেই এই ধাপ শেষ হয়। NGINX, ভাড়া করা সার্ভার ও নিজে থেকে প্রকাশ হওয়ার ব্যবস্থা এখনো এই রিপোজিটরিতে নেই।
+
+**পথটি তখনই শেষ হবে, যখন আপনি:**
+
+- একটি কমান্ডেই API ও তার ডেটাবেস চালু করতে পারেন
+- তথ্য না হারিয়ে একটি Container বদলে ফেলতে পারেন
+- প্রতিটি Pull Request-এ পরীক্ষাগুলো নিজে থেকে চলতে দেখেন
+
+## বাড়তি পথ
+<!-- id: side-routes -->
+
+এই প্রকল্পগুলো কোর্সের অংশ নয়, তাই চাইলে বাদ দিতে পারেন:
+
+- [Python](05-python/README.bn.md): দ্বিতীয় ভাষা হিসেবে খুব ভালো। তথ্য নিয়ে কাজ ও ছোটখাটো প্রোগ্রাম লেখার জন্য উপযোগী। প্রথম ধাপের পরেই শুরু করতে পারেন।
+- [Python + FastAPI](07-python-fastapi/README.bn.md): Express প্রকল্পের দোকানের API-টিই এখানে Python-এ লেখা। দুটি পাশাপাশি খুলে তুলনা করুন।
+- [Rattle](08-rattle/README.bn.md): কোড যে সঠিক, তা প্রমাণ করার জন্য Anthropic-এর একটি গবেষণামূলক ভাষা। এটি Rust-এ অভিজ্ঞ ও কৌতূহলী ডেভেলপারদের জন্য, বাস্তব পণ্যে ব্যবহারের জন্য নয়।
+
+## কোর্সের প্রতিটি মডিউল
+<!-- id: course-modules -->
+
+কোর্সের কোনো বিষয় এই রিপোজিটরির কোথায় আছে, তা এই তালিকা থেকে খুঁজে নিন। কোর্সে মোট ৫৮টি মডিউল আছে। এর মধ্যে ছয়টিতে (৪, ১০, ১৭, ২৮, ৩৭ ও ৫৩) নতুন কিছু শেখানো হয় না, নিজে কাজ করে জমা দিতে হয়। বাকি ৫২টির মধ্যে ১২টি এখানে ভালোভাবে ব্যাখ্যা করা হয়েছে, ১৩টি আংশিকভাবে আছে এবং ২৭টি এখনো নেই।
+
+- **আছে:** মূল ধারণাগুলো এখানে ব্যাখ্যা করা হয়েছে।
+- **আংশিক:** কিছু ধারণা আছে। কী বাকি, তা শেষ কলামে লেখা আছে।
+- **এখনো নেই:** এখানে কিছু লেখা হয়নি। পড়ার মতো ভালো কোনো উৎস থাকলে তার লিংক শেষ কলামে দেওয়া আছে।
+
+### প্রথম মিশন: TypeScript
+
+| মডিউল | এখানে আছে? | যা পড়বেন | যা এখানে নেই |
+|---|---|---|---|
+| ১. Type-এর শুরু | আছে | [কঠোর tsconfig](04-typescript/CONCEPTS.bn.md#কঠোর-tsconfig), [মৌলিক Type](04-typescript/CONCEPTS.bn.md#মৌলিক-type), [Union ও Intersection Type](04-typescript/CONCEPTS.bn.md#union-ও-intersection-type), [unknown বনাম any](04-typescript/CONCEPTS.bn.md#unknown-বনাম-any), [Destructuring](03-javascript/CONCEPTS.bn.md#destructuring), [Spread ও Rest](03-javascript/CONCEPTS.bn.md#spread-ও-rest), [Optional Chaining](03-javascript/CONCEPTS.bn.md#optional-chaining) | – |
+| ২. উন্নত Type | আংশিক | [type বনাম interface](04-typescript/CONCEPTS.bn.md#type-বনাম-interface), [Generics](04-typescript/CONCEPTS.bn.md#generics), [keyof](04-typescript/CONCEPTS.bn.md#keyof), [as const ও Enum](04-typescript/CONCEPTS.bn.md#as-const-ও-enum), [Utility Type](04-typescript/CONCEPTS.bn.md#utility-type) | [Conditional Type](https://www.typescriptlang.org/docs/handbook/2/conditional-types.html), [Mapped Type](https://www.typescriptlang.org/docs/handbook/2/mapped-types.html) |
+| ৩. Object-Oriented Programming | আংশিক | [Narrowing ও Type Guard](04-typescript/CONCEPTS.bn.md#narrowing-ও-type-guard)। প্রকল্পে Class ব্যবহার করা হয়েছে, তবে তার ব্যাখ্যা নেই। | [Class](https://www.typescriptlang.org/docs/handbook/2/classes.html), Inheritance, Abstraction |
+
+### দ্বিতীয় মিশন: ব্যাকএন্ড
+
+| মডিউল | এখানে আছে? | যা পড়বেন | যা এখানে নেই |
+|---|---|---|---|
+| ৫. Node.js যেভাবে কাজ করে | আংশিক | [REST-এর মূল কথা](06-node-express/CONCEPTS.bn.md#rest-এর-মূল-কথা), [Event Loop](03-javascript/CONCEPTS.bn.md#event-loop), [Promise](03-javascript/CONCEPTS.bn.md#promise), [fetch-এর সঙ্গে async/await](03-javascript/CONCEPTS.bn.md#fetch-এর-সঙ্গে-asyncawait), [try/catch দিয়ে ত্রুটি সামলানো](03-javascript/CONCEPTS.bn.md#trycatch-দিয়ে-ত্রুটি-সামলানো), [ES Module](03-javascript/CONCEPTS.bn.md#es-module) | CommonJS, npm ও `package.json`: [Node.js-এর নির্দেশিকা](https://nodejs.org/learn) |
+| ৬. Framework ছাড়া সার্ভার | আংশিক | [Environment Variable](06-node-express/CONCEPTS.bn.md#environment-variable) | ফাইল, Stream, সাধারণ HTTP সার্ভার, ত্রুটি খোঁজা: [Node.js-এর নির্দেশিকা](https://nodejs.org/learn) |
+| ৭. Express | আছে | [Express App ও Router](06-node-express/CONCEPTS.bn.md#express-app-ও-router), [Route Params, Query ও Body](06-node-express/CONCEPTS.bn.md#route-params-query-ও-body), [নিজস্ব Middleware](06-node-express/CONCEPTS.bn.md#নিজস্ব-middleware), [HTTP Status Code](06-node-express/CONCEPTS.bn.md#http-status-code), [API পরীক্ষা](06-node-express/CONCEPTS.bn.md#api-পরীক্ষা) | TypeScript-এ লেখা Express প্রকল্প, তবে [Docker](12-docker/README.bn.md) অংশে ছোট একটি আছে |
+| ৮. Node.js থেকে PostgreSQL | আংশিক | শুধু কোড আছে: [SQL দিয়ে টেবিল](12-docker/db/init.sql) ও [নিরাপদ Query](12-docker/api/src/shop.ts) | SQL-এর পাঠ: [PostgreSQL-এর নির্দেশিকা](https://www.postgresql.org/docs/current/tutorial.html) |
+| ৯. গোছানো কোডের গঠন | আংশিক | [Service Layer](06-node-express/CONCEPTS.bn.md#service-layer), [এক জায়গায় ত্রুটি সামলানোর Middleware](06-node-express/CONCEPTS.bn.md#এক-জায়গায়-ত্রুটি-সামলানোর-middleware), [তথ্য যাচাই (Input Validation)](06-node-express/CONCEPTS.bn.md#তথ্য-যাচাই-input-validation) | SOLID, [Zod](https://zod.dev/), API-এর নথি |
+
+### তৃতীয় মিশন: ডেটাবেসের নকশা
+
+| মডিউল | এখানে আছে? | যা পড়বেন | যা এখানে নেই |
+|---|---|---|---|
+| ১১. Relational Model | আংশিক | [Relation তৈরি করা](11-drizzle-orm/CONCEPTS.bn.md#relation-তৈরি-করা), [One-to-One, One-to-Many ও Many-to-Many Relation](10-prisma-orm/CONCEPTS.bn.md#one-to-one-one-to-many-ও-many-to-many-relation) | নানা ধরনের Key, ER Diagram |
+| ১২. Normalization | এখনো নেই | – | 1NF থেকে 3NF পর্যন্ত |
+| ১৩. টেবিল ও তার নিয়ম | আংশিক | [Schema তৈরি করা](11-drizzle-orm/CONCEPTS.bn.md#schema-তৈরি-করা), [Drizzle Kit ও Migration](11-drizzle-orm/CONCEPTS.bn.md#drizzle-kit-ও-migration) | `psql`, ব্যবহারকারী ও অনুমতি: [PostgreSQL-এর নথি](https://www.postgresql.org/docs/current/ddl.html) |
+| ১৪. তথ্য পড়া ও বদলানো | আংশিক | [Type-সহ Query](11-drizzle-orm/CONCEPTS.bn.md#type-সহ-query), [Filtering, Sorting ও Pagination](10-prisma-orm/CONCEPTS.bn.md#filtering-sorting-ও-pagination) | একই কাজ সরাসরি SQL-এ: [PostgreSQL-এর নির্দেশিকা](https://www.postgresql.org/docs/current/tutorial-sql.html) |
+| ১৫. Join ও দলভিত্তিক হিসাব | আংশিক | [Join ও Aggregation](11-drizzle-orm/CONCEPTS.bn.md#join-ও-aggregation) | তারিখ, Right Join, Full Join ও Cross Join |
+| ১৬. উন্নত SQL | এখনো নেই | শুধু Index, তা-ও MongoDB-র জন্য: [Indexing ও Query-র গতি](09-mongodb/CONCEPTS.bn.md#indexing-ও-query-র-গতি) | Subquery, View, Function, Trigger: [PostgreSQL-এর নথি](https://www.postgresql.org/docs/current/plpgsql.html) |
+
+### চতুর্থ মিশন: একটি পূর্ণাঙ্গ পণ্য
+
+| মডিউল | এখানে আছে? | যা পড়বেন | যা এখানে নেই |
+|---|---|---|---|
+| ১৮. Drizzle ORM | আছে | [SQL-কে প্রাধান্য দেওয়া](11-drizzle-orm/CONCEPTS.bn.md#sql-কে-প্রাধান্য-দেওয়া), [Schema তৈরি করা](11-drizzle-orm/CONCEPTS.bn.md#schema-তৈরি-করা), [Drizzle Kit ও Migration](11-drizzle-orm/CONCEPTS.bn.md#drizzle-kit-ও-migration), [Type-সহ Query](11-drizzle-orm/CONCEPTS.bn.md#type-সহ-query) | Drizzle Studio |
+| ১৯. Relation ও বড় Query | আছে | [Relation তৈরি করা](11-drizzle-orm/CONCEPTS.bn.md#relation-তৈরি-করা), [Relational Query API](11-drizzle-orm/CONCEPTS.bn.md#relational-query-api), [Join ও Aggregation](11-drizzle-orm/CONCEPTS.bn.md#join-ও-aggregation), [Transaction](11-drizzle-orm/CONCEPTS.bn.md#transaction) | Cursor দিয়ে Pagination |
+| ২০. Multi-tenant নকশা | এখনো নেই | – | এক পণ্যে অনেক প্রতিষ্ঠান: [Microsoft-এর নির্দেশিকা](https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/overview) |
+| ২১. প্রকল্প সাজানো ও তথ্য যাচাই | আছে | [Environment Variable](06-node-express/CONCEPTS.bn.md#environment-variable), [তথ্য যাচাই (Input Validation)](06-node-express/CONCEPTS.bn.md#তথ্য-যাচাই-input-validation), [Async ত্রুটির Wrapper](06-node-express/CONCEPTS.bn.md#async-ত্রুটির-wrapper), [এক জায়গায় ত্রুটি সামলানোর Middleware](06-node-express/CONCEPTS.bn.md#এক-জায়গায়-ত্রুটি-সামলানোর-middleware) | [Zod](https://zod.dev/) |
+| ২২. JWT দিয়ে লগইন | এখনো নেই | – | পাসওয়ার্ড, লগইন, Token: [OWASP-এর নির্দেশিকা](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) |
+| ২৩. ভূমিকা ও সুরক্ষিত Route | আংশিক | [নিজস্ব Middleware](06-node-express/CONCEPTS.bn.md#নিজস্ব-middleware)। কর্মীদের Route-গুলো [একটি অভিন্ন গোপন কী](06-node-express/src/middlewares/require-api-key.js) দিয়ে সুরক্ষিত। | ব্যবহারকারীর ভূমিকা, Refresh Token, নতুন পাসওয়ার্ড |
+| ২৪. দল ও Workspace | এখনো নেই | – | আমন্ত্রণ ও দলের ভেতরে কার কী অধিকার |
+| ২৫. ফাইল | এখনো নেই | – | আপলোড ও অনলাইনে ফাইল রাখা: [OWASP-এর নির্দেশিকা](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) |
+| ২৬. খোঁজা, বাছাই ও পৃষ্ঠা ভাগ | আছে | [Pagination](06-node-express/CONCEPTS.bn.md#pagination), [Type-সহ Query](11-drizzle-orm/CONCEPTS.bn.md#type-সহ-query), [Filtering, Sorting ও Pagination](10-prisma-orm/CONCEPTS.bn.md#filtering-sorting-ও-pagination) | ধীর Query খুঁজে বের করা: [PostgreSQL-এর নথি](https://www.postgresql.org/docs/current/using-explain.html) |
+| ২৭. বাস্তব ব্যবহারের ব্যাকএন্ড | আংশিক | [Transaction](11-drizzle-orm/CONCEPTS.bn.md#transaction), [CORS](06-node-express/CONCEPTS.bn.md#cors), [এক জায়গায় ত্রুটি সামলানোর Middleware](06-node-express/CONCEPTS.bn.md#এক-জায়গায়-ত্রুটি-সামলানোর-middleware), [নিজে থেকে তৈরি Swagger নির্দেশিকা](07-python-fastapi/CONCEPTS.bn.md#নিজে-থেকে-তৈরি-swagger-নির্দেশিকা) | অনুরোধের সীমা, Helmet, নজরদারি: [Express-এর নির্দেশিকা](https://expressjs.com/en/advanced/best-practice-security/) |
+| ২৯ থেকে ৩৬. Next.js দিয়ে ফ্রন্টএন্ড | এখনো নেই | – | পৃষ্ঠা, লগইন, ড্যাশবোর্ড, ফর্ম, টেবিল, চার্ট: [Next.js-এর কোর্স](https://nextjs.org/learn) |
+
+### পঞ্চম মিশন: সবার জন্য প্রকাশ
+
+| মডিউল | এখানে আছে? | যা পড়বেন | যা এখানে নেই |
+|---|---|---|---|
+| ৩৮. Docker-এর শুরু | আছে | [Image বনাম Container](12-docker/CONCEPTS.bn.md#image-বনাম-container) | – |
+| ৩৯. Image ও Container | আছে | [Dockerfile-এর গঠন](12-docker/CONCEPTS.bn.md#dockerfile-এর-গঠন), [Layer Caching](12-docker/CONCEPTS.bn.md#layer-caching), [Multi-Stage Build](12-docker/CONCEPTS.bn.md#multi-stage-build), [Log](12-docker/CONCEPTS.bn.md#log) | Docker Hub-এ Image প্রকাশ করা |
+| ৪০. Volume ও তথ্য | আছে | [Volume](12-docker/CONCEPTS.bn.md#volume), [Environment Variable](12-docker/CONCEPTS.bn.md#environment-variable), [.dockerignore](12-docker/CONCEPTS.bn.md#dockerignore) | – |
+| ৪১. Network | আছে | [Docker Network](12-docker/CONCEPTS.bn.md#docker-network), [Port Mapping](12-docker/CONCEPTS.bn.md#port-mapping) | – |
+| ৪২ ও ৪৩. একাধিক Container | আছে | [Docker Compose](12-docker/CONCEPTS.bn.md#docker-compose), [Healthcheck](12-docker/CONCEPTS.bn.md#healthcheck) | Next.js-এর Container, Makefile |
+| ৪৪. নিজের সার্ভার | আংশিক | [GitHub Actions দিয়ে CI](13-git-github/CONCEPTS.bn.md#github-actions-দিয়ে-ci) | ভাড়া করা সার্ভার, নিজে থেকে প্রকাশ, NGINX: [NGINX-এর নির্দেশিকা](https://nginx.org/en/docs/beginners_guide.html) |
+
+### ষষ্ঠ মিশন: AI-এর সুবিধা
+
+| মডিউল | এখানে আছে? | যা পড়বেন | যা এখানে নেই |
+|---|---|---|---|
+| ৪৫ থেকে ৫২. Language Model, RAG ও Agent | এখনো নেই | – | Prompt, LangChain, Embedding: [LangChain-এর নির্দেশিকা](https://docs.langchain.com/oss/javascript/langchain/overview), [pgvector](https://github.com/pgvector/pgvector) |
+| ৫৪ থেকে ৫৮. পণ্যের ভেতরে AI | এখনো নেই | – | API Gateway, নেপথ্যের কাজ, চ্যাটের পৃষ্ঠা, Redis: [Redis-এর নির্দেশিকা](https://redis.io/docs/latest/develop/get-started/) |
+
+### বাড়তি কোর্স
+
+| বিষয় | এখানে আছে? | যা পড়বেন | যা এখানে নেই |
+|---|---|---|---|
+| AI Agent দিয়ে কোড লেখা | এখনো নেই | – | [Claude Code-এর নির্দেশিকা](https://code.claude.com/docs/en/overview) |
+| System Design | এখনো নেই | – | [Microsoft-এর নির্দেশিকা](https://learn.microsoft.com/en-us/azure/architecture/guide/) |
+| NestJS | এখনো নেই | – | [NestJS-এর নির্দেশিকা](https://docs.nestjs.com/first-steps) |
+| Testing | আংশিক | [API পরীক্ষা](06-node-express/CONCEPTS.bn.md#api-পরীক্ষা), [API পরীক্ষা](07-python-fastapi/CONCEPTS.bn.md#api-পরীক্ষা) | নকল অংশ দিয়ে পরীক্ষা, TDD, [Vitest](https://vitest.dev/guide/) |
+| AWS | এখনো নেই | – | [Amazon-এর EC2 নির্দেশিকা](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EC2_GetStarted.html) |

@@ -1,3 +1,4 @@
+// The tables, how they belong together, and their TypeScript types.
 import { relations, sql } from "drizzle-orm";
 import {
   check,

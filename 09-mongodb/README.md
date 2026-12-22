@@ -4,6 +4,8 @@
 
 The data layer of a small online shop: a product catalogue, orders and sales reports. It uses [Mongoose](https://mongoosejs.com/) to add schemas to MongoDB. An order takes the stock and saves itself in one transaction, so the shop can't sell more than it has.
 
+**Step 3 of the [learning path](../LEARNING-PATH.md#step-3-databases).** Read first: [async/await with fetch](../03-javascript/CONCEPTS.md#asyncawait-with-fetch) and [try/catch Error Handling](../03-javascript/CONCEPTS.md#trycatch-error-handling).
+
 ## How to run
 
 You need [Node.js](https://nodejs.org/) 22 or newer. You don't have to install MongoDB, because `npm run db` starts a practice server for you.
@@ -40,6 +42,14 @@ Put its address in `.env` as `MONGODB_URI`. Transactions need a replica set. [Mo
 | `npm run bson` | Shows how BSON and JSON differ |
 | `npm test` | Runs the tests on their own temporary servers |
 
+## Read the code in this order
+
+1. [`src/models/product.js`](src/models/product.js), [`src/models/order.js`](src/models/order.js): what a product and an order contain, and the rules for them.
+2. [`src/services/products.js`](src/services/products.js): simple queries, to find, add, change and delete.
+3. [`src/services/orders.js`](src/services/orders.js): takes the stock and saves the order in one transaction.
+4. [`src/services/reports.js`](src/services/reports.js): works out the best sellers and the sales of each day.
+5. [`src/main.js`](src/main.js): calls all of them. Compare it with what `npm start` prints.
+
 ## Files
 
 | File | What it contains |
@@ -65,3 +75,7 @@ Put its address in `.env` as `MONGODB_URI`. Transactions need a replica set. [Mo
 ## Use it in your project
 
 Copy `src/connection.js`, `src/config.js`, `src/errors.js`, `src/models/` and `src/services/`. Then change the fields in `models/` to fit your data. An API, such as the one in [Node.js + Express](../06-node-express/README.md), can call the functions in `services/`.
+
+---
+
+**Next:** [Docker](../12-docker/README.md), or go back to the [learning path](../LEARNING-PATH.md).

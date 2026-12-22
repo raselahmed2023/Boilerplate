@@ -1,3 +1,5 @@
+"""The addresses under /api/products."""
+
 from typing import Annotated
 
 from fastapi import APIRouter, Query

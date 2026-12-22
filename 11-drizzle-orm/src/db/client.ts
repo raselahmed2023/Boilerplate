@@ -1,3 +1,4 @@
+// Opens the database: the embedded PostgreSQL, or a real server.
 import { fileURLToPath } from "node:url";
 
 import { PGlite } from "@electric-sql/pglite";

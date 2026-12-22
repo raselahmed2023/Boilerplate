@@ -4,6 +4,12 @@
 
 HTML একটি ওয়েব পৃষ্ঠার কাঠামো ও অর্থ নির্ধারণ করে। এখানকার ধারণাগুলো একটি অনলাইন দোকানের দুটি পৃষ্ঠা থেকে নেওয়া হয়েছে: পণ্যের পৃষ্ঠা (`index.html`) এবং অর্ডার করার ফর্ম (`order.html`)।
 
+<!-- contents -->
+**প্রাথমিক স্তর:** [Element, Tag ও Attribute](#element-tag-ও-attribute) · [পৃষ্ঠার মূল কাঠামো](#পৃষ্ঠার-মূল-কাঠামো) · [শিরোনাম ও লেখা](#শিরোনাম-ও-লেখা) · [লিংক ও তালিকা](#লিংক-ও-তালিকা) · [Semantic HTML](#semantic-html) · [ছবি ও মিডিয়া](#ছবি-ও-মিডিয়া) · [টেবিল](#টেবিল) · [ফর্ম](#ফর্ম) · [Input-এর ধরন](#input-এর-ধরন)
+
+**মধ্যম স্তর:** [ব্রাউজারের নিজস্ব যাচাই (Native Validation)](#ব্রাউজারের-নিজস্ব-যাচাই-native-validation) · [সবার জন্য ব্যবহারযোগ্যতা (Accessibility)](#সবার-জন্য-ব্যবহারযোগ্যতা-accessibility) · [পর্দা অনুযায়ী ছবি (Responsive Image)](#পর্দা-অনুযায়ী-ছবি-responsive-image) · [SEO Meta Tag](#seo-meta-tag) · [Details ও Summary](#details-ও-summary)
+<!-- /contents -->
+
 ## Element, Tag ও Attribute
 <!-- id: elements-and-attributes; level: beginner -->
 

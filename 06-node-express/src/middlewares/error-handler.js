@@ -1,3 +1,4 @@
+// Every error ends up here and gets the same shape.
 import { AppError } from "../utils/app-error.js";
 
 function toAppError(error) {

@@ -1,3 +1,4 @@
+// Finds, adds, changes and deletes courses.
 import { and, asc, count, eq, gt, ilike, lte, sql } from "drizzle-orm";
 
 import type { Database } from "../db/client.ts";

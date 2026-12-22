@@ -4,6 +4,8 @@
 
 An async REST API for a small shop. Customers can see products and place orders. Staff can list orders and move them from "pending" to "delivered". FastAPI checks every request and writes the documentation page for you.
 
+**A side route of the [learning path](../LEARNING-PATH.md#side-routes).** Read first: [Virtual Environments](../05-python/CONCEPTS.md#virtual-environments), [Type Hints](../05-python/CONCEPTS.md#type-hints) and [Decorators](../05-python/CONCEPTS.md#decorators).
+
 ## How to run
 
 You need [Python](https://www.python.org/downloads/) 3.11 or newer. On macOS or Linux:
@@ -61,6 +63,16 @@ curl -X POST http://localhost:4000/api/orders -H "Content-Type: application/json
 curl http://localhost:4000/api/orders -H "Authorization: Bearer change-this-to-a-long-random-value"
 ```
 
+## Read the code in this order
+
+Follow one new order, `POST /api/orders`, through the code:
+
+1. [`app/main.py`](app/main.py): puts the app together.
+2. [`app/routers/orders.py`](app/routers/orders.py): finds the function that belongs to the address.
+3. [`app/schemas/order.py`](app/schemas/order.py): the rules for an order. FastAPI checks every request against them.
+4. [`app/services/order_service.py`](app/services/order_service.py): works out the price, takes the stock and saves the order.
+5. [`app/core/errors.py`](app/core/errors.py): every error ends up here and gets the same shape.
+
 ## Files
 
 | File | What it contains |
@@ -88,3 +100,7 @@ curl http://localhost:4000/api/orders -H "Authorization: Bearer change-this-to-a
 3. Before real customers use it, add a database, HTTPS, a limit on the size of requests and a limit on how many one visitor can send. Give each staff member their own login instead of one shared key.
 
 The [Express example](../06-node-express/README.md) offers the same API in JavaScript, so you can compare the two. The wording of some error messages differs, and an order id with the wrong format gives `422` here and `404` there.
+
+---
+
+**Next:** go back to the [learning path](../LEARNING-PATH.md).

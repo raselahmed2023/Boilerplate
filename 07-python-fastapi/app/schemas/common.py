@@ -1,3 +1,5 @@
+"""What all schemas share, and the shape of an error."""
+
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 

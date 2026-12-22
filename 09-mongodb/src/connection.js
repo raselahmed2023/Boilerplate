@@ -1,3 +1,4 @@
+// Opens and closes the connection to MongoDB.
 import mongoose from "mongoose";
 
 import { Order } from "./models/order.js";

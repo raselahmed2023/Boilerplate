@@ -4,6 +4,12 @@
 
 FastAPI builds web APIs from ordinary Python functions with type hints. It uses the types to check requests, convert values and write the documentation. These concepts come from an API that shows a shop's products and manages its orders.
 
+<!-- contents -->
+**Beginner:** [FastAPI App and APIRouter](#fastapi-app-and-apirouter) · [Path, Query and Body Parameters](#path-query-and-body-parameters) · [HTTP Status Codes](#http-status-codes) · [Response Models](#response-models) · [Automatic Swagger Documentation](#automatic-swagger-documentation) · [Environment Config](#environment-config)
+
+**Intermediate:** [Pydantic v2 Validation](#pydantic-v2-validation) · [Dependency Injection](#dependency-injection) · [async def vs def](#async-def-vs-def) · [HTTPException and Custom Handlers](#httpexception-and-custom-handlers) · [Middleware and CORS](#middleware-and-cors) · [API Testing](#api-testing)
+<!-- /contents -->
+
 ## FastAPI App and APIRouter
 <!-- id: app-and-apirouter; level: beginner -->
 

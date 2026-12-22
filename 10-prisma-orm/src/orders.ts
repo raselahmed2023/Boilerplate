@@ -1,3 +1,4 @@
+// Places and cancels orders, and keeps the stock right.
 import type { Database } from "./database.ts";
 import { ShopError } from "./errors.ts";
 import type { Prisma } from "./generated/client.ts";

@@ -4,6 +4,8 @@
 
 এটি একটি ছোট অনলাইন দোকানের তথ্য সংরক্ষণের অংশ, যেখানে আছে পণ্যের তালিকা, অর্ডার ও বিক্রির প্রতিবেদন। MongoDB-র সঙ্গে Schema ব্যবহারের জন্য এতে [Mongoose](https://mongoosejs.com/) আছে। মজুত কমানো ও অর্ডার জমা করা একই Transaction-এ হয়, তাই দোকানে যা আছে তার চেয়ে বেশি বিক্রি হতে পারে না।
 
+**[শেখার পথের](../LEARNING-PATH.bn.md#ধাপ-৩-ডেটাবেস) তৃতীয় ধাপ।** আগে পড়ুন: [fetch-এর সঙ্গে async/await](../03-javascript/CONCEPTS.bn.md#fetch-এর-সঙ্গে-asyncawait) এবং [try/catch দিয়ে ত্রুটি সামলানো](../03-javascript/CONCEPTS.bn.md#trycatch-দিয়ে-ত্রুটি-সামলানো)।
+
 ## যেভাবে চালাবেন
 
 [Node.js](https://nodejs.org/) ২২ বা তার পরের সংস্করণ লাগবে। MongoDB আলাদা করে ইনস্টল করতে হবে না, কারণ `npm run db` নিজেই অনুশীলনের জন্য একটি সার্ভার চালু করে।
@@ -40,6 +42,14 @@ npm start
 | `npm run bson` | BSON ও JSON-এর পার্থক্য দেখায় |
 | `npm test` | আলাদা অস্থায়ী সার্ভারে পরীক্ষাগুলো চালায় |
 
+## এই ক্রমে কোড পড়ুন
+
+1. [`src/models/product.js`](src/models/product.js), [`src/models/order.js`](src/models/order.js): একটি পণ্য ও একটি অর্ডারে কী কী থাকে এবং সেগুলোর নিয়ম।
+2. [`src/services/products.js`](src/services/products.js): সহজ Query, যা দিয়ে তথ্য খোঁজা, যোগ করা, বদলানো ও মোছা যায়।
+3. [`src/services/orders.js`](src/services/orders.js): এক Transaction-এ মজুত কমায় ও অর্ডার জমা রাখে।
+4. [`src/services/reports.js`](src/services/reports.js): সবচেয়ে বেশি বিক্রি হওয়া পণ্য ও প্রতিদিনের বিক্রির হিসাব করে।
+5. [`src/main.js`](src/main.js): সবগুলোকে একসঙ্গে কাজে লাগায়। `npm start`-এর ফলাফলের সঙ্গে মিলিয়ে দেখুন।
+
 ## ফাইলের তালিকা
 
 | ফাইল | যা আছে |
@@ -65,3 +75,7 @@ npm start
 ## নিজের প্রকল্পে ব্যবহার করুন
 
 `src/connection.js`, `src/config.js`, `src/errors.js`, `src/models/` ও `src/services/` কপি করুন। তারপর `models/`-এর Field-গুলো নিজের তথ্য অনুযায়ী বদলে নিন। [Node.js + Express](../06-node-express/README.bn.md)-এর মতো কোনো API থেকে `services/`-এর Function-গুলো ব্যবহার করা যায়।
+
+---
+
+**এরপর পড়ুন:** [Docker](../12-docker/README.bn.md), অথবা [শেখার পথ](../LEARNING-PATH.bn.md) পৃষ্ঠায় ফিরে যান।
