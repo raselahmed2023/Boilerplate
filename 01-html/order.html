@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order the Jute Tote Bag | Golden Fibre</title>
+  <meta name="description" content="Order a handwoven jute tote bag and choose how to pay.">
+  <!-- An order form has no value in search results -->
+  <meta name="robots" content="noindex">
+</head>
+<body>
+  <a href="#main">Skip to main content</a>
+
+  <header>
+    <p><strong>Golden Fibre</strong></p>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Jute tote bag</a></li>
+        <li><a href="order.html" aria-current="page">Order</a></li>
+        <li><a href="mailto:help@shop.example.com">Email us</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <h1>Order the Jute Tote Bag</h1>
+
+    <table>
+      <caption>Price per bag</caption>
+      <thead>
+        <tr>
+          <th scope="col">Quantity</th>
+          <th scope="col">Price per bag</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">1–2</th>
+          <td>৳850</td>
+        </tr>
+        <tr>
+          <th scope="row">3–5</th>
+          <td>৳800</td>
+        </tr>
+        <tr>
+          <th scope="row">6–10</th>
+          <td>৳750</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>Every field is required unless it is marked optional.</p>
+
+    <!-- Replace /api/orders with your own backend address -->
+    <form action="/api/orders" method="post">
+      <input type="hidden" name="productId" value="jute-tote-bag">
+
+      <fieldset>
+        <legend>Your bag</legend>
+
+        <p>
+          <label for="quantity">Quantity</label>
+          <input id="quantity" name="quantity" type="number" min="1" max="10" value="1" required>
+        </p>
+
+        <fieldset>
+          <legend>Colour</legend>
+          <label><input type="radio" name="colour" value="natural" required> Natural</label>
+          <label><input type="radio" name="colour" value="indigo"> Indigo</label>
+          <label><input type="radio" name="colour" value="green"> Green</label>
+        </fieldset>
+      </fieldset>
+
+      <fieldset>
+        <legend>Contact details</legend>
+
+        <p>
+          <label for="full-name">Full name</label>
+          <input id="full-name" name="fullName" type="text" autocomplete="name" minlength="2" maxlength="80" required>
+        </p>
+
+        <p>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required>
+        </p>
+
+        <p>
+          <label for="phone">Mobile number</label>
+          <input
+            id="phone" name="phone" type="tel" autocomplete="tel"
+            pattern="(\+88)?01[3-9][0-9]{8}" title="11 digits, starting with 01"
+            aria-describedby="phone-hint" required>
+          <br>
+          <small id="phone-hint">11 digits without spaces, for example 01712345678</small>
+        </p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Delivery</legend>
+
+        <p>
+          <label for="area">Area</label>
+          <select id="area" name="area" required>
+            <option value="">Choose an area</option>
+            <option value="inside-dhaka">Inside Dhaka (৳60)</option>
+            <option value="outside-dhaka">Outside Dhaka (৳120)</option>
+          </select>
+        </p>
+
+        <p>
+          <label for="address">Full address</label><br>
+          <textarea id="address" name="address" rows="3" cols="40" autocomplete="street-address" minlength="10" required></textarea>
+        </p>
+
+        <p>
+          <label for="delivery-date">Preferred delivery date (optional)</label>
+          <input id="delivery-date" name="deliveryDate" type="date">
+        </p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Payment</legend>
+        <label><input type="radio" name="payment" value="cash" required> Cash on delivery</label>
+        <label><input type="radio" name="payment" value="card"> Card</label>
+
+        <p>
+          <label for="coupon">Coupon code (optional)</label>
+          <input
+            id="coupon" name="coupon" type="text" autocomplete="off"
+            pattern="[A-Z]{4}[0-9]{2}" title="4 capital letters and 2 digits, for example JUTE10">
+        </p>
+      </fieldset>
+
+      <p>
+        <label>
+          <input type="checkbox" name="acceptReturns" value="yes" required>
+          I have read the <a href="index.html#questions-heading">return rules</a>
+        </label>
+      </p>
+
+      <button type="submit">Place order</button>
+    </form>
+  </main>
+
+  <footer>
+    <p>Questions? Call <a href="tel:+8801700000000">01700000000</a>, 10 am to 6 pm.</p>
+    <p><small>&copy; 2026 Golden Fibre</small></p>
+  </footer>
+</body>
+</html>
