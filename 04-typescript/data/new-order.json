@@ -1,0 +1,7 @@
+{
+  "items": [
+    { "productId": "tote-bag", "name": "Jute tote bag", "unitPrice": 850, "quantity": 2 },
+    { "productId": "coasters", "name": "Coasters", "unitPrice": 320, "quantity": 1 }
+  ],
+  "payment": { "method": "mobile", "provider": "bKash", "transactionId": "9HX4K2M7QL" }
+}

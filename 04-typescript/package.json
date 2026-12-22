@@ -1,0 +1,21 @@
+{
+  "name": "order-user-module",
+  "version": "1.0.0",
+  "description": "A type-safe module for managing orders and users",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.ts",
+    "typecheck": "tsc",
+    "test": "tsc && node --test \"tests/**/*.test.ts\"",
+    "build": "tsc --project tsconfig.build.json"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^7.1.2"
+  }
+}
