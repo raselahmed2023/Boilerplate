@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop Dashboard | Golden Fibre</title>
+  <meta name="description" content="Today's orders, sales and stock.">
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body class="page">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="site-header__inner container">
+      <p class="site-header__name">Golden Fibre</p>
+      <nav aria-label="Main">
+        <ul class="nav-list">
+          <li><a href="index.html">Products</a></li>
+          <li><a href="dashboard.html" aria-current="page">Dashboard</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page__main" id="main">
+    <div class="container">
+      <div class="page-intro">
+        <h1>Shop dashboard</h1>
+        <p><time datetime="2026-12-22">Tuesday, 22 December 2026</time></p>
+      </div>
+
+      <div class="dashboard">
+        <dl class="stats dashboard__stats">
+          <div class="stat">
+            <dt class="stat__label">Orders today</dt>
+            <dd class="stat__value">18</dd>
+          </div>
+          <div class="stat">
+            <dt class="stat__label">Sales today</dt>
+            <dd class="stat__value">৳21,450</dd>
+          </div>
+          <div class="stat">
+            <dt class="stat__label">Waiting to pack</dt>
+            <dd class="stat__value">5</dd>
+          </div>
+          <div class="stat">
+            <dt class="stat__label">Low on stock</dt>
+            <dd class="stat__value">2</dd>
+          </div>
+        </dl>
+
+        <section class="panel dashboard__orders" aria-labelledby="orders-heading">
+          <h2 id="orders-heading">Latest orders</h2>
+          <section class="table-scroll" aria-label="Orders table, scrolls sideways" tabindex="0">
+            <table class="orders">
+              <thead>
+                <tr>
+                  <th scope="col">Order</th>
+                  <th scope="col">Customer</th>
+                  <th scope="col" class="orders__amount">Items</th>
+                  <th scope="col" class="orders__amount">Total</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="orders__new">
+                  <th scope="row">#1048</th>
+                  <td>Nusrat Jahan</td>
+                  <td class="orders__amount">2</td>
+                  <td class="orders__amount">৳1,700</td>
+                  <td><span class="status">New</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">#1047</th>
+                  <td>Tanvir Ahmed</td>
+                  <td class="orders__amount">1</td>
+                  <td class="orders__amount">৳2,400</td>
+                  <td><span class="status status--packing">Packing</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">#1046</th>
+                  <td>Ruma Akter</td>
+                  <td class="orders__amount">3</td>
+                  <td class="orders__amount">৳1,290</td>
+                  <td><span class="status status--packing">Packing</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">#1045</th>
+                  <td>Imran Hossain</td>
+                  <td class="orders__amount">1</td>
+                  <td class="orders__amount">৳650</td>
+                  <td><span class="status status--delivered">Delivered</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">#1044</th>
+                  <td>Shirin Sultana</td>
+                  <td class="orders__amount">4</td>
+                  <td class="orders__amount">৳1,920</td>
+                  <td><span class="status status--delivered">Delivered</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </section>
+
+        <section class="panel dashboard__stock" aria-labelledby="stock-heading">
+          <h2 id="stock-heading">Low on stock</h2>
+          <ul class="stock-list" role="list">
+            <li>
+              <p class="stock-list__row"><span>Storage basket</span> <strong>3 left</strong></p>
+              <div class="stock-bar" style="--level: 15%"></div>
+            </li>
+            <li>
+              <p class="stock-list__row"><span>Plant pot cover</span> <strong>Sold out</strong></p>
+              <div class="stock-bar" style="--level: 0%"></div>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 Golden Fibre</p>
+    </div>
+  </footer>
+</body>
+</html>
