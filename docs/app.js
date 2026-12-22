@@ -194,6 +194,16 @@
           },
           ...stackSource("15-express-auth-api"),
         },
+        {
+          id: "team-workspaces",
+          ready: true,
+          title: { en: "Team workspaces", bn: "দলের Workspace" },
+          summary: {
+            en: "A task board that many companies share, with roles and invitations.",
+            bn: "অনেক প্রতিষ্ঠানের জন্য কাজের একটি বোর্ড, সঙ্গে ভূমিকা ও আমন্ত্রণ।",
+          },
+          ...stackSource("16-team-workspaces"),
+        },
       ],
     },
     {

@@ -16,7 +16,7 @@
 | [১](#ধাপ-১-ওয়েবের-ভিত্তি) | মানুষের ব্যবহারের উপযোগী একটি পৃষ্ঠা তৈরি | [HTML](01-html/README.bn.md), [CSS](02-css/README.bn.md), [JavaScript](03-javascript/README.bn.md), [Git ও GitHub](13-git-github/README.bn.md) | প্রথম মডিউলের আগে |
 | [২](#ধাপ-২-typescript-ও-api) | আরও নিরাপদ কোড লেখা ও সার্ভার তৈরি | [TypeScript](04-typescript/README.bn.md), [Node.js + Express](06-node-express/README.bn.md) | ১ থেকে ১০ |
 | [৩](#ধাপ-৩-ডেটাবেস) | তথ্য জমা রাখা ও আবার খুঁজে আনা | [PostgreSQL](14-postgresql/README.bn.md), [Drizzle ORM](11-drizzle-orm/README.bn.md), [Prisma ORM](10-prisma-orm/README.bn.md), [MongoDB](09-mongodb/README.bn.md) | ১১ থেকে ১৯ |
-| [৪](#ধাপ-৪-একটি-পূর্ণাঙ্গ-ব্যাকএন্ড) | সবকিছু একসঙ্গে জোড়া দেওয়া এবং কে কী করতে পারবেন তা ঠিক করা | [লগইনসহ Express API](15-express-auth-api/README.bn.md) | ২০ থেকে ২৭ |
+| [৪](#ধাপ-৪-একটি-পূর্ণাঙ্গ-ব্যাকএন্ড) | সবকিছু একসঙ্গে জোড়া দেওয়া এবং কে কী করতে পারবেন তা ঠিক করা | [লগইনসহ Express API](15-express-auth-api/README.bn.md), [দলের Workspace](16-team-workspaces/README.bn.md) | ২০ থেকে ২৭ |
 | [৫](#ধাপ-৫-সবার-জন্য-প্রকাশ) | সব জায়গায় একইভাবে চালানো ও পরীক্ষা করা | [Docker](12-docker/README.bn.md), [Git ও GitHub](13-git-github/README.bn.md) | ৩৮ থেকে ৪৪ |
 
 প্রতিটি প্রকল্পে এই চারটি কাজ করুন:
@@ -103,8 +103,9 @@ Express প্রকল্পটি JavaScript-এ লেখা, যাতে �
 | ক্রম | প্রকল্প | যে ধারণাগুলো আগে শিখবেন |
 |---|---|---|
 | ১ | [লগইনসহ Express API](15-express-auth-api/README.bn.md) | [ফোল্ডার ও স্তর](15-express-auth-api/CONCEPTS.bn.md#ফোল্ডার-ও-স্তর), [Authentication বনাম Authorization](15-express-auth-api/CONCEPTS.bn.md#authentication-বনাম-authorization), [নিবন্ধন ও লগইন](15-express-auth-api/CONCEPTS.bn.md#নিবন্ধন-ও-লগইন), [JSON Web Token (JWT)](15-express-auth-api/CONCEPTS.bn.md#json-web-token-jwt), [সুরক্ষিত Route](15-express-auth-api/CONCEPTS.bn.md#সুরক্ষিত-route), [তথ্যটি কার?](15-express-auth-api/CONCEPTS.bn.md#তথ্যটি-কার) |
+| ২ | [দলের Workspace](16-team-workspaces/README.bn.md) | [SaaS, Tenant ও Workspace](16-team-workspaces/CONCEPTS.bn.md#saas-tenant-ও-workspace), [সদস্যপদ](16-team-workspaces/CONCEPTS.bn.md#সদস্যপদ), [Workspace-এর Guard](16-team-workspaces/CONCEPTS.bn.md#workspace-এর-guard), [প্রতিটি Query-তে Workspace-এর নাম](16-team-workspaces/CONCEPTS.bn.md#প্রতিটি-query-তে-workspace-এর-নাম), [Row-Level Security](16-team-workspaces/CONCEPTS.bn.md#row-level-security), [আমন্ত্রণ পাঠানো](16-team-workspaces/CONCEPTS.bn.md#আমন্ত্রণ-পাঠানো) |
 
-এটি এখানকার সবচেয়ে বড় প্রকল্প, তাই সময় নিয়ে পড়ুন। পরীক্ষাগুলোও পড়ুন। একজন আক্রমণকারী কী কী চেষ্টা করতে পারেন, তা সেখানে দেখা যায়।
+এখানকার সবচেয়ে বড় প্রকল্প এই দুটিই, তাই সময় নিয়ে পড়ুন। পরীক্ষাগুলোও পড়ুন। একজন আক্রমণকারী কী কী চেষ্টা করতে পারেন, তা সেখানে দেখা যায়।
 
 **পঞ্চম ধাপে যাওয়ার আগে নিশ্চিত হোন, আপনি:**
 
@@ -113,6 +114,8 @@ Express প্রকল্পটি JavaScript-এ লেখা, যাতে �
 - ডেটাবেসে পাসওয়ার্ড না রেখে তার Hash রাখা হয় কেন, তা বলতে পারেন
 - চুরি করা একটি Access Token দিয়ে কী করা যায় এবং কতক্ষণ, তা বলতে পারেন
 - একজন যে অন্যজনের তথ্য খুলতে পারেন না, তা একটি পরীক্ষা লিখে প্রমাণ করতে পারেন
+- একই ডেটাবেসে দুটি প্রতিষ্ঠানকে আলাদা রাখার তিনটি দেয়ালের নাম বলতে পারেন
+- কেউ দল ছেড়ে গেলে তাঁর কাজ ও পাঠানো আমন্ত্রণগুলোর কী হওয়া উচিত, তা বলতে পারেন
 
 ## ধাপ ৫: সবার জন্য প্রকাশ
 <!-- id: going-live -->
@@ -144,7 +147,7 @@ Express প্রকল্পটি JavaScript-এ লেখা, যাতে �
 ## কোর্সের প্রতিটি মডিউল
 <!-- id: course-modules -->
 
-কোর্সের কোনো বিষয় এই রিপোজিটরির কোথায় আছে, তা এই তালিকা থেকে খুঁজে নিন। কোর্সে মোট ৫৮টি মডিউল আছে। এর মধ্যে ছয়টিতে (৪, ১০, ১৭, ২৮, ৩৭ ও ৫৩) নতুন কিছু শেখানো হয় না, নিজে কাজ করে জমা দিতে হয়। বাকি ৫২টির মধ্যে ২৩টি এখানে ভালোভাবে ব্যাখ্যা করা হয়েছে, ৫টি আংশিকভাবে আছে এবং ২৪টি এখনো নেই।
+কোর্সের কোনো বিষয় এই রিপোজিটরির কোথায় আছে, তা এই তালিকা থেকে খুঁজে নিন। কোর্সে মোট ৫৮টি মডিউল আছে। এর মধ্যে ছয়টিতে (৪, ১০, ১৭, ২৮, ৩৭ ও ৫৩) নতুন কিছু শেখানো হয় না, নিজে কাজ করে জমা দিতে হয়। বাকি ৫২টির মধ্যে ২৫টি এখানে ভালোভাবে ব্যাখ্যা করা হয়েছে, ৫টি আংশিকভাবে আছে এবং ২২টি এখনো নেই।
 
 - **আছে:** মূল ধারণাগুলো এখানে ব্যাখ্যা করা হয়েছে।
 - **আংশিক:** কিছু ধারণা আছে। কী বাকি, তা শেষ কলামে লেখা আছে।
@@ -185,11 +188,11 @@ Express প্রকল্পটি JavaScript-এ লেখা, যাতে �
 |---|---|---|---|
 | ১৮. Drizzle ORM | আছে | [SQL-কে প্রাধান্য দেওয়া](11-drizzle-orm/CONCEPTS.bn.md#sql-কে-প্রাধান্য-দেওয়া), [Schema তৈরি করা](11-drizzle-orm/CONCEPTS.bn.md#schema-তৈরি-করা), [Drizzle Kit ও Migration](11-drizzle-orm/CONCEPTS.bn.md#drizzle-kit-ও-migration), [Type-সহ Query](11-drizzle-orm/CONCEPTS.bn.md#type-সহ-query) | Drizzle Studio |
 | ১৯. Relation ও বড় Query | আছে | [Relation তৈরি করা](11-drizzle-orm/CONCEPTS.bn.md#relation-তৈরি-করা), [Relational Query API](11-drizzle-orm/CONCEPTS.bn.md#relational-query-api), [Join ও Aggregation](11-drizzle-orm/CONCEPTS.bn.md#join-ও-aggregation), [Transaction](11-drizzle-orm/CONCEPTS.bn.md#transaction) | Cursor দিয়ে Pagination |
-| ২০. Multi-tenant নকশা | এখনো নেই | – | এক পণ্যে অনেক প্রতিষ্ঠান: [Microsoft-এর নির্দেশিকা](https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/overview) |
+| ২০. Multi-tenant নকশা | আছে | [SaaS, Tenant ও Workspace](16-team-workspaces/CONCEPTS.bn.md#saas-tenant-ও-workspace), [চাহিদা থেকে টেবিল](16-team-workspaces/CONCEPTS.bn.md#চাহিদা-থেকে-টেবিল), [তথ্য আলাদা রাখার তিন উপায়](16-team-workspaces/CONCEPTS.bn.md#তথ্য-আলাদা-রাখার-তিন-উপায়), [প্রতিটি Query-তে Workspace-এর নাম](16-team-workspaces/CONCEPTS.bn.md#প্রতিটি-query-তে-workspace-এর-নাম), [Workspace-সহ Key](16-team-workspaces/CONCEPTS.bn.md#workspace-সহ-key), [Row-Level Security](16-team-workspaces/CONCEPTS.bn.md#row-level-security) | প্রতিটি প্রতিষ্ঠানের জন্য আলাদা ডেটাবেস: [Microsoft-এর নির্দেশিকা](https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/overview) |
 | ২১. প্রকল্প সাজানো ও তথ্য যাচাই | আছে | [Environment Variable](06-node-express/CONCEPTS.bn.md#environment-variable), [ফোল্ডার ও স্তর](15-express-auth-api/CONCEPTS.bn.md#ফোল্ডার-ও-স্তর), [Zod দিয়ে অনুরোধ যাচাই](15-express-auth-api/CONCEPTS.bn.md#zod-দিয়ে-অনুরোধ-যাচাই), [সব উত্তরের একই গঠন](15-express-auth-api/CONCEPTS.bn.md#সব-উত্তরের-একই-গঠন), [Async ত্রুটির Wrapper](06-node-express/CONCEPTS.bn.md#async-ত্রুটির-wrapper), [এক জায়গায় ত্রুটি সামলানোর Middleware](06-node-express/CONCEPTS.bn.md#এক-জায়গায়-ত্রুটি-সামলানোর-middleware) | – |
 | ২২. JWT দিয়ে লগইন | আছে | [Authentication বনাম Authorization](15-express-auth-api/CONCEPTS.bn.md#authentication-বনাম-authorization), [পাসওয়ার্ড রাখা](15-express-auth-api/CONCEPTS.bn.md#পাসওয়ার্ড-রাখা), [নিবন্ধন ও লগইন](15-express-auth-api/CONCEPTS.bn.md#নিবন্ধন-ও-লগইন), [JSON Web Token (JWT)](15-express-auth-api/CONCEPTS.bn.md#json-web-token-jwt), [Token কোথায় রাখবেন](15-express-auth-api/CONCEPTS.bn.md#token-কোথায়-রাখবেন) | – |
 | ২৩. ভূমিকা ও সুরক্ষিত Route | আছে | [সুরক্ষিত Route](15-express-auth-api/CONCEPTS.bn.md#সুরক্ষিত-route), [ভূমিকা অনুযায়ী অধিকার](15-express-auth-api/CONCEPTS.bn.md#ভূমিকা-অনুযায়ী-অধিকার), [তথ্যটি কার?](15-express-auth-api/CONCEPTS.bn.md#তথ্যটি-কার), [Refresh Token বদলানো](15-express-auth-api/CONCEPTS.bn.md#refresh-token-বদলানো), [লগআউট ও অ্যাকাউন্ট বন্ধ করা](15-express-auth-api/CONCEPTS.bn.md#লগআউট-ও-অ্যাকাউন্ট-বন্ধ-করা), [ভুলে যাওয়া পাসওয়ার্ড](15-express-auth-api/CONCEPTS.bn.md#ভুলে-যাওয়া-পাসওয়ার্ড), [লগইনের পরীক্ষা](15-express-auth-api/CONCEPTS.bn.md#লগইনের-পরীক্ষা) | – |
-| ২৪. দল ও Workspace | এখনো নেই | – | আমন্ত্রণ ও দলের ভেতরে কার কী অধিকার |
+| ২৪. দল ও Workspace | আছে | [সদস্যপদ](16-team-workspaces/CONCEPTS.bn.md#সদস্যপদ), [Workspace-এর Guard](16-team-workspaces/CONCEPTS.bn.md#workspace-এর-guard), [Workspace-এর ভেতরের ভূমিকা](16-team-workspaces/CONCEPTS.bn.md#workspace-এর-ভেতরের-ভূমিকা), [আমন্ত্রণ পাঠানো](16-team-workspaces/CONCEPTS.bn.md#আমন্ত্রণ-পাঠানো), [সদস্য বাদ দেওয়া](16-team-workspaces/CONCEPTS.bn.md#সদস্য-বাদ-দেওয়া), [মালিকানা হস্তান্তর](16-team-workspaces/CONCEPTS.bn.md#মালিকানা-হস্তান্তর) | – |
 | ২৫. ফাইল | এখনো নেই | – | আপলোড ও অনলাইনে ফাইল রাখা: [OWASP-এর নির্দেশিকা](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) |
 | ২৬. খোঁজা, বাছাই ও পৃষ্ঠা ভাগ | আছে | [Pagination](06-node-express/CONCEPTS.bn.md#pagination), [Type-সহ Query](11-drizzle-orm/CONCEPTS.bn.md#type-সহ-query), [Filtering, Sorting ও Pagination](10-prisma-orm/CONCEPTS.bn.md#filtering-sorting-ও-pagination), [Index ও EXPLAIN](14-postgresql/CONCEPTS.bn.md#index-ও-explain) | – |
 | ২৭. বাস্তব ব্যবহারের ব্যাকএন্ড | আছে | [Transaction ও Lock](14-postgresql/CONCEPTS.bn.md#transaction-ও-lock), [একই মুহূর্তে দুটি অনুরোধ](15-express-auth-api/CONCEPTS.bn.md#একই-মুহূর্তে-দুটি-অনুরোধ), [অনুরোধের সীমা ও নিরাপত্তার Header](15-express-auth-api/CONCEPTS.bn.md#অনুরোধের-সীমা-ও-নিরাপত্তার-header), [CORS](06-node-express/CONCEPTS.bn.md#cors), [Log, অবস্থা যাচাই ও ঠিকভাবে থামা](15-express-auth-api/CONCEPTS.bn.md#log-অবস্থা-যাচাই-ও-ঠিকভাবে-থামা), [API-এর নথি](15-express-auth-api/CONCEPTS.bn.md#api-এর-নথি) | API-এর ওপর নজর রেখে সতর্কবার্তা পাঠানোর ব্যবস্থা |

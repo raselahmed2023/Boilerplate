@@ -78,6 +78,17 @@ Short meanings for the words you'll meet most often in this repository. Follow t
 | **Role** | A group with the same rights, such as patients or admins. | [Roles](15-express-auth-api/CONCEPTS.md#roles) |
 | **Rate limit** | The number of requests that one visitor may send in a certain time. | [Rate Limits and Security Headers](15-express-auth-api/CONCEPTS.md#rate-limits-and-security-headers) |
 
+## Teams and workspaces
+<!-- id: teams -->
+
+| Word | In plain words | Learn more |
+|---|---|---|
+| **SaaS** | A program that many customers use through the internet, and pay for by the month instead of installing it. | [SaaS, Tenants and Workspaces](16-team-workspaces/CONCEPTS.md#saas-tenants-and-workspaces) |
+| **Tenant** | One customer of such a program, usually a company, whose data must stay apart from all others. | [SaaS, Tenants and Workspaces](16-team-workspaces/CONCEPTS.md#saas-tenants-and-workspaces) |
+| **Workspace** | The place where one company works, with its own team, projects and tasks. | [SaaS, Tenants and Workspaces](16-team-workspaces/CONCEPTS.md#saas-tenants-and-workspaces) |
+| **Invitation** | A message with a secret link that lets one person join a team. | [Inviting People](16-team-workspaces/CONCEPTS.md#inviting-people) |
+| **Row-level security** | A rule inside PostgreSQL that decides which rows a query can see at all. | [Row-Level Security](16-team-workspaces/CONCEPTS.md#row-level-security) |
+
 ## Going live
 <!-- id: going-live -->
 

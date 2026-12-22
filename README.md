@@ -2,7 +2,7 @@
 
 [English](README.md) | [বাংলা](README.bn.md)
 
-Fifteen small, real projects that teach web development step by step: pages, servers, databases, logins, containers and teamwork. Every idea is explained in English and in Bangla, with code from a working project such as an online shop's cart or its order API.
+Sixteen small, real projects that teach web development step by step: pages, servers, databases, logins, containers and teamwork. Every idea is explained in English and in Bangla, with code from a working project such as an online shop's cart or its order API.
 
 ## Where to start
 
@@ -31,6 +31,7 @@ Learn them from top to bottom. Each one uses ideas from the ones above it.
 | | [Prisma ORM](10-prisma-orm/README.md) | A shop's users, products and orders in SQLite | `10-prisma-orm` |
 | | [MongoDB](09-mongodb/README.md) | A shop's products, orders and sales reports | `09-mongodb` |
 | 4. A complete backend | [Express API with login](15-express-auth-api/README.md) | A clinic's appointments, with accounts and roles | `15-express-auth-api` |
+| | [Team workspaces](16-team-workspaces/README.md) | A task board that many companies share, with roles and invitations | `16-team-workspaces` |
 | 5. Going live | [Docker](12-docker/README.md) | An API and its database, started with one command | `12-docker` |
 | Side routes | [Python](05-python/README.md) | A command-line tool for expenses and stock | `05-python` |
 | | [Python + FastAPI](07-python-fastapi/README.md) | The same order API, in Python | `07-python-fastapi` |

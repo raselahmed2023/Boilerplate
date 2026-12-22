@@ -124,4 +124,4 @@ Token-টির মেয়াদ ১৫ মিনিট। তারপর আ
 
 ---
 
-**এরপর পড়ুন:** [Docker](../12-docker/README.bn.md), অথবা [শেখার পথ](../LEARNING-PATH.bn.md) পৃষ্ঠায় ফিরে যান।
+**এরপর পড়ুন:** [দলের Workspace](../16-team-workspaces/README.bn.md), অথবা [শেখার পথ](../LEARNING-PATH.bn.md) পৃষ্ঠায় ফিরে যান।

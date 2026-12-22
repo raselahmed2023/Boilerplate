@@ -78,6 +78,17 @@
 | **ভূমিকা (Role)** | একই অধিকার আছে এমন মানুষের দল, যেমন রোগী বা অ্যাডমিন। | [ভূমিকা অনুযায়ী অধিকার](15-express-auth-api/CONCEPTS.bn.md#ভূমিকা-অনুযায়ী-অধিকার) |
 | **Rate Limit** | নির্দিষ্ট সময়ে একজন কতগুলো অনুরোধ পাঠাতে পারবেন, তার সীমা। | [অনুরোধের সীমা ও নিরাপত্তার Header](15-express-auth-api/CONCEPTS.bn.md#অনুরোধের-সীমা-ও-নিরাপত্তার-header) |
 
+## দল ও Workspace
+<!-- id: teams -->
+
+| শব্দ | সহজ অর্থ | বিস্তারিত |
+|---|---|---|
+| **SaaS** | এমন প্রোগ্রাম, যা ইনস্টল না করে অনেক গ্রাহক ইন্টারনেটে ব্যবহার করেন এবং মাসে মাসে তার দাম দেন। | [SaaS, Tenant ও Workspace](16-team-workspaces/CONCEPTS.bn.md#saas-tenant-ও-workspace) |
+| **Tenant** | এমন প্রোগ্রামের একজন গ্রাহক, সাধারণত একটি প্রতিষ্ঠান। তার তথ্য বাকি সবার থেকে আলাদা রাখতে হয়। | [SaaS, Tenant ও Workspace](16-team-workspaces/CONCEPTS.bn.md#saas-tenant-ও-workspace) |
+| **Workspace** | একটি প্রতিষ্ঠানের কাজের জায়গা, যেখানে তার নিজের দল, প্রকল্প ও কাজ থাকে। | [SaaS, Tenant ও Workspace](16-team-workspaces/CONCEPTS.bn.md#saas-tenant-ও-workspace) |
+| **আমন্ত্রণ (Invitation)** | গোপন একটি লিংকসহ বার্তা, যা দিয়ে একজন মানুষ কোনো দলে যোগ দিতে পারেন। | [আমন্ত্রণ পাঠানো](16-team-workspaces/CONCEPTS.bn.md#আমন্ত্রণ-পাঠানো) |
+| **Row-Level Security** | PostgreSQL-এর ভেতরের একটি নিয়ম, যা ঠিক করে একটি Query আদৌ কোন সারিগুলো দেখতে পাবে। | [Row-Level Security](16-team-workspaces/CONCEPTS.bn.md#row-level-security) |
+
 ## সবার জন্য প্রকাশ
 <!-- id: going-live -->
 

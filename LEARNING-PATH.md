@@ -16,7 +16,7 @@ There are five steps. Each one uses a few projects from this repository:
 | [1](#step-1-web-basics) | Build a page that people can use | [HTML](01-html/README.md), [CSS](02-css/README.md), [JavaScript](03-javascript/README.md), [Git and GitHub](13-git-github/README.md) | Before module 1 |
 | [2](#step-2-typescript-and-apis) | Write safer code, and build a server | [TypeScript](04-typescript/README.md), [Node.js + Express](06-node-express/README.md) | 1 to 10 |
 | [3](#step-3-databases) | Keep data and get it back | [PostgreSQL](14-postgresql/README.md), [Drizzle ORM](11-drizzle-orm/README.md), [Prisma ORM](10-prisma-orm/README.md), [MongoDB](09-mongodb/README.md) | 11 to 19 |
-| [4](#step-4-a-complete-backend) | Join it all, and decide who may do what | [Express API with login](15-express-auth-api/README.md) | 20 to 27 |
+| [4](#step-4-a-complete-backend) | Join it all, and decide who may do what | [Express API with login](15-express-auth-api/README.md), [Team workspaces](16-team-workspaces/README.md) | 20 to 27 |
 | [5](#step-5-going-live) | Run and test it the same way everywhere | [Docker](12-docker/README.md), [Git and GitHub](13-git-github/README.md) | 38 to 44 |
 
 In every project, do the same four things:
@@ -103,8 +103,9 @@ Now the pieces come together: an API in TypeScript with a database, in which all
 | Order | Project | Learn these ideas first |
 |---|---|---|
 | 1 | [Express API with login](15-express-auth-api/README.md) | [Folders and Layers](15-express-auth-api/CONCEPTS.md#folders-and-layers), [Authentication vs Authorization](15-express-auth-api/CONCEPTS.md#authentication-vs-authorization), [Registration and Login](15-express-auth-api/CONCEPTS.md#registration-and-login), [JSON Web Tokens (JWT)](15-express-auth-api/CONCEPTS.md#json-web-tokens-jwt), [Protected Routes](15-express-auth-api/CONCEPTS.md#protected-routes), [Whose Data Is It?](15-express-auth-api/CONCEPTS.md#whose-data-is-it) |
+| 2 | [Team workspaces](16-team-workspaces/README.md) | [SaaS, Tenants and Workspaces](16-team-workspaces/CONCEPTS.md#saas-tenants-and-workspaces), [Membership](16-team-workspaces/CONCEPTS.md#membership), [The Workspace Guard](16-team-workspaces/CONCEPTS.md#the-workspace-guard), [The Scoping Rule](16-team-workspaces/CONCEPTS.md#the-scoping-rule), [Row-Level Security](16-team-workspaces/CONCEPTS.md#row-level-security), [Inviting People](16-team-workspaces/CONCEPTS.md#inviting-people) |
 
-This is the largest project here, so take your time. Read its tests too. They show what an attacker could try.
+These are the largest projects here, so take your time. Read their tests too. They show what an attacker could try.
 
 **You are ready for step 5 when you can:**
 
@@ -113,6 +114,8 @@ This is the largest project here, so take your time. Read its tests too. They sh
 - say why the database holds a hash and not the password
 - say what a thief can do with a stolen access token, and for how long
 - write a test that proves that one person can't open another person's data
+- name three walls that keep two companies apart in one database
+- say what has to happen to the tasks and invitations of somebody who leaves a team
 
 ## Step 5: Going live
 <!-- id: going-live -->
@@ -144,7 +147,7 @@ These projects aren't part of the course, and you can skip them:
 ## The course, module by module
 <!-- id: course-modules -->
 
-Use this list to find a course topic in this repository. The course has 58 modules, and six of them are assignments (4, 10, 17, 28, 37 and 53). Of the other 52, this repository explains 23 well, covers 5 in part and doesn't have 24 yet.
+Use this list to find a course topic in this repository. The course has 58 modules, and six of them are assignments (4, 10, 17, 28, 37 and 53). Of the other 52, this repository explains 25 well, covers 5 in part and doesn't have 22 yet.
 
 - **Yes:** the main ideas are explained here.
 - **Partly:** some of them are. The last column says what is missing.
@@ -185,11 +188,11 @@ Use this list to find a course topic in this repository. The course has 58 modul
 |---|---|---|---|
 | 18. Drizzle ORM | Yes | [SQL-First Approach](11-drizzle-orm/CONCEPTS.md#sql-first-approach), [Schema Definition](11-drizzle-orm/CONCEPTS.md#schema-definition), [Drizzle Kit and Migrations](11-drizzle-orm/CONCEPTS.md#drizzle-kit-and-migrations), [Type-Safe Queries](11-drizzle-orm/CONCEPTS.md#type-safe-queries) | Drizzle Studio |
 | 19. Relations and larger queries | Yes | [Defining Relations](11-drizzle-orm/CONCEPTS.md#defining-relations), [Relational Query API](11-drizzle-orm/CONCEPTS.md#relational-query-api), [Joins and Aggregations](11-drizzle-orm/CONCEPTS.md#joins-and-aggregations), [Transactions](11-drizzle-orm/CONCEPTS.md#transactions) | Pagination with a cursor |
-| 20. Multi-tenant design | Not yet | – | One product for many companies: [Microsoft's guide](https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/overview) |
+| 20. Multi-tenant design | Yes | [SaaS, Tenants and Workspaces](16-team-workspaces/CONCEPTS.md#saas-tenants-and-workspaces), [From Requirements to Tables](16-team-workspaces/CONCEPTS.md#from-requirements-to-tables), [Three Ways to Separate Data](16-team-workspaces/CONCEPTS.md#three-ways-to-separate-data), [The Scoping Rule](16-team-workspaces/CONCEPTS.md#the-scoping-rule), [Keys That Include the Workspace](16-team-workspaces/CONCEPTS.md#keys-that-include-the-workspace), [Row-Level Security](16-team-workspaces/CONCEPTS.md#row-level-security) | A database of its own for each company: [Microsoft's guide](https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/overview) |
 | 21. Project setup and validation | Yes | [Environment Variables](06-node-express/CONCEPTS.md#environment-variables), [Folders and Layers](15-express-auth-api/CONCEPTS.md#folders-and-layers), [Checking Requests with Zod](15-express-auth-api/CONCEPTS.md#checking-requests-with-zod), [One Shape for Every Answer](15-express-auth-api/CONCEPTS.md#one-shape-for-every-answer), [Async Error Wrapper](06-node-express/CONCEPTS.md#async-error-wrapper), [Centralized Error-Handling Middleware](06-node-express/CONCEPTS.md#centralized-error-handling-middleware) | – |
 | 22. Login with JWT | Yes | [Authentication vs Authorization](15-express-auth-api/CONCEPTS.md#authentication-vs-authorization), [Storing Passwords](15-express-auth-api/CONCEPTS.md#storing-passwords), [Registration and Login](15-express-auth-api/CONCEPTS.md#registration-and-login), [JSON Web Tokens (JWT)](15-express-auth-api/CONCEPTS.md#json-web-tokens-jwt), [Where to Keep Tokens](15-express-auth-api/CONCEPTS.md#where-to-keep-tokens) | – |
 | 23. Roles and protected routes | Yes | [Protected Routes](15-express-auth-api/CONCEPTS.md#protected-routes), [Roles](15-express-auth-api/CONCEPTS.md#roles), [Whose Data Is It?](15-express-auth-api/CONCEPTS.md#whose-data-is-it), [Refresh Token Rotation](15-express-auth-api/CONCEPTS.md#refresh-token-rotation), [Logging Out and Blocking](15-express-auth-api/CONCEPTS.md#logging-out-and-blocking), [A Forgotten Password](15-express-auth-api/CONCEPTS.md#a-forgotten-password), [Testing Logins](15-express-auth-api/CONCEPTS.md#testing-logins) | – |
-| 24. Teams and workspaces | Not yet | – | Invitations, and rights inside a team |
+| 24. Teams and workspaces | Yes | [Membership](16-team-workspaces/CONCEPTS.md#membership), [The Workspace Guard](16-team-workspaces/CONCEPTS.md#the-workspace-guard), [Roles Inside a Workspace](16-team-workspaces/CONCEPTS.md#roles-inside-a-workspace), [Inviting People](16-team-workspaces/CONCEPTS.md#inviting-people), [Removing a Member](16-team-workspaces/CONCEPTS.md#removing-a-member), [Handing Over Ownership](16-team-workspaces/CONCEPTS.md#handing-over-ownership) | – |
 | 25. Files | Not yet | – | Uploads and cloud storage: [OWASP guide](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) |
 | 26. Search, filters and pages | Yes | [Pagination](06-node-express/CONCEPTS.md#pagination), [Type-Safe Queries](11-drizzle-orm/CONCEPTS.md#type-safe-queries), [Filtering, Sorting and Pagination](10-prisma-orm/CONCEPTS.md#filtering-sorting-and-pagination), [Indexes and EXPLAIN](14-postgresql/CONCEPTS.md#indexes-and-explain) | – |
 | 27. A backend for real use | Yes | [Transactions and Locks](14-postgresql/CONCEPTS.md#transactions-and-locks), [Two Requests at Once](15-express-auth-api/CONCEPTS.md#two-requests-at-once), [Rate Limits and Security Headers](15-express-auth-api/CONCEPTS.md#rate-limits-and-security-headers), [CORS](06-node-express/CONCEPTS.md#cors), [Logs, Health and a Clean Stop](15-express-auth-api/CONCEPTS.md#logs-health-and-a-clean-stop), [API Documentation](15-express-auth-api/CONCEPTS.md#api-documentation) | A service that watches the API and sends alerts |

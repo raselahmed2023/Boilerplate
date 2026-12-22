@@ -124,4 +124,4 @@ Before real people use it:
 
 ---
 
-**Next:** [Docker](../12-docker/README.md), or go back to the [learning path](../LEARNING-PATH.md).
+**Next:** [Team workspaces](../16-team-workspaces/README.md), or go back to the [learning path](../LEARNING-PATH.md).

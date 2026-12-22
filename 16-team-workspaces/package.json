@@ -1,0 +1,46 @@
+{
+  "name": "team-workspaces",
+  "version": "1.0.0",
+  "description": "A task board that many companies share, with teams, roles and invitations",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "demo": "node src/demo.ts",
+    "migrate": "node src/db/migrate.ts",
+    "start": "node src/server.ts",
+    "dev": "node --watch src/server.ts",
+    "generate": "drizzle-kit generate",
+    "check": "tsc",
+    "test": "node --test"
+  },
+  "allowScripts": {
+    "bcrypt": false,
+    "esbuild": true
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "bcrypt": "^6.0.0",
+    "drizzle-orm": "^0.45.4",
+    "express": "^5.3.0",
+    "helmet": "^9.0.0",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "^7.1.2"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.25.0"
+    }
+  }
+}
