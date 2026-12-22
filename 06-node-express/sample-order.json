@@ -1,0 +1,8 @@
+{
+  "customer": { "name": "Nusrat Jahan", "phone": "01712345678" },
+  "area": "outside-dhaka",
+  "items": [
+    { "productId": "tote-bag", "quantity": 2 },
+    { "productId": "coasters", "quantity": 1 }
+  ]
+}
