@@ -1,0 +1,4 @@
+[
+  { "id": "inside-dhaka", "name": "Inside Dhaka", "cost": 60 },
+  { "id": "outside-dhaka", "name": "Outside Dhaka", "cost": 120 }
+]

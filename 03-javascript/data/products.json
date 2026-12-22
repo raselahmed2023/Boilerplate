@@ -1,0 +1,8 @@
+[
+  { "id": "tote-bag", "name": "Jute tote bag", "description": "Carries up to 12 kg, with a cotton lining.", "price": 850, "oldPrice": 1000, "stock": 12, "image": { "src": "images/tote-bag.svg", "alt": "Natural jute tote bag with a long handle and a red border" } },
+  { "id": "storage-basket", "name": "Storage basket", "description": "Holds toys, towels or laundry.", "price": 650, "stock": 3, "image": { "src": "images/storage-basket.svg", "alt": "Round woven basket with blue handles" } },
+  { "id": "coasters", "name": "Coasters", "description": "Set of six, safe for hot cups.", "price": 320, "stock": 20, "image": { "src": "images/coasters.svg", "alt": "Three round coasters with red, blue and green rings" } },
+  { "id": "table-runner", "name": "Table runner", "description": "180 cm long, for a table of six.", "price": 480, "stock": 8, "image": { "src": "images/table-runner.svg", "alt": "Long table runner with green bands and a diamond pattern" } },
+  { "id": "floor-rug", "name": "Floor rug", "description": "150 cm wide, with a non-slip back.", "price": 2400, "stock": 5, "image": { "src": "images/floor-rug.svg", "alt": "Oval braided rug with blue and red rings" } },
+  { "id": "plant-pot-cover", "name": "Plant pot cover", "description": "Fits pots up to 20 cm wide.", "price": 380, "stock": 0, "image": { "src": "images/plant-pot-cover.svg", "alt": "Woven cover with a blue band around a leafy plant" } }
+]
