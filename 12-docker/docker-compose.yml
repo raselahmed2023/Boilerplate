@@ -1,0 +1,50 @@
+name: golden-fibre
+
+services:
+  api:
+    build: ./api
+    ports:
+      # Your computer : container. 127.0.0.1 keeps it private to this computer.
+      - "127.0.0.1:${API_PORT:-8080}:4000"
+    environment:
+      PORT: 4000
+      PGHOST: db
+      PGUSER: shop
+      PGPASSWORD: ${DB_PASSWORD:?Copy .env.example to .env first}
+      PGDATABASE: shop
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - public
+      - private
+    init: true
+    restart: unless-stopped
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Copy .env.example to .env first}
+      POSTGRES_DB: shop
+    volumes:
+      # The volume keeps the data when the container is replaced.
+      - db-data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - private
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "shop", "-d", "shop"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+networks:
+  public:
+  # Containers here can talk to each other, but not to the internet.
+  private:
+    internal: true
+
+volumes:
+  db-data:
