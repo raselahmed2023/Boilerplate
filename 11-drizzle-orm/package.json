@@ -1,0 +1,39 @@
+{
+  "name": "course-data-drizzle",
+  "version": "1.0.0",
+  "description": "Data layer for courses, students and orders with Drizzle and PostgreSQL",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "generate": "drizzle-kit generate",
+    "migrate": "node src/db/migrate.ts",
+    "seed": "node src/db/seed.ts",
+    "start": "node src/main.ts",
+    "check": "tsc",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "^7.1.2"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "dotenv": "^18.0.10",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.25.0"
+    }
+  },
+  "allowScripts": {
+    "esbuild": true
+  }
+}
