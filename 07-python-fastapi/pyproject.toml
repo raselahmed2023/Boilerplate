@@ -1,0 +1,10 @@
+[project]
+name = "order-api"
+version = "1.0.0"
+description = "A modular async REST API for a shop's products and orders"
+requires-python = ">=3.11"
+license = "MIT"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
