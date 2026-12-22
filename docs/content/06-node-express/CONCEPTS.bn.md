@@ -1,0 +1,358 @@
+# Node.js + Express-এর ধারণাসমূহ
+
+[English](CONCEPTS.md) | [বাংলা](CONCEPTS.bn.md)
+
+Node.js দিয়ে সার্ভারে JavaScript চালানো যায়, আর Express সেখানে ওয়েব অনুরোধের উত্তর দেওয়ার কাজটি সহজ করে দেয়। এখানকার ধারণাগুলো একটি দোকানের API থেকে নেওয়া হয়েছে, যা পণ্য দেখায়, অর্ডার নেয় এবং দোকানের কর্মীদের অর্ডার সামলাতে সাহায্য করে।
+
+## REST-এর মূল কথা
+<!-- id: rest-basics; level: beginner -->
+
+**API**-এর মাধ্যমে একটি প্রোগ্রাম আরেকটির সঙ্গে কথা বলে। যেমন ওয়েবসাইট জানতে চায় "আপনাদের কী কী পণ্য আছে?", আর API সেই তথ্য পাঠিয়ে দেয়। এমন API বানানোর একটি বহুল প্রচলিত নিয়ম হলো **REST**। এতে ঠিকানা বলে দেয় কোন জিনিসের কথা হচ্ছে, আর HTTP Method বলে দেয় সেটি নিয়ে কী করতে হবে।
+
+| অনুরোধ | অর্থ |
+|---|---|
+| `GET /api/products` | পণ্যগুলো দেখাও |
+| `POST /api/orders` | নতুন অর্ডার নাও |
+| `GET /api/orders/42` | একটি অর্ডার দেখাও |
+| `PATCH /api/orders/42/status` | অর্ডারের একটি অংশ বদলাও |
+
+`PUT` কোনো কিছু পুরোপুরি বদলে দেয়, আর `DELETE` মুছে ফেলে। তথ্য সাধারণত JSON আকারে আসা-যাওয়া করে।
+
+<!-- example -->
+### বাস্তব উদাহরণ: অর্ডার নিয়ে কর্মীরা যা যা করতে পারেন
+
+```js src/routes/order-routes.js
+router.get("/", validate("query", checkOrderQuery), controller.list);
+router.get("/:id", controller.get);
+router.patch("/:id/status", validate("body", checkStatusChange), controller.changeStatus);
+```
+
+ঠিকানাগুলোতে শুধু জিনিসের নাম আছে। কী করতে হবে তা বোঝাচ্ছে `get` বা `patch`-এর মতো Method।
+
+<!-- mistake -->
+### সাধারণ ভুল: GET দিয়ে তথ্য বদলানো
+
+ব্রাউজার ও সার্চ ইঞ্জিন অনেক সময় নিজে থেকেই `GET` ঠিকানা খোলে। তাই `GET /orders/42/cancel` দিয়ে অর্ডার বাতিল করা গেলে কারও অজান্তেই তা ঘটে যেতে পারে। তথ্য বদলাতে `POST`, `PATCH` বা `DELETE` ব্যবহার করুন।
+
+## Express App ও Router
+<!-- id: app-and-router; level: beginner -->
+
+`express()` যে **App** তৈরি করে, সব অনুরোধ প্রথমে সেখানেই আসে। **Router** হলো App-এর একটি ছোট অংশ, যা একটি নির্দিষ্ট বিষয় সামলায়, যেমন শুধু পণ্য। প্রতিটি Router আলাদা ফাইলে থাকে, তাই প্রকল্প বড় হলেও গোছানো থাকে।
+
+`app.use("/api/products", router)` লিখে Router-কে একটি ঠিকানার সঙ্গে যুক্ত করা হয়। তখন Router-এর ভেতরে `/` মানেই `/api/products`।
+
+<!-- example -->
+### বাস্তব উদাহরণ: পণ্যের Router
+
+```js src/routes/product-routes.js
+export function productRoutes(controller) {
+  const router = Router();
+
+  router.get("/", validate("query", checkProductQuery), controller.list);
+  router.get("/:id", controller.get);
+
+  return router;
+}
+```
+
+কোন অনুরোধ কে সামলাবে, Router শুধু সেটুকু ঠিক করে। উত্তর দেওয়ার কাজ Controller-এর।
+
+<!-- mistake -->
+### সাধারণ ভুল: নির্দিষ্ট ঠিকানার আগে `/:id` লেখা
+
+যে Route আগে মিলে যায়, Express সেটিই ব্যবহার করে। `/popular`-এর আগে `/:id` থাকলে `/popular` ঠিকানাটিকে "popular" নামের একটি পণ্য ধরে নেওয়া হয়। তাই নির্দিষ্ট ঠিকানাগুলো আগে লিখুন।
+
+## Route Params, Query ও Body
+<!-- id: params-query-body; level: beginner -->
+
+একটি অনুরোধের তিন জায়গায় তথ্য থাকতে পারে:
+
+| জায়গা | উদাহরণ | যখন ব্যবহার করবেন |
+|---|---|---|
+| `req.params` | `/api/orders/42` | কোন জিনিসটি চাই তা বোঝাতে |
+| `req.query` | `?status=pending&page=2` | বাছাই, সাজানো ও পৃষ্ঠার জন্য |
+| `req.body` | `POST` বা `PATCH`-এর সঙ্গে পাঠানো JSON | নতুন বা বদলানো তথ্যের জন্য |
+
+Express নিজে থেকে JSON Body পড়ে না। এর জন্য `express.json()` চালু করতে হয়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: Params ও Body একসঙ্গে
+
+```js src/controllers/order-controller.js
+async changeStatus(req, res) {
+  res.json(await orderService.changeStatus(req.params.id, res.locals.body.status));
+},
+```
+
+কোন অর্ডার তা আসে ঠিকানা থেকে, আর নতুন অবস্থা আসে Body থেকে। যাচাই করার পরের Body-টি থাকে `res.locals.body`-তে।
+
+<!-- mistake -->
+### সাধারণ ভুল: Query-এর মানকে সংখ্যা ভাবা
+
+ঠিকানার ভেতরের সব মানই আসলে লেখা। তাই `req.query.page + 1` লিখলে `"2"` নম্বর পৃষ্ঠা হয়ে যায় `"21"`। আগে `Number()` দিয়ে সংখ্যায় বদলে নিন এবং ফলাফল যাচাই করুন।
+
+## HTTP Status Code
+<!-- id: http-status-codes; level: beginner -->
+
+প্রতিটি উত্তরের সঙ্গে একটি সংখ্যা থাকে, যা বলে দেয় কী ঘটেছে। ২ দিয়ে শুরু হলে কাজ সফল, ৪ দিয়ে শুরু হলে অনুরোধে সমস্যা, আর ৫ দিয়ে শুরু হলে সার্ভারে সমস্যা।
+
+| সংখ্যা | অর্থ | এই API-তে যখন আসে |
+|---|---|---|
+| `200` | সব ঠিক আছে | তথ্য পাওয়া গেছে |
+| `201` | নতুন কিছু তৈরি হয়েছে | অর্ডার নেওয়া হয়েছে |
+| `400` | অনুরোধ ঠিক নেই | JSON লেখায় ভুল আছে |
+| `401` | পরিচয় নিশ্চিত নয় | API Key নেই বা ভুল |
+| `404` | খুঁজে পাওয়া যায়নি | এমন কোনো পণ্য নেই |
+| `409` | বর্তমান অবস্থার সঙ্গে মেলে না | মজুতে যথেষ্ট পণ্য নেই |
+| `422` | মান গ্রহণযোগ্য নয় | ফোন নম্বর ভুল |
+| `500` | সার্ভারের ত্রুটি | অপ্রত্যাশিত কোনো সমস্যা |
+
+<!-- example -->
+### বাস্তব উদাহরণ: একটি নতুন অর্ডার
+
+```js src/controllers/order-controller.js
+const order = await orderService.create(res.locals.body);
+res.status(201).location(`/api/orders/${order.id}`).json(order);
+```
+
+`201` জানায় যে নতুন কিছু তৈরি হয়েছে, আর `Location` Header জানায় সেটি কোথায় পাওয়া যাবে।
+
+<!-- mistake -->
+### সাধারণ ভুল: ত্রুটি হলেও 200 পাঠানো
+
+`200`-এর সঙ্গে `{ "error": "..." }` পাঠালে অপর পক্ষ ধরে নেয় অর্ডারটি সফল হয়েছে। সব সময় সঠিক Status Code পাঠান, যাতে অন্য প্রোগ্রাম ও নজরদারির টুলগুলো সমস্যাটি ধরতে পারে।
+
+## Environment Variable
+<!-- id: environment-variables; level: beginner -->
+
+কিছু সেটিং আপনার কম্পিউটারে এক রকম আর আসল সার্ভারে আরেক রকম হয়, যেমন Port বা গোপন Key। এগুলো কোডে না লিখে **Environment Variable**-এ রাখতে হয়।
+
+কোড লেখার সময় এগুলো থাকে `.env` ফাইলে। `dotenv` Package সেখান থেকে মানগুলো `process.env`-এ নিয়ে আসে। Git-এ শুধু `.env.example` জমা দিন, যেখানে নামগুলো থাকে কিন্তু আসল গোপন মান থাকে না।
+
+<!-- example -->
+### বাস্তব উদাহরণ: এই API-এর সেটিং
+
+```env .env.example
+API_KEY=change-this-to-a-long-random-value
+
+# The website that may call this API from a browser
+ALLOWED_ORIGIN=http://localhost:5173
+```
+
+সার্ভার চালু হওয়ার সময়ই `src/config/env.js` এই মানগুলো যাচাই করে। কোনোটি না থাকলে পরে অদ্ভুত ত্রুটি দেখানোর বদলে তখনই স্পষ্ট বার্তা পাওয়া যায়।
+
+<!-- mistake -->
+### সাধারণ ভুল: `.env` ফাইল Git-এ জমা দেওয়া
+
+ফাইলটি পরে মুছে ফেললেও গোপন মানটি Git-এর ইতিহাসে থেকে যায়। এমন হলে সঙ্গে সঙ্গে নতুন Key তৈরি করুন। এই Repository-এর `.gitignore` ফাইলে `.env` আগে থেকেই বাদ দেওয়া আছে।
+
+## নিজস্ব Middleware
+<!-- id: custom-middleware; level: intermediate -->
+
+**Middleware** হলো এমন একটি Function, যা অনুরোধ আসা ও উত্তর যাওয়ার মাঝখানে চলে। এটি `req`, `res` ও `next` পায়। এটি কিছু যাচাই করতে পারে, কিছু যোগ করতে পারে, আবার অনুরোধ থামিয়েও দিতে পারে। পরের ধাপে যেতে হলে `next()` চালাতে হয়।
+
+যে ক্রমে লেখা হয়, Middleware সেই ক্রমেই চলে। Log রাখা বা Key যাচাইয়ের মতো যেসব কাজ অনেক Route-এ লাগে, সেগুলোর জন্য এটি ব্যবহার করুন।
+
+<!-- example -->
+### বাস্তব উদাহরণ: প্রতিটি অনুরোধের হিসাব রাখা
+
+```js src/middlewares/request-logger.js
+export function requestLogger(req, res, next) {
+  const started = performance.now();
+
+  // The status is known only after the response has been sent.
+  res.on("finish", () => {
+    const duration = (performance.now() - started).toFixed(1);
+    console.log(`${req.method} ${req.originalUrl} ${res.statusCode} ${duration} ms`);
+  });
+
+  next();
+}
+```
+
+এখন প্রতিটি অনুরোধের জন্য `POST /api/orders 201 12.5 ms`-এর মতো একটি লাইন লেখা হয়। কোনটিতে বেশি সময় লাগছে, তা এক নজরেই বোঝা যায়।
+
+<!-- mistake -->
+### সাধারণ ভুল: `next()` লিখতে ভুলে যাওয়া
+
+`next()` না চালালে এবং কোনো উত্তরও না পাঠালে অনুরোধটি কখনো শেষ হয় না, ক্রেতার ব্রাউজার অপেক্ষা করতেই থাকে। Middleware-এর কোড যে পথেই যাক, দুটির একটি করতেই হবে।
+
+## Service Layer
+<!-- id: service-layer; level: intermediate -->
+
+এই প্রকল্পে তিনটি স্তর আছে এবং প্রতিটির কাজ আলাদা:
+
+1. **Route** একটি ঠিকানাকে Controller-এর সঙ্গে যুক্ত করে।
+2. **Controller** অনুরোধ পড়ে এবং উত্তর পাঠায়।
+3. **Service**-এ থাকে দোকানের নিয়মকানুন, HTTP সম্পর্কে এটি কিছুই জানে না।
+
+ফলে সার্ভার ছাড়াই নিয়মগুলো পরীক্ষা করা যায়, আবার অন্য প্রোগ্রামেও ব্যবহার করা যায়। ডেটাবেস যোগ করলে শুধু Service-এর কোড বদলাতে হয়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: অর্ডার বাতিল করা
+
+```js src/services/order-service.js
+async changeStatus(id, status) {
+  const order = await this.get(id);
+  if (!NEXT_STATUSES[order.status].includes(status)) {
+    throw conflict(`An order can't go from "${order.status}" to "${status}".`);
+  }
+  order.status = status;
+  if (status === "cancelled") await this.#products.returnToStock(order.items);
+  return order;
+}
+```
+
+এখানে `req` বা `res` নেই। কী সমস্যা হয়েছে Service শুধু তা জানায়, আর সেটিকে উত্তরে রূপ দেয় অন্য একটি অংশ।
+
+<!-- mistake -->
+### সাধারণ ভুল: ক্রেতার পাঠানো দাম বিশ্বাস করা
+
+পাঠানোর আগে যে কেউ অনুরোধের তথ্য বদলে ফেলতে পারেন। Service যদি Body থেকে দাম নিত, তাহলে কেউ ৳1 দিয়েই একটি রাগ কিনে ফেলতে পারতেন। শুধু পণ্য ও পরিমাণ নিন, দাম নিজের তথ্য থেকে বের করুন।
+
+## এক জায়গায় ত্রুটি সামলানোর Middleware
+<!-- id: error-handling-middleware; level: intermediate -->
+
+প্রতিটি Route-এ আলাদা করে ত্রুটি না সামলে শুধু ত্রুটি তৈরি করুন, উত্তর দেবে একটিমাত্র Function। চারটি Parameter দেখে Express বুঝে নেয় এটি **Error Handler**: `(error, req, res, next)`। সব Route-এর পরে এটি যোগ করতে হয়।
+
+এতে সব ত্রুটির গঠন একই হয়, তাই ওয়েবসাইটেও ত্রুটি দেখানোর জন্য একটি ব্যবস্থাই যথেষ্ট।
+
+<!-- example -->
+### বাস্তব উদাহরণ: সব ত্রুটির একই রকম উত্তর
+
+```js src/middlewares/error-handler.js
+export function errorHandler(error, req, res, next) {
+  if (res.headersSent) return next(error);
+
+  const { status, code, message, details } = toAppError(error);
+  res.status(status).json({ error: { code, message, details } });
+}
+```
+
+প্রত্যাশিত ত্রুটিগুলো `toAppError` যেমন আছে তেমনই রাখে। অপ্রত্যাশিত কিছু হলে তার বিবরণ সার্ভারে লেখা থাকে, আর ক্রেতার কাছে যায় `500`-সহ একটি সাধারণ বার্তা।
+
+<!-- mistake -->
+### সাধারণ ভুল: আসল ত্রুটির বিবরণ বাইরে পাঠানো
+
+`res.json({ error: error.stack })` লিখলে ফাইলের নাম, ডেটাবেসের তথ্য, এমনকি পাসওয়ার্ডও ফাঁস হয়ে যেতে পারে। বিস্তারিত তথ্য নিজের Log-এ রাখুন, বাইরে পাঠান ছোট ও সহজ একটি বার্তা।
+
+## Async ত্রুটির Wrapper
+<!-- id: async-error-wrapper; level: intermediate -->
+
+`async` Function একটি Promise ফেরত দেয়। ভেতরে কিছু ব্যর্থ হলে Promise-টিও ব্যর্থ হয়। **Express 4** এটি টের পায় না, তাই অনুরোধটি ঝুলে থাকে। এ কারণে প্রতিটি Handler-কে ছোট একটি Function দিয়ে মুড়ে নেওয়া হতো, যা ত্রুটিটি `next`-এর কাছে পাঠিয়ে দেয়।
+
+**Express 5** এই কাজ নিজেই করে। এই প্রকল্পে Express 5 ব্যবহার করা হয়েছে, তাই Route-গুলোতে Wrapper লাগেনি। তবে পুরোনো অনেক প্রকল্পে এটি এখনো দেখতে পাবেন।
+
+<!-- example -->
+### বাস্তব উদাহরণ: Express 4-এর জন্য Wrapper
+
+```js src/utils/async-handler.js
+export const asyncHandler = (handler) => (req, res, next) =>
+  Promise.resolve(handler(req, res, next)).catch(next);
+```
+
+Express 4-এর প্রকল্প হলে লিখতে হতো `router.get("/:id", asyncHandler(controller.get))`।
+
+<!-- mistake -->
+### সাধারণ ভুল: `await` লিখতে ভুলে যাওয়া
+
+`await` ছাড়া `sendEmail(order)` চালালে তার ত্রুটি Express 5-এও আপনার Error Handler-এ পৌঁছায় না। তখন স্বাভাবিক নিয়মে Node.js পুরো সার্ভারই বন্ধ করে দেয়। তাই `await` লিখুন, অথবা সেখানে `.catch(...)` যোগ করুন।
+
+## তথ্য যাচাই (Input Validation)
+<!-- id: input-validation; level: intermediate -->
+
+বাইরে থেকে আসা তথ্য কখনো চোখ বুজে বিশ্বাস করবেন না। ব্যবহারের আগে **Validation** দিয়ে তথ্যের ধরন, দৈর্ঘ্য ও মান ঠিক আছে কি না দেখে নিতে হয়।
+
+সব সমস্যা একসঙ্গে জানান এবং কোন ঘরে সমস্যা তা উল্লেখ করুন। তাহলে ওয়েবসাইট প্রতিটি বার্তা ঠিক ঘরের পাশে দেখাতে পারবে।
+
+যাচাই কীভাবে কাজ করে তা বোঝাতে এখানে কোডগুলো হাতে লেখা হয়েছে। বড় প্রকল্পে Zod-এর মতো Library ব্যবহার করলে অনেক কম কোড লিখতে হয়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: অর্ডারের পণ্যগুলো যাচাই
+
+```js src/utils/validators.js
+items.forEach((item, i) => {
+  if (!isText(item?.productId, 1, 80)) report(`items.${i}.productId`, "Choose a product.");
+  if (!isWhole(item?.quantity, 1, 10)) report(`items.${i}.quantity`, "Choose a quantity from 1 to 10.");
+});
+```
+
+দ্বিতীয় পণ্যের পরিমাণ ভুল হলে তা `items.1.quantity` নামে জানানো হয়, কারণ গণনা শুরু হয় ০ থেকে।
+
+<!-- mistake -->
+### সাধারণ ভুল: শুধু ব্রাউজারে যাচাই করা
+
+ফর্মের যাচাই সাধারণ ক্রেতাকে ভুল এড়াতে সাহায্য করে। কিন্তু ফর্ম ছাড়াও যে কেউ অনুরোধ পাঠাতে পারেন, তাই সার্ভারে সবকিছু আবার যাচাই করতে হবে।
+
+## CORS
+<!-- id: cors; level: intermediate -->
+
+এক ঠিকানার পেজ অন্য ঠিকানা থেকে আসা উত্তর পড়তে চাইলে ব্রাউজার তা আটকে দেয়, যদি না অপর পক্ষ অনুমতি দেয়। API এই অনুমতি দেয় **CORS**-এর মাধ্যমে। কোন ওয়েবসাইটকে অনুমতি দেওয়া হলো, তা একটি Header-এ লিখে পাঠায়।
+
+এখানে ঠিকানা বলতে Protocol, Domain ও Port তিনটিকে একসঙ্গে বোঝায়। তাই `http://localhost:5173` আর `http://localhost:4000` দুটি আলাদা ঠিকানা।
+
+<!-- example -->
+### বাস্তব উদাহরণ: শুধু দোকানের ওয়েবসাইটকে অনুমতি দেওয়া
+
+```js src/app.js
+app.use(cors({ origin: config.allowedOrigin, exposedHeaders: ["Location"] }));
+```
+
+`exposedHeaders` থাকায় ওয়েবসাইটের কোড `Location` Header-টিও পড়তে পারে।
+
+<!-- mistake -->
+### সাধারণ ভুল: CORS দিয়ে API সুরক্ষিত হয় ভাবা
+
+CORS মেনে চলে শুধু ব্রাউজার। `curl`-এর মতো টুল একে পাত্তাই দেয় না। তাই গোপন তথ্যের জন্য API Key বা লগইনের মতো আলাদা যাচাই লাগবেই।
+
+## Pagination
+<!-- id: pagination; level: intermediate -->
+
+একটি দোকানে হাজার হাজার অর্ডার থাকতে পারে। সব একসঙ্গে পাঠাতে গেলে অনেক সময় লাগে, তাই API একবারে একটি করে **পৃষ্ঠা** পাঠায়। কোন পৃষ্ঠা চাই এবং তাতে কয়টি অর্ডার থাকবে, তা অনুরোধেই বলে দেওয়া যায়।
+
+উত্তরের সঙ্গে মোট অর্ডারের সংখ্যাও থাকে। সেটি দেখে ওয়েবসাইট হিসাব করে নেয় মোট কয়টি পৃষ্ঠা আছে।
+
+<!-- example -->
+### বাস্তব উদাহরণ: অর্ডারের একটি পৃষ্ঠা
+
+```js src/services/order-service.js
+const start = (page - 1) * limit;
+
+return {
+  data: matching.slice(start, start + limit),
+  pagination: { page, limit, total: matching.length },
+};
+```
+
+প্রতি পৃষ্ঠায় ১০টি অর্ডার থাকলে তৃতীয় পৃষ্ঠার জন্য `start` হয় ২০, অর্থাৎ প্রথম ২০টি অর্ডার বাদ যায়।
+
+<!-- mistake -->
+### সাধারণ ভুল: ইচ্ছেমতো Limit দিতে দেওয়া
+
+কেউ `?limit=1000000` লিখলে একটি অনুরোধই সার্ভারকে ব্যস্ত করে ফেলতে পারে। তাই একটি সর্বোচ্চ সীমা ঠিক করে দিন। এই API-তে সীমাটি ৫০।
+
+## API পরীক্ষা
+<!-- id: api-testing; level: intermediate -->
+
+**API পরীক্ষা** App চালু করে, সত্যিকারের অনুরোধ পাঠায় এবং উত্তর মিলিয়ে দেখে। Route, Middleware ও Service একসঙ্গে ঠিকমতো কাজ করছে কি না, তা এতে বোঝা যায়।
+
+এর জন্য যা লাগে তার সবই Node.js-এ আছে। `node:test` পরীক্ষা চালায়, `node:assert` মান মেলায়, আর `fetch` অনুরোধ পাঠায়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: যে অর্ডার নেওয়া সম্ভব নয়
+
+```js tests/api.test.js
+const items = [{ productId: "tote-bag", quantity: 1 }, { productId: "floor-rug", quantity: 4 }];
+const { status, body } = await send("POST", "/api/orders", { body: newOrder({ items }) });
+
+assert.equal(status, 409);
+assert.equal(body.error.message, 'Only 3 of "Floor rug" left in stock.');
+assert.equal(await stockOf("tote-bag"), 24);
+```
+
+শেষ লাইনটিই সবচেয়ে গুরুত্বপূর্ণ। একটি পণ্য যথেষ্ট না থাকলে অন্য পণ্যটিও মজুত থেকে কমানো চলবে না।
+
+<!-- mistake -->
+### সাধারণ ভুল: এক পরীক্ষা আরেকটির ওপর নির্ভর করা
+
+একটি পরীক্ষা সব পণ্য শেষ করে ফেললে পরেরটি ব্যর্থ হয়, অথচ কারণ বোঝা যায় না। তাই প্রতিটি পরীক্ষার আগে নতুন App তৈরি করুন। `createApp` চালু না করেই App তৈরি করে দেয়, ফলে কাজটি সহজ।
