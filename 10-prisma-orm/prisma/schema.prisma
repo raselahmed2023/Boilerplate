@@ -1,0 +1,89 @@
+// The shop's tables. After a change, run "npm run migrate".
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum OrderStatus {
+  PENDING
+  PACKED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String
+  createdAt DateTime @default(now())
+
+  // One-to-one: a user has at most one profile.
+  profile Profile?
+  // One-to-many: a user can have many orders.
+  orders  Order[]
+}
+
+model Profile {
+  id      Int    @id @default(autoincrement())
+  phone   String
+  address String
+
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId Int  @unique
+}
+
+model Product {
+  id    Int    @id @default(autoincrement())
+  slug  String @unique
+  name  String
+  price Int
+  stock Int    @default(0)
+
+  // Many-to-many: Prisma creates and manages the table in between.
+  categories Category[]
+  orderItems OrderItem[]
+
+  @@index([price])
+}
+
+model Category {
+  id   Int    @id @default(autoincrement())
+  slug String @unique
+  name String
+
+  products Product[]
+}
+
+model Order {
+  id        Int         @id @default(autoincrement())
+  status    OrderStatus @default(PENDING)
+  total     Int
+  createdAt DateTime    @default(now())
+
+  user   User        @relation(fields: [userId], references: [id])
+  userId Int
+  items  OrderItem[]
+
+  @@index([userId, createdAt])
+}
+
+// Many-to-many with extra columns, so we write the table in between ourselves.
+model OrderItem {
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId   Int
+  product   Product @relation(fields: [productId], references: [id])
+  productId Int
+
+  quantity  Int
+  // The price on the day of the order.
+  unitPrice Int
+
+  @@id([orderId, productId])
+}

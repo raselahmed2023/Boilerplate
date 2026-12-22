@@ -1,0 +1,6 @@
+# Created by "npm run generate"
+src/generated/
+
+# The practice database
+*.db
+*.db-journal

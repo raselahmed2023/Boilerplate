@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    // Which JavaScript and module style to use
+    "target": "es2024",
+    "module": "nodenext",
+    "types": ["node"],
+
+    // Strict checks
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+
+    // Node.js runs the .ts files directly, so use only syntax it can remove
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "rewriteRelativeImportExtensions": true,
+
+    // Check our code, not the type files inside node_modules
+    "skipLibCheck": true,
+
+    // Check only
+    "noEmit": true
+  },
+  "include": ["src", "tests", "prisma", "prisma.config.ts"]
+}

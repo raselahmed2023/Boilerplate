@@ -1,0 +1,42 @@
+{
+  "name": "shop-data-prisma",
+  "version": "1.0.0",
+  "description": "Data layer for an online shop: users, products and orders with Prisma",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": "^22.18 || >=24"
+  },
+  "scripts": {
+    "generate": "prisma generate",
+    "migrate": "prisma migrate dev",
+    "postmigrate": "prisma generate",
+    "seed": "prisma db seed",
+    "start": "node src/main.ts",
+    "studio": "prisma studio",
+    "check": "tsc",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@prisma/adapter-better-sqlite3": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "dotenv": "18.0.10"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^22.20.8",
+    "better-sqlite3": "^12.11.1",
+    "prisma": "7.10.1",
+    "typescript": "^7.1.2"
+  },
+  "overrides": {
+    "effect": "^3.22.6",
+    "mysql2": "^3.27.0"
+  },
+  "allowScripts": {
+    "better-sqlite3": true,
+    "prisma": true,
+    "@prisma/engines": true
+  }
+}
