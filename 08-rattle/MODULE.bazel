@@ -1,0 +1,9 @@
+"""A small shop's order totals and stock, with proofs."""
+
+module(name = "shop")
+
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "../../rattle/rattle",  # Change this to the rattle/ folder of your own copy.
+)

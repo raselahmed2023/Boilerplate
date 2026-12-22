@@ -1,0 +1,145 @@
+//! A shop's order totals and stock. All amounts are in whole taka.
+#![total]
+
+use core::marker::Model;
+
+/// The price of one line of an order.
+pub fn line_total(price: u32, quantity: u32) -> u32
+    requires { price * quantity < 2 ^ 32 }
+    ensures { result ≡ price * quantity }
+{
+    price * quantity
+}
+
+/// The price after a discount, which is never more than before.
+pub fn discounted(total: u32, percent: u32) -> u32
+    requires fits { total * percent < 2 ^ 32 }
+    requires percentage { percent ≤ 100 }
+    ensures exact { result ≡ specs.after_discount total percent }
+    ensures never_more { result ≤ total }
+{
+    let discount = total * percent / 100;
+    total - discount
+}
+
+/// Large orders are delivered free of charge.
+pub fn delivery_charge(total: u32, charge: u32, free_from: u32) -> u32
+    ensures { result ≡ specs.delivery total charge free_from }
+{
+    if total < free_from { charge } else { 0 }
+}
+
+/// How many units of one product are on the shelf.
+#[derive(Drop)]
+pub struct Stock {
+    units: u32,
+}
+
+impl Model for Stock {
+    ghost Value = { ℕ };
+    ghost Stock = { λ units. units };
+}
+
+impl Stock {
+    pub fn new(units: u32) -> Stock
+        ensures { result ≡ units }
+    {
+        Stock { units }
+    }
+
+    pub fn units(&self) -> u32
+        ensures { result ≡ self.now }
+    {
+        self.units
+    }
+
+    /// Puts units aside for a customer.
+    pub fn reserve(&mut self, quantity: u32) -> Reservation
+        requires { quantity ≤ self.old }
+        ensures left { self.new + quantity ≡ self.old }
+        ensures reserved { result ≡ quantity }
+    {
+        // The contract makes this safe, so nothing is checked at run time.
+        self.units = unsafe { self.units.unchecked_sub(quantity) };
+        Reservation { units: quantity }
+    }
+}
+
+/// Units that a customer has asked for. It has no `Drop`, so the compiler
+/// refuses code that forgets to sell or cancel it.
+pub struct Reservation {
+    units: u32,
+}
+
+impl Model for Reservation {
+    ghost Value = { ℕ };
+    ghost Reservation = { λ units. units };
+}
+
+impl Reservation {
+    /// The customer pays, and the units leave the shop.
+    pub fn sell(self) -> u32
+        ensures { result ≡ self }
+    {
+        let Reservation { units } = self;
+        units
+    }
+
+    /// The units go back on the shelf.
+    pub fn cancel(self, stock: &mut Stock)
+        requires { stock.old + self < 2 ^ 32 }
+        ensures { stock.new ≡ stock.old + self }
+    {
+        let Reservation { units } = self;
+        stock.units += units;
+    }
+}
+
+#[derive(Clone, Copy)]
+pub struct Order {
+    pub total: u32,
+    pub is_outside_dhaka: bool,
+}
+
+/// A way to charge for delivery. The law keeps every charge fair.
+pub trait DeliveryRate {
+    ghost amount: { Self → ℕ };
+    ghost is_fair: { (order : Self) → amount order ≤ 200 };
+
+    fn charge(&self) -> u32
+        ensures { result ≡ amount self.now };
+}
+
+/// The usual rate depends on the address.
+impl DeliveryRate for Order {
+    ghost amount = { λ order. cond order.is_outside_dhaka 120 60 };
+
+    fn charge(&self) -> u32 {
+        if self.is_outside_dhaka { 120 } else { 60 }
+    }
+}
+
+/// Another rate for the same type, used only where it is named.
+pub impl DeliveryRate for Order as EidOffer {
+    ghost amount = { λ _. 0 };
+    ghost is_fair = { specs.free_is_fair };
+
+    fn charge(&self) -> u32 {
+        0
+    }
+}
+
+/// Works with every rate, since each one obeys the law.
+pub fn grand_total<R: DeliveryRate>(price: u32, order: &R) -> u32
+    requires { price < 2 ^ 31 }
+    ensures { result ≡ price + R-DeliveryRate.amount order.now }
+{
+    price + order.charge()
+}
+
+#[test]
+fn ten_percent_off_two_bags()
+    panics_only_if { ⊤ }
+{
+    assert!(discounted(line_total(850, 2), 10) == 1_530);
+}

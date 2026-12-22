@@ -1,0 +1,14 @@
+-- What the shop promises. Contracts call these definitions `specs.NAME`.
+from Prim.Native.Nat use ℕ, ◌*◌, ◌-◌, ◌/◌, ◌≤◌
+from native.Bool use ltb
+from std.Bool use cond
+
+-- The discount is rounded down to a whole taka.
+abbrev pub after_discount : (total percent : ℕ) → ℕ
+after_discount total percent = total - total * percent / 100
+
+abbrev pub delivery : (total charge free_from : ℕ) → ℕ
+delivery total charge free_from = cond (ltb total free_from) charge 0
+
+pub free_is_fair : {A : Type 0} → A → 0 ≤ 200
+free_is_fair _ = omega

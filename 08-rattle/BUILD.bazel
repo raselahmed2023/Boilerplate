@@ -1,0 +1,13 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# Takes src/, specs/ and proofs/. The build fails unless every proof checks.
+rattle_library(
+    name = "shop_math",
+    deps = ["@rattle//library/std"],
+)
+
+rattle_test(
+    name = "shop_math_test",
+    size = "small",
+    crate = ":shop_math",
+)

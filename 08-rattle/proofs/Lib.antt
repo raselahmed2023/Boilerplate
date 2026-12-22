@@ -1,0 +1,32 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+use Rattle.shop_math.crate.needs as needs
+from Prim.Native.Nat use ℕ, ◌*◌, ◌/◌, ◌≤◌
+from native.Nat use mul-le-mul_left
+from std.Logic use inl, inr
+
+-- This tactic tries every goal that has no answer below.
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+
+-- A discount of at most 100 percent is at most the whole price.
+discount_fits : (total percent : ℕ) → percent ≤ 100 → total * percent / 100 ≤ total
+discount_fits total percent small =
+    let most : total * percent ≤ total * 100 = mul-le-mul_left total small in
+    omega only most
+
+-- `total - discount` can't go below zero.
+pub discounted-overflow_sub-result {𝓁} : needs.discounted-overflow_sub-result-goal {𝓁}
+discounted-overflow_sub-result known =
+    omega (discount_fits known.args.total known.args.percent known.requires.percentage, known.discount.is)
+
+-- One arm for each branch of the `if`.
+pub delivery_charge {𝓁} : needs.delivery_charge-needs {𝓁}
+delivery_charge = record {
+  returns = λ known. elim known.if-total-free_from.branch [ inl way ↦ grind_qf | inr way ↦ grind_qf ];
+}
+
+-- The law says that a charge is at most 200, so the sum fits.
+pub grand_total-overflow_add-result {𝓁} : needs.grand_total-overflow_add-result-goal {𝓁}
+grand_total-overflow_add-result generics known =
+    omega (generics.R-DeliveryRate.is_fair known.args.order.now)

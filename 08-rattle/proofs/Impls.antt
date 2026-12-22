@@ -1,0 +1,8 @@
+-- The laws of the crate's trait impls.
+from Prim.Native.Nat use ◌≤◌
+from Rattle.shop_math.types use Order
+from std.Bool use cond
+
+pub impl-DeliveryRate-for-Order-is_fair :
+    (order : Order) → cond order.is_outside_dhaka 120 60 ≤ 200
+impl-DeliveryRate-for-Order-is_fair order = grind_qf

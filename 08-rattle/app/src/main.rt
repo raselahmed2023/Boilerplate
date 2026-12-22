@@ -1,0 +1,16 @@
+//! Sells two bags, and prints what the customer pays.
+
+use shop_math::{EidOffer, Order, Stock, discounted, grand_total, line_total};
+
+#[unconfined]
+fn main() {
+    let mut bags = Stock::new(24);
+    let sold = bags.reserve(2).sell();
+
+    let total = discounted(line_total(850, sold), 10);
+    let order = Order { total, is_outside_dhaka: true };
+
+    println!("Bags left: {}", bags.units());
+    println!("To pay: {} taka", grand_total(total, &order));
+    println!("With the Eid offer: {} taka", grand_total::<EidOffer>(total, &order));
+}

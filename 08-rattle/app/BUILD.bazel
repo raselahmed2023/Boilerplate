@@ -1,0 +1,9 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "shop",
+    deps = [
+        "//:shop_math",
+        "@rattle//library/std",
+    ],
+)
