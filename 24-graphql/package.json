@@ -1,0 +1,23 @@
+{
+  "name": "bookshop-graphql",
+  "version": "1.0.0",
+  "description": "A GraphQL API for a bookshop, with a small web page that uses it",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.15"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test",
+    "check:schema": "node tools/check-schema.js"
+  },
+  "dependencies": {
+    "dataloader": "^2.2.3",
+    "dotenv": "^18.0.10",
+    "graphql": "^17.1.0",
+    "graphql-yoga": "^6.2.1"
+  }
+}

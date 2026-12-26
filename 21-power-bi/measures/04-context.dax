@@ -1,0 +1,19 @@
+// Lessons "Row Context and Filter Context" and "Variables and Iterators"
+
+Average Daily Sales =
+AVERAGEX ( VALUES ( 'Date'[Date] ), [Total Sales] )
+
+Large Orders =
+COUNTROWS ( FILTER ( VALUES ( Sales[OrderNo] ), [Total Sales] >= 5000 ) )
+
+Product Rank =
+IF (
+    ISINSCOPE ( Products[Product] ),
+    RANKX ( ALLSELECTED ( Products[Product] ), [Total Sales] )
+)
+
+Best Product =
+VAR Ranked = TOPN ( 1, VALUES ( Products[Product] ), [Total Sales] )
+VAR Sold = [Total Sales]
+RETURN
+    IF ( Sold > 0, CONCATENATEX ( Ranked, Products[Product], ", " ) )

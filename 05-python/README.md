@@ -4,7 +4,7 @@
 
 A command-line program that keeps a small shop's expenses and stock. It saves its records as JSON, imports and exports expenses as CSV, and shows clear reports. The program itself uses only Python's standard library.
 
-**A side route of the [learning path](../LEARNING-PATH.md#side-routes).** You only need to know how to open a terminal.
+**Step 6 of the [learning path](../LEARNING-PATH.md#step-6-python-and-problem-solving).** You only need to know how to open a terminal.
 
 ## How to run
 
@@ -91,4 +91,4 @@ Follow what happens when you type `spend 350 transport`:
 
 ---
 
-**Next:** [Python + FastAPI](../07-python-fastapi/README.md), or go back to the [learning path](../LEARNING-PATH.md).
+**Next:** [Data structures and algorithms](../18-dsa/README.md), or go back to the [learning path](../LEARNING-PATH.md).

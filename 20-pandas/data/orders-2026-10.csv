@@ -1,0 +1,110 @@
+order_id,ordered_on,customer,area,product_code,quantity,unit_price,payment,status
+W-1087,2026-09-28,JAHID ALAM,DHAKA,JAR-01,1,180,Mobile wallet,returned
+P-1088,30/09/2026,Joy Tripura,Dhaka,RUG-01,1,"৳2,400",wallet,delivered
+P-1089,30/09/2026,Jahid Alam,Chattogram,MUG-01 ,1,220,cash,delivered
+P-1090,30/09/2026,Tanvir Hasan,gazipur,SAR-01,4,"৳1,850",Card,delivered
+W-1091,2026-10-01,Habib Khan,chattogram,pan-01,1,1450.00,Card,Delivered
+W-1092,2026-10-01,Anika Tasnim,Dhaka,LMP-01,1,900,Cash,returned
+P-1093,01/10/2026,Joy Tripura,Chittagong,cus-01,2,350,wallet,delivered
+P-1094,01/10/2026,Habib Khan,gazipur,MUG-01,3,220,cash,delivered
+W-1095,2026-10-02,Farhana Akter,Chattogram,CUS-01,1,350,cash,delivered
+W-1096,2026-10-02,Mahin Ahmed, Dhaka ,TRY-01,1,750.00,wallet,delivered
+P-1097,04/10/2026,Rakib Mia,,CUS-01,1,350,Cash ,delivered
+W-1098,2026-10-04,Sohel Rana,Chattogram,JAR-01,1,180,Mobile wallet,Returned
+W-1099,2026-10-04,Nadia Rahman,Dhaka,MUG-01 ,1,220,Mobile wallet,returned
+P-1100,04/10/2026,Priya Ghosh,Chittagong,BAG-01,১,৳850,wallet,delivered
+W-1101,2026-10-04,Mahin Ahmed,Chattogram,PLT-01,1,480,Cash ,Cancelled
+W-1102,2026-10-05,Rupa Barua,Dhaka,SCF-01,1,650,Cash ,delivered
+W-1103,2026-10-05,KAMAL HOSSAIN,gazipur,CUS-01,6,৳350,wallet,cancelled
+W-1104,2026-10-06,Priya Ghosh,DHAKA,SCF-01 ,1,650,wallet,Delivered
+P-1105,06/10/2026,Mahin Ahmed, Dhaka ,TRY-01,2,750,WALLET,delivered
+P-1106,06/10/2026,Tanvir Hasan,cumilla,SAR-01,0,1850,WALLET,delivered
+W-1107,2026-10-06,Lamia Karim,Sylhet,TRY-01,2,750,card,delivered
+P-1108,07/10/2026,Sohel Rana,Dhaka,PLT-01,3,480,WALLET,delivered
+W-1109,2026-10-07,Nusrat Jahan,Dhaka,JAR-01,4 pcs,180,cash on delivery,delivered
+W-1110,2026-10-08,Salma Khatun,dhaka,PAN-01,2,1450,cash,delivered
+W-1111,2026-10-08,Kamal Hossain,Chattogram,SCF-01,2,650,Cash ,returned
+W-1112,2026-10-08,Lamia Karim,rajshahi,SAR-01,1,1850,cash on delivery,delivered
+W-1113,2026-10-08,Sadia Islam,Sylhet,PAN-01,3,1450,Cash ,delivered
+W-1114,2026-10-09,Anika Tasnim,Dhaka,SCF-01,1,650,cash,delivered
+P-1115,09/10/2026,Bijoy Saha,Dhaka,LMP-01,2,900,cash,delivered
+W-1116,2026-10-09,Sohel Rana,Khulna,PLT-01,1,480.00,Card,delivered
+W-1117,2026-10-09,Shirin Sultana,SYLHET,BAG-01,১,850.00,card,delivered
+P-1118,09/10/2026,Nusrat Jahan, Dhaka ,pan-01,3,1450,wallet,delivered
+W-1119,2026-10-11,Rupa Barua,Chattogram,MUG-01,3,220,cash,delivered
+W-1120,2026-10-12,Nusrat Jahan,Sylhet,SAR-01,1,1850,Cash ,delivered
+P-1121,12/10/2026,Nadia Rahman,Gazipur,pan-01,3 pcs,1450,cash on delivery,delivered
+P-1122,12/10/2026,Lamia Karim,Dhaka,BAG-01,1,850,cash,Delivered
+W-1123,2026-10-12,Priya Ghosh,Dhaka,CUS-01 ,1,350,WALLET,delivered
+P-1124,32/10/2026,Lamia Karim,chattogram,VAS-01,1,৳620,cash on delivery,delivered
+W-1125,2026-10-12,Habib Khan,rajshahi,PLT-01,6,480,Cash,delivered
+W-1126,2026-10-13,Mitu Rani Das,khulna,CUS-01,4,350.00,card,delivered
+W-1127,2026-10-13,Kamal Hossain,DHAKA,TRY-01,1,750,wallet,Cancelled
+P-1128,13/10/2026,Jahid Alam,Rajshahi,MUG-01,1,220,cash,delivered
+W-1129,2026-10-13,Tanvir Hasan,Dhaka,PAN-01,2,1450,WALLET,Delivered
+W-1130,2026-10-14,Salma Khatun, Dhaka ,PLT-01,1,480,,delivered
+P-1131,15/10/2026,Rafiq Uddin,Dhaka,BAG-01,4,850,wallet,Delivered
+W-1132,2026-10-15,Nusrat Jahan,cumilla,TRY-01,2,750,COD,delivered
+W-1133,2026-10-15,Priya Ghosh,DHAKA,VAS-01,1,620,card,delivered
+P-1134,15/10/2026,Salma Khatun,Dhaka,PLT-01,১,480,Mobile wallet,delivered
+W-1135,2026-10-16,Salma Khatun,Chattogram,SAR-01,6,1850,WALLET,delivered
+W-1136,2026-10-16,Joy Tripura,Sylhet,SCF-01,1,650,cash,delivered
+W-1137,2026-10-16,Sohel Rana,chattogram,sar-01,6,1850,wallet,delivered
+P-1138,16/10/2026,Farhana Akter,Dhaka,TRY-01,1,৳750,wallet,delivered
+P-1139,16/10/2026,MITU RANI DAS,Chattogram,SCF-01,3,650.00,wallet,delivered
+W-1140,2026-10-17,Rupa Barua,chattogram,JAR-01,1,180,wallet,cancelled
+P-1141,17/10/2026,Anika Tasnim,Gazipur,PLT-01,2,480,cash on delivery,returned
+P-1142,17/10/2026,Shirin Sultana,SYLHET,MUG-01,1,220,cash,delivered
+W-1143,2026-10-18,Nusrat Jahan,Barisal,TRY-01,3,750.00,Mobile wallet,Delivered
+W-1144,2026-10-19,Jahid Alam,Dhaka,MUG-01,2,220,cash on delivery,delivered
+W-1145,2026-10-20,Farhana Akter,Sylhet,SCF-01,1,650,WALLET,cancelled
+W-1146,2026-10-20,Farhana Akter,DHAKA,CUS-01,1,350,WALLET,delivered
+W-1147,2026-10-20,Mitu Rani Das, Dhaka ,lmp-01,2,900,cash,delivered
+W-1148,2026-10-21,Rafiq Uddin, Dhaka ,JAR-01,2,180,cash on delivery,delivered
+W-1149,2026-10-21,Jahid Alam,Barishal,PAN-01,1,1450,cash,Delivered
+W-1150,2026-10-21,habib  khan,Rajshahi,PAN-01,4,1450,cash,delivered
+P-1151,21/10/2026,Mahin Ahmed,cumilla,SCF-01 ,6,650.00,cash,delivered
+W-1152,2026-10-22,Bijoy Saha,Dhaka,RUG-01,2,2400,wallet,delivered
+W-1153,2026-10-22,Nusrat Jahan,CHITTAGONG ,CUS-01,1,350,Card,delivered
+W-1154,2026-10-22,Mahin Ahmed,SYLHET,lmp-01,1 pcs,900,cash,returned
+W-1155,2026-10-22,Tanvir Hasan,Dhaka,SAR-01,1,1850,cash,delivered
+W-1156,2026-10-22,farhana  akter,dhaka,BAG-01,1,850,cash,delivered
+P-1157,22/10/2026,Bijoy Saha,Sylhet,JAR-01 ,4,৳180,COD,delivered
+P-1158,22/10/2026,KAMAL HOSSAIN,Rajshahi,BAG-01,3,850,Cash,delivered
+P-1159,22/10/2026,Lamia Karim,Rajshahi,CUS-01,1,350,wallet,Delivered
+W-1160,2026-10-23,Sadia Islam,Barisal,VAS-01 ,1,৳620,Cash,delivered
+W-1161,2026-10-23,Habib Khan,Dhaka,TOY-99,6,180,cash,Delivered
+W-1162,2026-10-23,Rafiq Uddin,Rangpur,LMP-01,2,৳900,COD,cancelled
+W-1163,2026-10-23,Priya Ghosh,Chattogram,PLT-01,3,৳480,wallet,delivered
+P-1164,23/10/2026,Nadia Rahman,gazipur,LMP-01,১,,cash,delivered
+W-1165,2026-10-24,Joy Tripura, Dhaka ,JAR-01,6,180,Card,delivered
+W-1166,2026-10-24,Priya Ghosh,Rajshahi,PLT-01,1,480,Card,Delivered
+W-1167,2026-10-25,Priya Ghosh,Chattogram,VAS-01,2 pcs,620,cash,delivered
+W-1168,2026-10-25,Imran Hossain,khulna,SAR-01,1 pcs,1850,wallet,delivered
+P-1169,25/10/2026,priya  ghosh,gazipur,pan-01,1,1450.00,Cash,delivered
+W-1170,2026-10-26,Salma Khatun,Dhaka,PLT-01 ,2,480,wallet,delivered
+P-1171,26/10/2026,PRIYA GHOSH,DHAKA,SAR-01,2 pcs,1850,wallet,delivered
+W-1172,2026-10-26,Mahin Ahmed,ঢাকা,rug-01,2,2400,cash,delivered
+W-1173,2026-10-28,RAKIB MIA,cumilla,PAN-01,1,1450,Mobile wallet,delivered
+P-1174,28/10/2026,Jahid Alam,Rangpur,mug-01,1,৳220,cash,delivered
+W-1175,2026-10-28,Tahmina Begum,Gazipur,TRY-01,1,750,Card,delivered
+P-1176,28/10/2026,Joy Tripura,Dhaka,MUG-01 ,2,,cash,delivered
+W-1177,2026-10-28,Jahid Alam,Dhaka,VAS-01,1,৳620,wallet,delivered
+W-1178,2026-10-28,SOHEL RANA,Gazipur,PAN-01,3,1450,Mobile wallet,delivered
+W-1179,2026-10-28,Kamal Hossain,Chattogram,MUG-01,2,220,cash,cancelled
+W-1180,2026-10-29,Mitu Rani Das,Sylhet,JAR-01,3,180,COD,delivered
+P-1181,29/10/2026,Lamia Karim,chattogram,MUG-01,1,220,cash,delivered
+W-1182,2026-10-29,Sadia Islam,sylhet ,PLT-01,2,৳480,cash,delivered
+P-1183,29/10/2026,nusrat  jahan,Cumilla,LMP-01,2,900.00,Cash ,delivered
+W-1184,2026-10-29,Mahin Ahmed,SYLHET,CUS-01,3,350.00,WALLET,delivered
+P-1185,29/10/2026,Sohel Rana,Dhaka,BAG-01,3,850,Cash ,delivered
+W-1186,2026-10-30,Nusrat Jahan,rajshahi,SAR-01,1,1850,card,delivered
+W-1187,2026-10-30,Tanvir Hasan,Dhaka,MUG-01,4,220,Cash ,delivered
+W-1188,2026-10-30,Sohel Rana,Cumilla,SCF-01,1,650,Cash,Delivered
+P-1189,30/10/2026,Sadia Islam,Chattogram,SAR-01,2,1850,Cash,delivered
+W-1190,2026-10-30,Farhana Akter,Rangpur,TRY-01,1,৳750,cash,delivered
+P-1191,31/10/2026,Kamal Hossain,Dhaka,VAS-01 ,1,৳620,cash,delivered
+P-1192,31/10/2026,Mahin Ahmed,CHITTAGONG ,MUG-01,2,220,cash,delivered
+W-1193,2026-10-31,Tanvir Hasan,Dhaka,MUG-01,৩,220,,delivered
+W-1194,2026-10-31,NUSRAT JAHAN,Dhaka,PAN-01,2,1450,Card,delivered
+W-1195,2026-10-31,Habib Khan,Dhaka,JAR-01,4,180,WALLET,delivered

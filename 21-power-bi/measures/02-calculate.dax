@@ -1,0 +1,16 @@
+// Lessons "CALCULATE" and "Relationships"
+
+Online Sales =
+CALCULATE ( [Total Sales], Sales[Channel] IN { "Facebook", "Website" } )
+
+Share of All Products =
+DIVIDE (
+    [Total Sales],
+    CALCULATE ( [Total Sales], REMOVEFILTERS ( Products ) )
+)
+
+Sales by Delivery Date =
+CALCULATE (
+    [Total Sales],
+    USERELATIONSHIP ( Sales[DeliveryDate], 'Date'[Date] )
+)

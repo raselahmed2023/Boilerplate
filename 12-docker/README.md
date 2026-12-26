@@ -96,4 +96,4 @@ Copy `Dockerfile` and `.dockerignore` next to your own `package.json`, and `dock
 
 ---
 
-**Next:** go back to the [learning path](../LEARNING-PATH.md).
+**Next:** [Python](../05-python/README.md), or go back to the [learning path](../LEARNING-PATH.md).

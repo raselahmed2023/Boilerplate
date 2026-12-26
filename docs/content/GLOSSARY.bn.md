@@ -31,6 +31,7 @@
 | **Compiler** | এমন একটি প্রোগ্রাম, যা আপনার কোড যাচাই করে কম্পিউটারের চালানোর উপযোগী করে তোলে। | [Cargo ও Crate](17-rust/CONCEPTS.bn.md#cargo-ও-crate) |
 | **Ownership** | Rust-এর নিয়ম: প্রতিটি মানের ঠিক একজন মালিক থাকে, তাই সঠিক সময়ে মেমোরি খালি হয়। | [Ownership](17-rust/CONCEPTS.bn.md#ownership) |
 | **Dependency** | অন্যের লেখা যে কোড আপনার প্রকল্পের দরকার হয়। | [Virtual Environment](05-python/CONCEPTS.bn.md#virtual-environment) |
+| **Goroutine** | Go-র এমন একটি Function, যা অন্য Function-এর সঙ্গে একই সময়ে চলে। | [Goroutine ও WaitGroup](23-go/CONCEPTS.bn.md#goroutine-ও-waitgroup) |
 
 ## API
 <!-- id: apis -->
@@ -46,6 +47,8 @@
 | **Validation** | বাইরে থেকে আসা তথ্য ব্যবহারের আগে যাচাই করা। | [Zod দিয়ে অনুরোধ যাচাই](15-express-auth-api/CONCEPTS.bn.md#zod-দিয়ে-অনুরোধ-যাচাই) |
 | **CORS** | কোন ওয়েবসাইট আপনার API-এর উত্তর পড়তে পারবে, সে বিষয়ে ব্রাউজারের নিয়ম। | [CORS](06-node-express/CONCEPTS.bn.md#cors) |
 | **Pagination** | লম্বা তালিকা একবারে না পাঠিয়ে পৃষ্ঠায় ভাগ করে পাঠানো। | [Pagination](06-node-express/CONCEPTS.bn.md#pagination) |
+| **GraphQL** | এক ধরনের API, যেখানে Client ঠিক কোন কোন Field চায় তা বলে দেয়। | [GraphQL কী](24-graphql/CONCEPTS.bn.md#graphql-কী) |
+| **Resolver** | যে Function একটি GraphQL Field-এর মান এনে দেয়। | [Resolver](24-graphql/CONCEPTS.bn.md#resolver) |
 
 ## ডেটাবেস
 <!-- id: databases -->
@@ -103,6 +106,33 @@
 | **Docker Compose** | একটি ফাইলে কয়েকটি Container-এর বর্ণনা লিখে সেগুলো একসঙ্গে চালু করার উপায়। | [Docker Compose](12-docker/CONCEPTS.bn.md#docker-compose) |
 | **Healthcheck** | প্রোগ্রামটি এখনো ঠিকমতো চলছে কি না, তা জানতে Docker বারবার যে ছোট পরীক্ষা চালায়। | [Healthcheck](12-docker/CONCEPTS.bn.md#healthcheck) |
 | **CI** | এমন একটি সার্ভার, যা প্রতিটি পরিবর্তন নিজে থেকেই পরীক্ষা করে। | [GitHub Actions দিয়ে CI](13-git-github/CONCEPTS.bn.md#github-actions-দিয়ে-ci) |
+
+## সমস্যা সমাধান
+<!-- id: problem-solving -->
+
+| শব্দ | সহজ অর্থ | বিস্তারিত |
+|---|---|---|
+| **Algorithm** | কোনো সমস্যা সমাধানের ধাপগুলো। | [Big O ও কোডের সময়](18-dsa/CONCEPTS.bn.md#big-o-ও-কোডের-সময়) |
+| **Data structure** | তথ্য এমনভাবে রাখার উপায়, যাতে একটি বিশেষ ধরনের প্রশ্নের উত্তর দ্রুত পাওয়া যায়। | [Array ও List](18-dsa/CONCEPTS.bn.md#array-ও-list) |
+| **Big O** | তথ্য বাড়লে প্রোগ্রামের কাজ কতটা বাড়ে, তা লেখার উপায়। | [Big O ও কোডের সময়](18-dsa/CONCEPTS.bn.md#big-o-ও-কোডের-সময়) |
+| **Hash map** | এমন একটি কাঠামো, যেখানে Key দিয়ে প্রায় সঙ্গে সঙ্গে মান পাওয়া যায়। Python-এ এর নাম `dict`। | [Hash Map](18-dsa/CONCEPTS.bn.md#hash-map) |
+| **Recursion** | কোনো Function যখন আরও ছোট একটি সমস্যা নিয়ে নিজেকেই ডাকে। | [Recursion](18-dsa/CONCEPTS.bn.md#recursion) |
+| **Graph** | কিছু বিন্দু ও তাদের মধ্যকার সংযোগ, যেমন জায়গা ও রাস্তা। | [Graph](18-dsa/CONCEPTS.bn.md#graph) |
+
+## ডেটা ও AI
+<!-- id: data-and-ai -->
+
+| শব্দ | সহজ অর্থ | বিস্তারিত |
+|---|---|---|
+| **Array** | NumPy-তে একই ধরনের মানের একটি ছক, যার পুরোটা নিয়ে একবারে হিসাব করা যায়। | [Array ও Shape](19-numpy/CONCEPTS.bn.md#array-ও-shape) |
+| **DataFrame** | pandas-এর টেবিল, যার প্রতিটি কলামের একটি নাম আছে। | [Series ও DataFrame](20-pandas/CONCEPTS.bn.md#series-ও-dataframe) |
+| **Star schema** | এমন নকশা, যার মাঝখানে থাকে ঘটনার একটি টেবিল, আর চারপাশে সেগুলোর বর্ণনার ছোট ছোট টেবিল। | [Star Schema](21-power-bi/CONCEPTS.bn.md#star-schema) |
+| **Measure** | Power BI-এর এমন একটি হিসাব, যা প্রতিটি Filter-এর জন্য নতুন করে করা হয়। | [Measure ও Calculated Column](21-power-bi/CONCEPTS.bn.md#measure-ও-calculated-column) |
+| **Language model** | যে প্রোগ্রাম অসংখ্য লেখা থেকে শিখেছে একটি লেখার পরে কী আসে, আর তাই প্রশ্নের উত্তরও দিতে পারে। | [RAG কী](22-rag/CONCEPTS.bn.md#rag-কী) |
+| **RAG** | আগে প্রশ্নের সঙ্গে মানানসই অংশগুলো খুঁজে আনা, তারপর সেগুলো থেকে Language Model-কে দিয়ে উত্তর লেখানো। | [RAG কী](22-rag/CONCEPTS.bn.md#rag-কী) |
+| **Embedding** | সংখ্যার একটি তালিকা, যা কোনো লেখার অর্থ বোঝায়। | [Embedding](22-rag/CONCEPTS.bn.md#embedding) |
+| **Prompt** | Language Model-কে যে লেখা দেওয়া হয়। | [উৎসসহ Prompt](22-rag/CONCEPTS.bn.md#উৎসসহ-prompt) |
+| **Prompt injection** | বাইরে থেকে আসা এমন লেখা, যা Model-কে আদেশ দিতে চেষ্টা করে। | [Prompt Injection](22-rag/CONCEPTS.bn.md#prompt-injection) |
 
 ## দলগত কাজ
 <!-- id: teamwork -->

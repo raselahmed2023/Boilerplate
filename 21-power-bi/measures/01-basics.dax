@@ -1,0 +1,15 @@
+// Lesson "Measures and Calculated Columns". Select the table Sales, then New measure, for each one.
+
+Total Sales = SUM ( Sales[Amount] )
+
+Orders = DISTINCTCOUNT ( Sales[OrderNo] )
+
+Items Sold = SUM ( Sales[Quantity] )
+
+Average Order = DIVIDE ( [Total Sales], [Orders] )
+
+Total Cost = SUMX ( Sales, Sales[Quantity] * RELATED ( Products[CostPrice] ) )
+
+Profit = [Total Sales] - [Total Cost]
+
+Profit Margin = DIVIDE ( [Profit], [Total Sales] )

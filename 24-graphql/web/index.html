@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bookshop</title>
+  <style>
+    body { max-width: 42rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.6 system-ui, sans-serif; }
+    ul { padding-left: 1.2rem; }
+    button { font: inherit; padding: 0.3rem 0.8rem; margin: 0.2rem 0; cursor: pointer; }
+    input { font: inherit; padding: 0.3rem; }
+  </style>
+</head>
+<body>
+  <h1>Bookshop</h1>
+  <ul id="books"></ul>
+  <button id="more" hidden>More books</button>
+
+  <section id="book" hidden>
+    <h2 id="title"></h2>
+    <p id="details" aria-live="polite"></p>
+    <p id="rating"></p>
+    <ul id="reviews"></ul>
+    <label>Your key: <input id="key" type="password" autocomplete="off"></label>
+    <button id="order">Order one copy</button>
+  </section>
+  <p id="message" role="status"></p>
+
+  <script type="module" src="/shop.js"></script>
+</body>
+</html>

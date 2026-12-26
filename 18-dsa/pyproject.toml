@@ -1,0 +1,10 @@
+[project]
+name = "delivery-shop"
+version = "1.0.0"
+description = "Data structures and algorithms, used by a delivery shop"
+requires-python = ">=3.11"
+license = "MIT"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

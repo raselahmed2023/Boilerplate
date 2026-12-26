@@ -1,0 +1,16 @@
+from,to,minutes
+Uttara,Banani,25
+Uttara,Mirpur,30
+Mirpur,Farmgate,35
+Mirpur,Mohammadpur,30
+Banani,Gulshan,10
+Banani,Mohakhali,10
+Gulshan,Badda,12
+Mohakhali,Farmgate,15
+Badda,Rampura,10
+Rampura,Motijheel,30
+Farmgate,Dhanmondi,12
+Farmgate,Motijheel,28
+Mohammadpur,Dhanmondi,10
+Dhanmondi,Motijheel,30
+Motijheel,Sadarghat,20

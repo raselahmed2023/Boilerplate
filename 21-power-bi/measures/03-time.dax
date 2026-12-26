@@ -1,0 +1,25 @@
+// Lesson "Time Intelligence". These need the table Date, marked as a date table.
+
+Sales YTD = TOTALYTD ( [Total Sales], 'Date'[Date] )
+
+Sales Fiscal YTD =
+// The fiscal year in Bangladesh ends on 30 June.
+TOTALYTD ( [Total Sales], 'Date'[Date], "6/30" )
+
+Sales Last Year =
+CALCULATE ( [Total Sales], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+
+Growth =
+DIVIDE ( [Total Sales] - [Sales Last Year], [Sales Last Year] )
+
+Sales Same Days Last Year =
+// Leaves out the days that have no sales yet, so an unfinished year is compared fairly.
+VAR LastSale = CALCULATE ( MAX ( Sales[OrderDate] ), REMOVEFILTERS () )
+VAR DaysSoFar = FILTER ( VALUES ( 'Date'[Date] ), 'Date'[Date] <= LastSale )
+RETURN
+    CALCULATE ( [Total Sales], SAMEPERIODLASTYEAR ( DaysSoFar ) )
+
+Fair Growth =
+VAR SalesBefore = [Sales Same Days Last Year]
+RETURN
+    DIVIDE ( [Total Sales] - SalesBefore, SalesBefore )

@@ -1,0 +1,9 @@
+pandas>=3.0.2,<3.2
+matplotlib>=3.11,<4
+
+# Excel and Parquet files
+openpyxl>=3.1.5,<4
+pyarrow>=27.0,<28
+
+# Only for the tests
+pytest>=9.2,<10

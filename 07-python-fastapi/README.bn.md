@@ -4,7 +4,7 @@
 
 এটি একটি ছোট দোকানের Async REST API। ক্রেতারা এর মাধ্যমে পণ্য দেখতে ও অর্ডার দিতে পারেন। কর্মীরা অর্ডারের তালিকা দেখতে পারেন এবং প্রতিটি অর্ডারকে ধাপে ধাপে "pending" থেকে "delivered" পর্যন্ত এগিয়ে নিতে পারেন। প্রতিটি অনুরোধ যাচাই করা ও নির্দেশিকার পেজ তৈরির কাজ FastAPI নিজেই করে।
 
-**[শেখার পথের](../LEARNING-PATH.bn.md#বাড়তি-পথ) একটি বাড়তি পথ।** আগে পড়ুন: [Virtual Environment](../05-python/CONCEPTS.bn.md#virtual-environment), [Type Hint](../05-python/CONCEPTS.bn.md#type-hint) এবং [Decorator](../05-python/CONCEPTS.bn.md#decorator)।
+**[শেখার পথের](../LEARNING-PATH.bn.md#ধাপ-৬-python-ও-সমস্যা-সমাধান) ষষ্ঠ ধাপ।** আগে পড়ুন: [Virtual Environment](../05-python/CONCEPTS.bn.md#virtual-environment), [Type Hint](../05-python/CONCEPTS.bn.md#type-hint) এবং [Decorator](../05-python/CONCEPTS.bn.md#decorator)।
 
 ## যেভাবে চালাবেন
 
@@ -104,4 +104,4 @@ curl http://localhost:4000/api/orders -H "Authorization: Bearer change-this-to-a
 
 ---
 
-**এরপর:** [শেখার পথ](../LEARNING-PATH.bn.md) পৃষ্ঠায় ফিরে যান।
+**এরপর পড়ুন:** [NumPy](../19-numpy/README.bn.md), অথবা [শেখার পথ](../LEARNING-PATH.bn.md) পৃষ্ঠায় ফিরে যান।

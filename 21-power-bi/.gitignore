@@ -1,0 +1,4 @@
+# Reports hold a copy of the data.
+*.pbix
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

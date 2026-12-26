@@ -1,0 +1,7 @@
+[
+  {"id": 1001, "recipient": "Labiba Noor", "area": "outside", "grams": 900, "cash": 1100, "fee": 130, "status": "delivered", "delivered": "2026-12-20T10:45:00+06:00"},
+  {"id": 1002, "recipient": "Kamal Uddin", "area": "outside", "grams": 3100, "cash": 2950, "fee": 190, "status": "delivered", "delivered": "2026-12-20T16:10:00+06:00"},
+  {"id": 1003, "recipient": "Ayesha Siddika", "area": "dhaka", "grams": 1800, "cash": 2400, "fee": 80, "status": "on-the-way"},
+  {"id": 1004, "recipient": "Rakib Ahmed", "area": "outside", "grams": 400, "cash": 0, "fee": 130, "status": "waiting"},
+  {"id": 1005, "recipient": "Tania Akter", "area": "outside", "grams": 1000, "cash": 560, "fee": 130, "status": "delivered", "delivered": "2026-12-20T18:25:00+06:00"}
+]

@@ -132,6 +132,16 @@
           },
           ...stackSource("06-node-express"),
         },
+        {
+          id: "graphql",
+          ready: true,
+          title: { en: "GraphQL", bn: "GraphQL" },
+          summary: {
+            en: "The API of a bookshop, in which the client chooses the fields.",
+            bn: "একটি বইয়ের দোকানের API, যেখানে কোন কোন তথ্য লাগবে তা Client ঠিক করে।",
+          },
+          ...stackSource("24-graphql"),
+        },
       ],
     },
     {
@@ -223,8 +233,8 @@
       ],
     },
     {
-      id: "side-routes",
-      title: { en: "Side routes", bn: "বাড়তি পথ" },
+      id: "python-and-algorithms",
+      title: { en: "Step 6: Python and problem solving", bn: "ধাপ ৬: Python ও সমস্যা সমাধান" },
       stacks: [
         {
           id: "python",
@@ -237,6 +247,16 @@
           ...stackSource("05-python"),
         },
         {
+          id: "dsa",
+          ready: true,
+          title: { en: "Data structures and algorithms", bn: "Data Structure ও Algorithm" },
+          summary: {
+            en: "The orders, vans and routes of a delivery shop, solved with the classic algorithms.",
+            bn: "একটি ডেলিভারি দোকানের অর্ডার, ভ্যান ও পথের সমস্যা, পরিচিত Algorithm দিয়ে সমাধান করা।",
+          },
+          ...stackSource("18-dsa"),
+        },
+        {
           id: "fastapi",
           ready: true,
           title: { en: "Python + FastAPI", bn: "Python + FastAPI" },
@@ -245,6 +265,68 @@
             bn: "পণ্য ও অর্ডারের জন্য আলাদা আলাদা অংশে সাজানো একটি async API।",
           },
           ...stackSource("07-python-fastapi"),
+        },
+      ],
+    },
+    {
+      id: "data-and-ai",
+      title: { en: "Step 7: Data and AI", bn: "ধাপ ৭: ডেটা ও AI" },
+      stacks: [
+        {
+          id: "numpy",
+          ready: true,
+          title: { en: "NumPy", bn: "NumPy" },
+          summary: {
+            en: "A report about a year of rain and temperature, almost without loops.",
+            bn: "এক বছরের বৃষ্টি ও তাপমাত্রার প্রতিবেদন, প্রায় কোনো Loop ছাড়াই।",
+          },
+          ...stackSource("19-numpy"),
+        },
+        {
+          id: "pandas",
+          ready: true,
+          title: { en: "pandas", bn: "pandas" },
+          summary: {
+            en: "Messy order lists, cleaned and turned into a monthly report.",
+            bn: "অগোছালো অর্ডারের তালিকা পরিষ্কার করে মাসের প্রতিবেদন।",
+          },
+          ...stackSource("20-pandas"),
+        },
+        {
+          id: "power-bi",
+          ready: true,
+          title: { en: "Power BI", bn: "Power BI" },
+          summary: {
+            en: "A sales report for a shop, with totals that you can check.",
+            bn: "একটি দোকানের বিক্রির রিপোর্ট, যার যোগফল নিজে মিলিয়ে দেখা যায়।",
+          },
+          ...stackSource("21-power-bi"),
+        },
+        {
+          id: "rag",
+          ready: true,
+          title: { en: "RAG", bn: "RAG" },
+          summary: {
+            en: "A help desk that answers from a shop's own documents and names its sources.",
+            bn: "একটি সাহায্যকেন্দ্র, যা দোকানের নিজের নথি থেকে উত্তর দেয় ও উৎস জানায়।",
+          },
+          ...stackSource("22-rag"),
+        },
+      ],
+    },
+    {
+      id: "side-routes",
+      title: { en: "Side routes", bn: "বাড়তি পথ" },
+      stacks: [
+        {
+          id: "go",
+          ready: true,
+          title: { en: "Go", bn: "Go" },
+          summary: {
+            en: "A parcel desk that asks all branches at the same time.",
+            bn: "একটি পার্সেল কাউন্টার, যা সব শাখার কাছে একসঙ্গে তথ্য চায়।",
+          },
+          ...stackSource("23-go"),
         },
         {
           id: "rust",
@@ -525,6 +607,10 @@
     dockerfile: grammar({ comment: HASH_COMMENT, string: QUOTED, keyword: words("ARG AS CMD COPY ENTRYPOINT ENV EXPOSE FROM HEALTHCHECK LABEL RUN USER VOLUME WORKDIR") }),
     starlark: grammar({ comment: HASH_COMMENT, string: QUOTED, keyword: words("load True False") }),
     toml: grammar({ comment: HASH_COMMENT, string: QUOTED, keyword: `^\\[[^\\]\\n]+\\]|${words("true false")}` }),
+    go: grammar({ comment: "//[^\\n]*|/\\*[\\s\\S]*?\\*/", string: "`[^`]*`|\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.[^'\\n]*|[^'\\\\\\n])'", keyword: words("any bool break byte case chan const continue default defer else error fallthrough false float64 for func go if import int int64 interface iota map nil package range return rune select string struct switch true type var") }),
+    graphql: grammar({ comment: "#[^\\n]*", string: `"""[\\s\\S]*?"""|${QUOTED}`, keyword: `[@$][\\w]+|${words("Boolean Float ID Int String directive enum extend false fragment implements input interface mutation null on query scalar schema subscription true type union")}` }),
+    dax: grammar({ comment: "(?://|--)[^\\n]*|/\\*[\\s\\S]*?\\*/", string: '"[^"\\n]*"', keyword: "\\b(?:VAR|RETURN|IN|TRUE|FALSE|ASC|DESC|EVALUATE|DEFINE|MEASURE|ORDER BY)\\b|\\b[A-Z][A-Z\\d.]+(?=\\s*\\()" }),
+    powerquery: grammar({ comment: "//[^\\n]*|/\\*[\\s\\S]*?\\*/", string: '#?"(?:""|[^"\\n])*"', keyword: `${words("and as each else error false if in is let meta not null or otherwise then true try type")}|\\b[A-Z]\\w+\\.[A-Z]\\w+(?=\\s*\\()` }),
   };
   const ALIASES = { javascript: "js", typescript: "ts", py: "python", sh: "bash" };
 

@@ -1,0 +1,15 @@
+// A calculated table. Select New table on the Modeling ribbon.
+Date =
+VAR FirstDay = DATE ( YEAR ( MIN ( Sales[OrderDate] ) ), 1, 1 )
+VAR LastDay = DATE ( YEAR ( MAX ( Sales[DeliveryDate] ) ), 12, 31 )
+RETURN
+    ADDCOLUMNS (
+        CALENDAR ( FirstDay, LastDay ),
+        "Year", YEAR ( [Date] ),
+        "Month No", MONTH ( [Date] ),
+        "Month", FORMAT ( [Date], "mmm", "en-US" ),
+        "Year Month", FORMAT ( [Date], "yyyy-mm", "en-US" ),
+        "Weekday No", WEEKDAY ( [Date] ),
+        "Weekday", FORMAT ( [Date], "ddd", "en-US" ),
+        "Fiscal Year", "FY " & YEAR ( EDATE ( [Date], 6 ) )
+    )

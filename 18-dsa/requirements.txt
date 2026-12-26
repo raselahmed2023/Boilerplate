@@ -1,0 +1,2 @@
+# The program itself needs only Python. pytest runs the tests.
+pytest>=9.2,<10

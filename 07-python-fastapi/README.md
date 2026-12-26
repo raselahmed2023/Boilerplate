@@ -4,7 +4,7 @@
 
 An async REST API for a small shop. Customers can see products and place orders. Staff can list orders and move them from "pending" to "delivered". FastAPI checks every request and writes the documentation page for you.
 
-**A side route of the [learning path](../LEARNING-PATH.md#side-routes).** Read first: [Virtual Environments](../05-python/CONCEPTS.md#virtual-environments), [Type Hints](../05-python/CONCEPTS.md#type-hints) and [Decorators](../05-python/CONCEPTS.md#decorators).
+**Step 6 of the [learning path](../LEARNING-PATH.md#step-6-python-and-problem-solving).** Read first: [Virtual Environments](../05-python/CONCEPTS.md#virtual-environments), [Type Hints](../05-python/CONCEPTS.md#type-hints) and [Decorators](../05-python/CONCEPTS.md#decorators).
 
 ## How to run
 
@@ -104,4 +104,4 @@ The [Express example](../06-node-express/README.md) offers the same API in JavaS
 
 ---
 
-**Next:** go back to the [learning path](../LEARNING-PATH.md).
+**Next:** [NumPy](../19-numpy/README.md), or go back to the [learning path](../LEARNING-PATH.md).

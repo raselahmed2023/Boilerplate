@@ -1,0 +1,9 @@
+# Programs made by go build
+/server
+/report
+*.exe
+# Written by the server
+parcels.json
+parcels.json.tmp
+# Written by go test -coverprofile
+cover.out

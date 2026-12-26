@@ -1,0 +1,7 @@
+// Rules for row-level security: Modeling > Manage roles. Each rule belongs to the table Customers.
+
+// Role: Dhaka office
+[Division] = "Dhaka"
+
+// Role: Area manager
+[ManagerEmail] = USERPRINCIPALNAME ()

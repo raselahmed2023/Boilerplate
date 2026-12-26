@@ -1,0 +1,13 @@
+// Calculated columns. Select the table, then New column. The first line of each one names the table.
+
+// Table: Products
+Price Band =
+SWITCH (
+    TRUE (),
+    Products[ListPrice] >= 2000, "High",
+    Products[ListPrice] >= 700, "Middle",
+    "Low"
+)
+
+// Table: Sales
+Delivery Days = DATEDIFF ( Sales[OrderDate], Sales[DeliveryDate], DAY )

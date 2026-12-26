@@ -1,0 +1,104 @@
+// All measures at once. Open DAX query view, paste everything and select Run.
+// The result should match the numbers in GUIDE.md. Then select "Update model with changes".
+DEFINE
+    /// Money from all sales, after discounts
+    MEASURE Sales[Total Sales] = SUM ( Sales[Amount] )
+
+    /// Number of different orders
+    MEASURE Sales[Orders] = DISTINCTCOUNT ( Sales[OrderNo] )
+
+    /// Number of pieces
+    MEASURE Sales[Items Sold] = SUM ( Sales[Quantity] )
+
+    /// Money for each order
+    MEASURE Sales[Average Order] = DIVIDE ( [Total Sales], [Orders] )
+
+    /// What the shop paid for the sold items
+    MEASURE Sales[Total Cost] = SUMX ( Sales, Sales[Quantity] * RELATED ( Products[CostPrice] ) )
+
+    /// Sales minus cost
+    MEASURE Sales[Profit] = [Total Sales] - [Total Cost]
+
+    /// Profit as a share of sales
+    MEASURE Sales[Profit Margin] = DIVIDE ( [Profit], [Total Sales] )
+
+    /// Sales through Facebook and the website
+    MEASURE Sales[Online Sales] =
+    CALCULATE ( [Total Sales], Sales[Channel] IN { "Facebook", "Website" } )
+
+    /// Share of the sales of all products
+    MEASURE Sales[Share of All Products] =
+    DIVIDE (
+        [Total Sales],
+        CALCULATE ( [Total Sales], REMOVEFILTERS ( Products ) )
+    )
+
+    /// Sales on the day of delivery instead of the day of the order
+    MEASURE Sales[Sales by Delivery Date] =
+    CALCULATE (
+        [Total Sales],
+        USERELATIONSHIP ( Sales[DeliveryDate], 'Date'[Date] )
+    )
+
+    /// Sales since 1 January
+    MEASURE Sales[Sales YTD] = TOTALYTD ( [Total Sales], 'Date'[Date] )
+
+    /// Sales since 1 July
+    MEASURE Sales[Sales Fiscal YTD] =
+    // The fiscal year in Bangladesh ends on 30 June.
+    TOTALYTD ( [Total Sales], 'Date'[Date], "6/30" )
+
+    /// Sales of the same period one year earlier
+    MEASURE Sales[Sales Last Year] =
+    CALCULATE ( [Total Sales], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+
+    /// Change against last year. Unfair in an unfinished year
+    MEASURE Sales[Growth] =
+    DIVIDE ( [Total Sales] - [Sales Last Year], [Sales Last Year] )
+
+    /// Last year, but only up to the day of the last sale
+    MEASURE Sales[Sales Same Days Last Year] =
+    // Leaves out the days that have no sales yet, so an unfinished year is compared fairly.
+    VAR LastSale = CALCULATE ( MAX ( Sales[OrderDate] ), REMOVEFILTERS () )
+    VAR DaysSoFar = FILTER ( VALUES ( 'Date'[Date] ), 'Date'[Date] <= LastSale )
+    RETURN
+        CALCULATE ( [Total Sales], SAMEPERIODLASTYEAR ( DaysSoFar ) )
+
+    /// Change against the same days of last year
+    MEASURE Sales[Fair Growth] =
+    VAR SalesBefore = [Sales Same Days Last Year]
+    RETURN
+        DIVIDE ( [Total Sales] - SalesBefore, SalesBefore )
+
+    /// Average of the days with a sale
+    MEASURE Sales[Average Daily Sales] =
+    AVERAGEX ( VALUES ( 'Date'[Date] ), [Total Sales] )
+
+    /// Orders of ৳5,000 or more
+    MEASURE Sales[Large Orders] =
+    COUNTROWS ( FILTER ( VALUES ( Sales[OrderNo] ), [Total Sales] >= 5000 ) )
+
+    /// 1 is the best-selling product
+    MEASURE Sales[Product Rank] =
+    IF (
+        ISINSCOPE ( Products[Product] ),
+        RANKX ( ALLSELECTED ( Products[Product] ), [Total Sales] )
+    )
+
+    /// The product with the highest sales
+    MEASURE Sales[Best Product] =
+    VAR Ranked = TOPN ( 1, VALUES ( Products[Product] ), [Total Sales] )
+    VAR Sold = [Total Sales]
+    RETURN
+        IF ( Sold > 0, CONCATENATEX ( Ranked, Products[Product], ", " ) )
+
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Date'[Year],
+    "Total Sales", [Total Sales],
+    "Orders", [Orders],
+    "Profit", [Profit],
+    "Sales Last Year", [Sales Last Year],
+    "Sales Same Days Last Year", [Sales Same Days Last Year]
+)
+ORDER BY 'Date'[Year]

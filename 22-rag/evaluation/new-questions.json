@@ -1,0 +1,12 @@
+[
+  { "question": "Is delivery free for an order of 4,500 taka?", "place": "delivery.en.md#Delivery charges", "facts": ["৳3,000"] },
+  { "question": "Who pays the courier if you sent me the wrong product?", "place": "returns.en.md#Sending it back", "facts": ["free"] },
+  { "question": "The drawer of my new desk doesn't close any more", "place": "warranty.en.md#What the warranty covers", "facts": ["drawer"] },
+  { "question": "How long does a repair take?", "place": "warranty.en.md#Making a claim", "facts": ["10 days"] },
+  { "question": "শুক্রবার কি ডেলিভারি হয়?", "place": "delivery.bn.md#পৌঁছাতে কত দিন লাগে", "facts": ["শুক্রবার"] },
+  { "question": "কেটলি মেরামত করতে কত দিন লাগে?", "place": "warranty.bn.md#ওয়ারেন্টি দাবি করা", "facts": ["১০ দিন"] },
+  { "question": "নগদে সর্বোচ্চ কত টাকার অর্ডার করা যায়?", "place": "delivery.bn.md#নগদ টাকায় দাম দেওয়া", "facts": ["৳১০,০০০"] },
+  { "question": "dhakar baire khoroch koto?", "place": "delivery.bn.md#ডেলিভারির খরচ", "facts": ["৳১৩০"] },
+  { "question": "Can I rent furniture for a wedding?", "place": null },
+  { "question": "আপনাদের দোকান কখন খোলা থাকে?", "place": null }
+]

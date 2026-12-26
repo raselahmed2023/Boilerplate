@@ -1,0 +1,4 @@
+# Files that the commands create
+*.npy
+*.npz
+my-weather/

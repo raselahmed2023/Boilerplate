@@ -1,0 +1,17 @@
+ProductID,Product,ProductBn,Category,CostPrice,ListPrice
+P01,Floor rug,মেঝের কার্পেট,Textiles,1650,2400
+P02,Nakshi kantha,নকশি কাঁথা,textiles,2600,3800
+P03,Cushion cover,কুশন কভার,Textiles ,220,380
+P04,Bed sheet set,বিছানার চাদর সেট,Textiles,900,1450
+P05,Door curtain,দরজার পর্দা,TEXTILES,480,750
+P06,Table lamp,টেবিল ল্যাম্প,Lighting,780,1250
+P07,Bamboo lantern,বাঁশের লণ্ঠন, Lighting,420,690
+P08,Wall light,দেয়াল বাতি,lighting,650,980
+P09,Clay vase,মাটির ফুলদানি,Decor,260,450
+P10,Wall clock,দেয়াল ঘড়ি,Decor,520,850
+P11,Picture frame,ছবির ফ্রেম,decor,180,320
+P12,Cane basket,বেতের ঝুড়ি,Decor ,310,520
+P13,Dinner set,ডিনার সেট,Kitchen,2900,3950
+P14,Tea set,চায়ের সেট,KITCHEN,950,1500
+P15,Water jug,পানির জগ,Kitchen,240,420
+P16,Serving tray,পরিবেশনের ট্রে,Kitchen,350,590

@@ -31,6 +31,7 @@ Short meanings for the words you'll meet most often in this repository. Follow t
 | **Compiler** | A program that checks your code and turns it into something the computer can run. | [Cargo and Crates](17-rust/CONCEPTS.md#cargo-and-crates) |
 | **Ownership** | Rust's rule that every value has exactly one owner, so memory is freed at the right time. | [Ownership](17-rust/CONCEPTS.md#ownership) |
 | **Dependency** | Code written by others that your project needs. | [Virtual Environments](05-python/CONCEPTS.md#virtual-environments) |
+| **Goroutine** | A function in Go that runs at the same time as others. | [Goroutines and WaitGroups](23-go/CONCEPTS.md#goroutines-and-waitgroups) |
 
 ## APIs
 <!-- id: apis -->
@@ -46,6 +47,8 @@ Short meanings for the words you'll meet most often in this repository. Follow t
 | **Validation** | Checking data from outside before you use it. | [Checking Requests with Zod](15-express-auth-api/CONCEPTS.md#checking-requests-with-zod) |
 | **CORS** | The browser's rule about which websites may read your API's answers. | [CORS](06-node-express/CONCEPTS.md#cors) |
 | **Pagination** | Sending a long list one page at a time. | [Pagination](06-node-express/CONCEPTS.md#pagination) |
+| **GraphQL** | A kind of API in which the client names exactly the fields it wants. | [What GraphQL Is](24-graphql/CONCEPTS.md#what-graphql-is) |
+| **Resolver** | The function that fetches the value of one GraphQL field. | [Resolvers](24-graphql/CONCEPTS.md#resolvers) |
 
 ## Databases
 <!-- id: databases -->
@@ -103,6 +106,33 @@ Short meanings for the words you'll meet most often in this repository. Follow t
 | **Docker Compose** | One file that describes several containers and starts them together. | [Docker Compose](12-docker/CONCEPTS.md#docker-compose) |
 | **Healthcheck** | A small test that Docker repeats to see whether a program still works. | [Healthchecks](12-docker/CONCEPTS.md#healthchecks) |
 | **CI** | A server that tests every change by itself. | [GitHub Actions CI](13-git-github/CONCEPTS.md#github-actions-ci) |
+
+## Problem solving
+<!-- id: problem-solving -->
+
+| Word | In plain words | Learn more |
+|---|---|---|
+| **Algorithm** | A series of steps that solves a problem. | [Big O and Running Time](18-dsa/CONCEPTS.md#big-o-and-running-time) |
+| **Data structure** | A way to keep data, so that one kind of question gets a quick answer. | [Arrays and Lists](18-dsa/CONCEPTS.md#arrays-and-lists) |
+| **Big O** | How the work of a program grows when its data grows. | [Big O and Running Time](18-dsa/CONCEPTS.md#big-o-and-running-time) |
+| **Hash map** | A structure that finds a value by its key, almost at once. In Python it is a `dict`. | [Hash Maps](18-dsa/CONCEPTS.md#hash-maps) |
+| **Recursion** | A function that calls itself with a smaller problem. | [Recursion](18-dsa/CONCEPTS.md#recursion) |
+| **Graph** | Points and the connections between them, such as places and roads. | [Graphs](18-dsa/CONCEPTS.md#graphs) |
+
+## Data and AI
+<!-- id: data-and-ai -->
+
+| Word | In plain words | Learn more |
+|---|---|---|
+| **Array** | In NumPy, a table of values of one type, which you can calculate with as a whole. | [Arrays and Shapes](19-numpy/CONCEPTS.md#arrays-and-shapes) |
+| **DataFrame** | A table in pandas, with a name for every column. | [Series and DataFrame](20-pandas/CONCEPTS.md#series-and-dataframe) |
+| **Star schema** | A data model with one table of events in the middle and small tables around it that describe them. | [Star Schema](21-power-bi/CONCEPTS.md#star-schema) |
+| **Measure** | A calculation in Power BI that is done again for every filter. | [Measures and Calculated Columns](21-power-bi/CONCEPTS.md#measures-and-calculated-columns) |
+| **Language model** | A program that has learned from many texts how a text goes on, and so can answer questions. | [What RAG Is](22-rag/CONCEPTS.md#what-rag-is) |
+| **RAG** | Finding the passages that fit a question first, and then letting a language model answer from them. | [What RAG Is](22-rag/CONCEPTS.md#what-rag-is) |
+| **Embedding** | A list of numbers that stands for the meaning of a text. | [Embeddings](22-rag/CONCEPTS.md#embeddings) |
+| **Prompt** | The text that you give to a language model. | [Prompts with Sources](22-rag/CONCEPTS.md#prompts-with-sources) |
+| **Prompt injection** | A text from outside that tries to give the model orders. | [Prompt Injection](22-rag/CONCEPTS.md#prompt-injection) |
 
 ## Teamwork
 <!-- id: teamwork -->

@@ -1,0 +1,10 @@
+[project]
+name = "shop-report"
+version = "1.0.0"
+description = "Data, formulas and checks for a Power BI report about a home shop"
+requires-python = ">=3.11"
+license = "MIT"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,12 @@
+[project]
+name = "shop-report"
+version = "1.0.0"
+description = "Turns the messy order lists of an online shop into a monthly report"
+requires-python = ">=3.11"
+license = "MIT"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+# A warning often announces that something stops working in the next version.
+filterwarnings = ["error"]

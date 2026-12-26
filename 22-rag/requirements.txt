@@ -1,0 +1,7 @@
+# The program needs only NumPy. anthropic is for answers from Claude, pytest runs the tests.
+numpy>=2.5,<3
+anthropic>=2.25,<3
+pytest>=9.2,<10
+
+# Only for "--embedder voyage":
+# voyageai>=0.6.1,<0.7

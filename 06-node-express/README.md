@@ -100,4 +100,4 @@ The [FastAPI example](../07-python-fastapi/README.md) offers the same API in Pyt
 
 ---
 
-**Next:** [PostgreSQL](../14-postgresql/README.md), or go back to the [learning path](../LEARNING-PATH.md).
+**Next:** [GraphQL](../24-graphql/README.md), or go back to the [learning path](../LEARNING-PATH.md).

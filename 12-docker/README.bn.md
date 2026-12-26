@@ -96,4 +96,4 @@ npm test
 
 ---
 
-**এরপর:** [শেখার পথ](../LEARNING-PATH.bn.md) পৃষ্ঠায় ফিরে যান।
+**এরপর পড়ুন:** [Python](../05-python/README.bn.md), অথবা [শেখার পথ](../LEARNING-PATH.bn.md) পৃষ্ঠায় ফিরে যান।

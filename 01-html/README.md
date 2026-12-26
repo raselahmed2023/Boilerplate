@@ -32,7 +32,7 @@ python -m http.server 8000 --bind 127.0.0.1
 | `media/` | A short clip of the bag's size, with captions |
 | `CONCEPTS.md` | Every HTML concept used here, explained |
 
-## Try the validation
+## Try it
 
 1. Open `order.html` and press **Place order** with the form empty.
 2. Enter `12345` as the mobile number and press it again.

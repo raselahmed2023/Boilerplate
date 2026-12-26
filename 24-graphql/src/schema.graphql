@@ -1,0 +1,208 @@
+# Everything that a client can ask for. All prices are in whole taka.
+
+type Query {
+  "All authors, in alphabetical order"
+  authors: [Author!]!
+  "One book, or null if no book has this id"
+  book(id: ID!): Book
+  "Books in alphabetical order, one page at a time"
+  books(filter: BookFilter, first: Int! = 10, after: String): BookConnection!
+  "Books and authors whose title or name contains the text"
+  search(text: String!): [SearchResult!]!
+  "The person who is asking, or null without a key"
+  me: Person
+  "Orders of all customers, newest first. Only for staff."
+  orders(status: OrderStatus, first: Int! = 10, after: String): OrderConnection
+}
+
+type Mutation {
+  "Adds a review in your name"
+  addReview(input: AddReviewInput!): Review
+  "Takes the books from the stock and creates an order in your name"
+  placeOrder(input: PlaceOrderInput!): PlaceOrderResult
+  "Moves an order to its next status. Only for staff."
+  changeOrderStatus(id: ID!, status: OrderStatus!): Order
+}
+
+type Subscription {
+  "Sends the book each time its stock changes"
+  stockChanged(bookId: ID!): PrintedBook!
+}
+
+# Books and authors ---------------------------------------------------------
+
+type Author {
+  id: ID!
+  name: String!
+  "Where the author lives, if we know it"
+  city: String
+  books: [Book!]!
+}
+
+"What every book has, printed or spoken"
+interface Book {
+  id: ID!
+  title: String!
+  genre: Genre!
+  price: Int!
+  author: Author!
+  "The newest reviews"
+  reviews(first: Int! = 5): [Review!]!
+  "The average number of stars, or null without reviews"
+  rating: Float
+}
+
+type PrintedBook implements Book {
+  id: ID!
+  title: String!
+  genre: Genre!
+  price: Int!
+  author: Author!
+  reviews(first: Int! = 5): [Review!]!
+  rating: Float
+  pages: Int!
+  "How many copies are left"
+  stock: Int!
+  "What the shop paid for one copy. Only for staff."
+  buyingPrice: Int
+  isAvailable: Boolean! @deprecated(reason: "Use `stock`. It also says how many are left.")
+}
+
+type AudioBook implements Book {
+  id: ID!
+  title: String!
+  genre: Genre!
+  price: Int!
+  author: Author!
+  reviews(first: Int! = 5): [Review!]!
+  rating: Float
+  minutes: Int!
+  narrator: String!
+}
+
+type Review {
+  id: ID!
+  "From 1 to 5"
+  stars: Int!
+  text: String!
+  book: Book!
+  reviewer: Person!
+  createdAt: DateTime!
+}
+
+union SearchResult = PrintedBook | AudioBook | Author
+
+enum Genre {
+  BUSINESS
+  CHILDREN
+  COOKING
+  NOVEL
+}
+
+"Conditions for the list of books. A book must meet all of them."
+input BookFilter {
+  genre: Genre
+  maxPrice: Int
+  titleContains: String
+}
+
+input AddReviewInput {
+  bookId: ID!
+  "From 1 to 5"
+  stars: Int!
+  text: String!
+}
+
+# People and orders ---------------------------------------------------------
+
+type Person {
+  id: ID!
+  name: String!
+  "Orders of this person, newest first. Only for this person and for staff."
+  orders(first: Int! = 10, after: String): OrderConnection
+}
+
+type Order {
+  id: ID!
+  status: OrderStatus!
+  customer: Person!
+  area: DeliveryArea!
+  items: [OrderItem!]!
+  subtotal: Int!
+  deliveryCharge: Int!
+  total: Int!
+  createdAt: DateTime!
+}
+
+type OrderItem {
+  book: Book!
+  quantity: Int!
+  "The price on the day of the order"
+  unitPrice: Int!
+}
+
+"The answer if a book is sold out, or if too few copies are left"
+type OutOfStock {
+  message: String!
+  book: PrintedBook!
+}
+
+union PlaceOrderResult = Order | OutOfStock
+
+enum DeliveryArea {
+  INSIDE_DHAKA
+  OUTSIDE_DHAKA
+}
+
+enum OrderStatus {
+  PENDING
+  PACKED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+input OrderItemInput {
+  bookId: ID!
+  "From 1 to 10"
+  quantity: Int! = 1
+}
+
+input PlaceOrderInput {
+  area: DeliveryArea!
+  items: [OrderItemInput!]!
+}
+
+# Pages of a long list ------------------------------------------------------
+
+type BookConnection {
+  edges: [BookEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type BookEdge {
+  node: Book!
+  cursor: String!
+}
+
+type OrderConnection {
+  edges: [OrderEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type OrderEdge {
+  node: Order!
+  cursor: String!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  startCursor: String
+  endCursor: String
+}
+
+"A date with its time, such as 2026-12-16T09:30:00.000Z"
+scalar DateTime @specifiedBy(url: "https://scalars.graphql.org/andimarek/date-time.html")
