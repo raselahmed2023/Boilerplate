@@ -8,6 +8,8 @@ Rattle হলো Anthropic-এর তৈরি একটি গবেষণা�
 **প্রাথমিক স্তর:** [Crate-এর গঠন](#crate-এর-গঠন) · [Rust-এর মতো Syntax](#rust-এর-মতো-syntax) · [Borrow Checker](#borrow-checker) · [Linear, Drop ও Copy Type](#linear-drop-ও-copy-type) · [--unproved ও প্রমাণসহ Build](#--unproved-ও-প্রমাণসহ-build)
 
 **মধ্যম স্তর:** [Function-এর Contract](#function-এর-contract) · [AnTT-তে Specification](#antt-তে-specification) · [AnTT-তে প্রমাণ ও Tactic](#antt-তে-প্রমাণ-ও-tactic) · [যা প্রমাণ করতেই হবে (Proof Obligation)](#যা-প্রমাণ-করতেই-হবে-proof-obligation) · [প্রমাণিত unsafe Block](#প্রমাণিত-unsafe-block) · [Trait-এর নিয়ম ও নামযুক্ত Impl](#trait-এর-নিয়ম-ও-নামযুক্ত-impl)
+
+**উচ্চতর স্তর:** [Invariant ও Model](#invariant-ও-model) · [Loop Invariant](#loop-invariant) · [Function শেষ হওয়ার প্রমাণ](#function-শেষ-হওয়ার-প্রমাণ)
 <!-- /contents -->
 
 ## Crate-এর গঠন
@@ -317,3 +319,137 @@ pub trait DeliveryRate {
 ### সাধারণ ভুল: এমন নিয়ম লেখা যা কারও কাজে লাগে না
 
 যাঁরা Trait-টি বাস্তবায়ন করবেন, প্রতিটি নিয়ম তাঁদের কাজ বাড়ায়। তাই অন্য কোডের দরকার হলে তবেই নিয়ম যোগ করুন। এখানে `grand_total`-এর এটি দরকার: কোনো খরচ ২০০-এর বেশি নয় বলেই সে প্রমাণ করতে পারে যে যোগফল সীমার মধ্যে থাকবে।
+
+## Invariant ও Model
+<!-- id: invariants-and-models; level: advanced -->
+
+Function-এর যেমন Contract থাকে, Type-ও তেমনি প্রতিশ্রুতি দিতে পারে। সেগুলো দুই রকম:
+
+| | যা বলে | যেভাবে লেখা হয় |
+|---|---|---|
+| **Invariant** | এমন একটি কথা, যা ওই Type-এর প্রতিটি মানের জন্য সত্য | Type-এর ভেতরে একটি `ghost` Field |
+| **Model** | Field-গুলোর বদলে Contract যা দেখে | Type-টির জন্য একটি `impl Model` |
+
+**Ghost** মানে জিনিসটি আছে শুধু প্রমাণের জন্য। তৈরি প্রোগ্রামে সেটি থাকে না।
+
+যে কোড একটি মান তৈরি করে বা বদলায়, Invariant প্রমাণ করার দায়িত্ব তার। যে কোড মানটি হাতে পায়, সে এর ওপর ভরসা করতে পারে। Model একটি Type-এর ভেতরটা আড়াল করে রাখে। Contract কথা বলে একটি সংখ্যা বা তালিকা নিয়ে, তাই পরে Field বদলানোর সুযোগ থেকে যায়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: কানের দুল ও ব্যাগ
+
+ব্যাগ বিক্রি হয় একটি একটি করে। `Stock`-এর Model বলে, Contract একে দেখবে একটি সংখ্যা হিসেবে, যা আছে তার `units` Field-এ:
+
+```rattle src/lib.rt
+impl Model for Stock {
+    ghost Value = { ℕ };
+    ghost Stock = { λ units. units };
+}
+```
+
+`λ units. units` হলো Rust-এর `|units| units`-এর মতো। এটি আছে বলেই `reserve` কথা দিতে পারে `self.new + quantity ≡ self.old`।
+
+কানের দুল বিক্রি হয় শুধু জোড়ায় জোড়ায়, তাই তার একটি Invariant দরকার। এই খসড়াটি Rattle-এর নির্দেশিকার একটি উদাহরণ অনুসরণ করে লেখা। এটি আমাদের Crate-এর অংশ নয়, আর এটি Compile করে দেখা হয়নি:
+
+```rattle Sketch, not compiled
+#[derive(Drop)]
+pub struct Earrings {
+    count: u32,
+    ghost in_pairs: { count % 2 ≡ 0 },
+}
+```
+
+কোনো Method মাত্র একটি দুল যোগ করলে সে আর `in_pairs` প্রমাণ করতে পারে না, তাই প্রমাণসহ Build ব্যর্থ হয়।
+
+<!-- mistake -->
+### সাধারণ ভুল: প্রতিটি Function-এ একই `requires` লেখা
+
+পাঁচটি Function-এর জোড় সংখ্যা দরকার হলে পাঁচবার `requires` লেখা যায়, কিন্তু তখন যে-ই ডাকুক, তাকে বারবার একই কথা প্রমাণ করতে হয়। Invariant হিসেবে লিখলে একবারই যথেষ্ট। তবে সেখানে শুধু এমন কথা রাখুন, যা সব সময় সত্য। "অন্তত এক জোড়া বাকি আছে" তেমন কথা নয়।
+
+## Loop Invariant
+<!-- id: loop-invariants; level: advanced -->
+
+একটি তালিকা যেকোনো দৈর্ঘ্যের হতে পারে, তাই প্রমাণে লুপের প্রতিটি ধাপ একে একে দেখা সম্ভব নয়। এর বদলে এমন একটি কথা বলতে হয়, যা পুরো সময় সত্য থাকে। একে বলে **Loop Invariant**। তখন প্রমাণ করতে হয় তিনটি জিনিস:
+
+1. প্রথম ধাপের আগে কথাটি সত্য।
+2. কোনো ধাপের আগে সত্য হলে সেই ধাপের পরেও সত্য।
+3. লুপ শেষ হলে এটি থেকেই Function-এর প্রতিশ্রুতি পাওয়া যায়।
+
+Rattle-এ Invariant কোডের ভেতরে থাকে না। এটি থাকে `proofs/Invariants.antt` ফাইলে, লুপের Variable-এর নামে। সেখানে `now`-এর মধ্যে থাকে একটি ধাপের শুরুর সব মান, আর `total-iterator` হলো তালিকার যে অংশ এখনো বাকি।
+
+<!-- example -->
+### বাস্তব উদাহরণ: বড় অর্ডার গোনা
+
+আমাদের Crate-এ কোনো লুপ নেই। এই খসড়াটি Rattle-এর Reference-এ থাকা `count_above` উদাহরণটি অনুসরণ করে লেখা, শুধু নামগুলো আলাদা। এটি Compile করে দেখা হয়নি:
+
+```rattle Sketch, not compiled
+#[total]
+fn count_large(totals: &[u32], limit: u32) -> usize
+    ensures { result ≡ specs.above limit totals.now }
+{
+    let mut count = 0;
+    for &total in totals {
+        if total > limit {
+            count += 1;
+        }
+    }
+    count
+}
+```
+
+```antt Sketch, not compiled
+loop-total = λ now.
+    (now.count + above now.limit now.total-iterator ≡ above now.limit now.totals.now)
+    × (now.count + length now.total-iterator ≤ length now.totals.now);
+```
+
+তালিকার কয়টি সংখ্যা একটি সীমার চেয়ে বড়, তা গোনে `above`। `×` মানে "এবং"। প্রথম লাইনের অর্থ: এ পর্যন্ত যা গোনা হয়েছে, তার সঙ্গে বাকি অংশের বড় অর্ডার যোগ করলে চূড়ান্ত উত্তর পাওয়া যায়। শেষে আর কিছু বাকি থাকে না, তাই `count`-ই তখন উত্তর। দ্বিতীয় লাইনটি দেখায় যে `count += 1` তার Type-এর সীমার মধ্যেই থাকে।
+
+<!-- mistake -->
+### সাধারণ ভুল: সত্য কিন্তু দুর্বল Invariant
+
+`now.count ≤ length now.totals.now` প্রতিটি ধাপেই সত্য। কিন্তু কোন অর্ডারগুলো গোনা হয়েছে, তা এতে বলা নেই। তাই এটি থেকে `ensures` পাওয়া যায় না। ভেবে দেখুন, একেবারে শেষে যখন কিছুই বাকি থাকে না, তখন Invariant-টি কী বলে।
+
+## Function শেষ হওয়ার প্রমাণ
+<!-- id: termination; level: advanced -->
+
+একটি Function যে একসময় শেষ হবে, তাকে বলে **Termination**। Rattle-এ এটি আলাদা একটি প্রতিশ্রুতি। `ensures` শুধু বলে, Function শেষ *হলে* কী সত্য হবে।
+
+`#[total]` এই প্রতিশ্রুতি যোগ করে একটি Function-এ, আর `#![total]` যোগ করে পুরো Crate-এ, যেমন আমাদেরটিতে:
+
+```rattle src/lib.rt
+//! A shop's order totals and stock. All amounts are in whole taka.
+#![total]
+```
+
+তালিকার ওপর `for` লুপ চালালে বাড়তি কিছু লাগে না, কারণ প্রতি ধাপে একটি করে জিনিস কমে। `while` লুপের জন্য একটি **Measure** দিতে হয়। এটি `ℕ`-এর এমন একটি সংখ্যা, যা প্রতি ধাপে ছোট হয়। এমন সংখ্যা চিরকাল কমতে পারে না, তাই লুপটিকে থামতেই হয়। যে Function নিজেকেই ডাকে, তার জন্যও এমন একটি সংখ্যা দিতে হয়, যাকে বলে তার Size।
+
+<!-- example -->
+### বাস্তব উদাহরণ: প্রতি জোড়ার জন্য জুতা
+
+এই খসড়াটি Rattle-এর Repository-তে থাকা পরীক্ষিত উদাহরণ `double` অনুসরণ করে লেখা। এটি আমাদের Crate-এর অংশ নয়, আর এটি Compile করে দেখা হয়নি:
+
+```rattle Sketch, not compiled
+#[total]
+pub fn shoes(pairs: u8) -> u16
+    ensures { result ≡ 2 * pairs }
+{
+    let (mut left, mut sum) = (pairs, 0);
+    while left > 0 {
+        left -= 1;
+        sum += 2;
+    }
+    sum
+}
+```
+
+```antt Sketch, not compiled
+loop-left = λ now. now.sum + 2 * now.left ≡ 2 * now.args.pairs;
+loop-left-measure = λ now. now.left;
+```
+
+প্রথম লাইনটি আগের পাঠের মতোই একটি Loop Invariant, আর দ্বিতীয়টি Measure। `left` প্রতি ধাপে ১ কমে, আর ০ হলে লুপ থামে। `left -= 1` না থাকলে Measure একই থাকত, আর প্রমাণটি হতো না।
+
+<!-- mistake -->
+### সাধারণ ভুল: শুধু `ensures`-এর ওপর ভরসা করা
+
+যে Function-এ শুধু `loop {}` আছে, সেটি কখনো শেষ হয় না। তাই সে যেকোনো ফলাফলের কথা দিতে পারে, এমনকি `result ≡ 1000`-ও, আর কেউ তা ভুল দেখাতে পারবে না। যে ডাকছে তার উত্তর দরকার হলে Function-টিকে `#[total]`-ও হতে হবে।

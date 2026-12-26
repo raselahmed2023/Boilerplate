@@ -2,12 +2,14 @@
 
 [English](CONCEPTS.md) | [বাংলা](CONCEPTS.bn.md)
 
-HTML একটি ওয়েব পৃষ্ঠার কাঠামো ও অর্থ নির্ধারণ করে। এখানকার ধারণাগুলো একটি অনলাইন দোকানের দুটি পৃষ্ঠা থেকে নেওয়া হয়েছে: পণ্যের পৃষ্ঠা (`index.html`) এবং অর্ডার করার ফর্ম (`order.html`)।
+HTML একটি ওয়েব পৃষ্ঠার কাঠামো ও অর্থ নির্ধারণ করে। এখানকার ধারণাগুলো একটি অনলাইন দোকানের দুটি পৃষ্ঠা থেকে নেওয়া হয়েছে: পণ্যের পৃষ্ঠা (`index.html`) এবং অর্ডার করার ফর্ম (`order.html`)। `Extra example` লেখা নমুনাগুলো এই পৃষ্ঠাগুলোর অংশ নয়।
 
 <!-- contents -->
 **প্রাথমিক স্তর:** [Element, Tag ও Attribute](#element-tag-ও-attribute) · [পৃষ্ঠার মূল কাঠামো](#পৃষ্ঠার-মূল-কাঠামো) · [শিরোনাম ও লেখা](#শিরোনাম-ও-লেখা) · [লিংক ও তালিকা](#লিংক-ও-তালিকা) · [Semantic HTML](#semantic-html) · [ছবি ও মিডিয়া](#ছবি-ও-মিডিয়া) · [টেবিল](#টেবিল) · [ফর্ম](#ফর্ম) · [Input-এর ধরন](#input-এর-ধরন)
 
 **মধ্যম স্তর:** [ব্রাউজারের নিজস্ব যাচাই (Native Validation)](#ব্রাউজারের-নিজস্ব-যাচাই-native-validation) · [সবার জন্য ব্যবহারযোগ্যতা (Accessibility)](#সবার-জন্য-ব্যবহারযোগ্যতা-accessibility) · [পর্দা অনুযায়ী ছবি (Responsive Image)](#পর্দা-অনুযায়ী-ছবি-responsive-image) · [SEO Meta Tag](#seo-meta-tag) · [Details ও Summary](#details-ও-summary)
+
+**উচ্চতর স্তর:** [Dialog ও Popover](#dialog-ও-popover) · [নিজের বানানো Widget-এ ARIA](#নিজের-বানানো-widget-এ-aria) · [Custom Element ও Shadow DOM](#custom-element-ও-shadow-dom) · [JSON-LD দিয়ে Structured Data](#json-ld-দিয়ে-structured-data) · [Script ও ফাইল লোড করা](#script-ও-ফাইল-লোড-করা)
 <!-- /contents -->
 
 ## Element, Tag ও Attribute
@@ -441,3 +443,222 @@ SEO (Search Engine Optimization) মানে সার্চ ইঞ্জিন
 ### সাধারণ ভুল: জরুরি তথ্য লুকিয়ে রাখা
 
 দাম, পণ্য পৌঁছানোর খরচ বা ত্রুটির বার্তা `<details>`-এর ভেতরে রাখবেন না। অনেকেই তা কখনো খুলে দেখবেন না। এটি শুধু বাড়তি তথ্যের জন্য রাখুন।
+
+## Dialog ও Popover
+<!-- id: dialog-and-popover; level: advanced -->
+
+দুটি দিয়েই পৃষ্ঠার ওপরে আলাদা কিছু দেখানো যায়। ব্রাউজার এগুলোকে রাখে **Top Layer**-এ, যা বাকি সবকিছুর ওপরে থাকে। তাই `z-index` লাগে না।
+
+| | `showModal()` দিয়ে খোলা `<dialog>` | `popover` Attribute |
+|---|---|---|
+| পেছনের পৃষ্ঠা | বন্ধ না করা পর্যন্ত ব্যবহার করা যায় না | তখনো ব্যবহার করা যায় |
+| যেভাবে খোলে | এক লাইন JavaScript দিয়ে | `popovertarget` দেওয়া বোতামে |
+| যেভাবে বন্ধ হয় | Esc চাপলে বা ভেতরের বোতামে | Esc চাপলে বা বাইরে কোথাও ক্লিক করলে |
+| যে কাজে মানানসই | প্রশ্ন ও ছোট ফর্ম | মেনু ও বাড়তি তথ্য |
+
+যে জানালা এভাবে পেছনের পৃষ্ঠা আটকে রাখে, তাকে বলে **Modal**। খোলার সময় ব্রাউজার কিবোর্ডের ফোকাস জানালার ভেতরে নিয়ে যায়, আর বন্ধ হলে আগের বোতামে ফিরিয়ে আনে।
+
+Popover-এর জন্য JavaScript লাগে না। যে Element-এ `id="delivery"` ও `popover` আছে, `<button popovertarget="delivery">` সেটি খোলে ও বন্ধ করে।
+
+<!-- example -->
+### বাস্তব উদাহরণ: অর্ডার বাতিলের আগে একটি প্রশ্ন
+
+```html Extra example
+<button type="button" id="cancel">Cancel order 1042</button>
+
+<dialog aria-labelledby="question">
+  <h2 id="question">Cancel this order?</h2>
+  <form method="dialog">
+    <button value="keep">Keep it</button>
+    <button value="cancel">Cancel the order</button>
+  </form>
+</dialog>
+
+<script>
+  const dialog = document.querySelector("dialog");
+  document.querySelector("#cancel").addEventListener("click", () => {
+    dialog.returnValue = "";
+    dialog.showModal();
+  });
+  dialog.addEventListener("close", () => {
+    if (dialog.returnValue === "cancel") console.log("The order is cancelled");
+  });
+</script>
+```
+
+`method="dialog"` কোথাও কিছু না পাঠিয়ে শুধু জানালাটি বন্ধ করে, আর যে বোতামে চাপ দেওয়া হয়েছে তার `value` চলে আসে `returnValue`-তে। Esc চেপে বন্ধ করলে সেখানে আগেরবারের উত্তর থেকে যেতে পারে, তাই কোডটি আগে সেটি মুছে নেয়।
+
+<!-- mistake -->
+### সাধারণ ভুল: `open` Attribute দিয়ে খোলা
+
+`<dialog open>` লিখলে বাক্সটি দেখা যায়, কিন্তু সেটি Modal হয় না। ক্রেতা তখনো পেছনের সবকিছুতে ক্লিক করতে পারেন, আর Esc চাপলেও সেটি বন্ধ হয় না। যে প্রশ্নের উত্তর লাগবেই, তার জন্য `showModal()` ব্যবহার করুন।
+
+## নিজের বানানো Widget-এ ARIA
+<!-- id: aria-widgets; level: advanced -->
+
+পৃষ্ঠার যে অংশ মানুষ চালায়, তাকে বলে **Widget**, যেমন কয়েকটি ট্যাবের একটি দল। ট্যাবের জন্য HTML-এ কোনো Element নেই, তাই নিজেকেই বানাতে হয়। তখন তিনটি কাজ আপনার দায়িত্ব:
+
+- **Role**: জিনিসটি কী? এর জন্য আছে `role="tablist"`, `role="tab"` ও `role="tabpanel"`।
+- **State**: এখন কোন ট্যাবটি বাছাই করা? `aria-selected`-এর মান ঠিক রাখতে হয় আপনার JavaScript দিয়ে।
+- **কিবোর্ড**: Tab চাপলে শুধু বাছাই করা ট্যাবে যাওয়া যায়, আর তীরচিহ্ন চেপে যাওয়া যায় অন্যগুলোতে। বাকিগুলোতে থাকে `tabindex="-1"`। এই কৌশলের নাম **Roving Tabindex**।
+
+কিছু পরিবর্তন ঘটে ফোকাসের বাইরে, যেমন "কার্টে যোগ হয়েছে" লেখাটি। এমন লেখা রাখুন **Live Region**-এ, অর্থাৎ `role="status"` দেওয়া Element-এ। তখন নতুন লেখা এলেই স্ক্রিন রিডার তা পড়ে শোনায়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: ট্যাবে সাজানো পণ্যের বিবরণ
+
+```html Extra example
+<div role="tablist" aria-label="About the bag">
+  <button type="button" role="tab" id="size-tab" aria-controls="size" aria-selected="true">Size</button>
+  <button type="button" role="tab" id="care-tab" aria-controls="care" aria-selected="false" tabindex="-1">Care</button>
+</div>
+<div role="tabpanel" id="size" aria-labelledby="size-tab" tabindex="0">38 × 42 cm</div>
+<div role="tabpanel" id="care" aria-labelledby="care-tab" tabindex="0" hidden>Wipe it with a damp cloth.</div>
+
+<script>
+  function choose(chosen) {
+    for (const tab of document.querySelectorAll('[role="tab"]')) {
+      tab.setAttribute("aria-selected", tab === chosen);
+      tab.tabIndex = tab === chosen ? 0 : -1;
+      document.getElementById(tab.getAttribute("aria-controls")).hidden = tab !== chosen;
+    }
+    chosen.focus();
+  }
+</script>
+```
+
+ক্লিক করলে এবং ডান বা বাঁ তীরচিহ্ন চাপলে `choose` চালাতে হবে। তখন স্ক্রিন রিডার ট্যাবের নামের সঙ্গে জানায় যে এটি একটি ট্যাব, এটি বাছাই করা এবং দুটির মধ্যে দ্বিতীয়।
+
+<!-- mistake -->
+### সাধারণ ভুল: Role আছে, কিন্তু কিবোর্ডের ব্যবস্থা নেই
+
+Role আসলে একটি প্রতিশ্রুতি। দোকানের মূল মেনুতে `role="menu"` দিলে মানুষ আশা করেন, কম্পিউটারের প্রোগ্রামের মেনুর মতো তীরচিহ্ন কাজ করবে। তা না করলে পৃষ্ঠাটি আগের চেয়েও কঠিন হয়ে যায়। লিংকের তালিকার জন্য `<nav>` ও `<ul>`-ই সঠিক।
+
+## Custom Element ও Shadow DOM
+<!-- id: custom-elements; level: advanced -->
+
+ব্রাউজারকে নতুন Element শেখানো যায়, যেমন `<product-card>`। নামে একটি হাইফেন থাকতেই হবে। তাহলে ভবিষ্যতে HTML-এ আসা কোনো Element-এর নামের সঙ্গে তা কখনো মিলে যাবে না। তিনটি অংশ একসঙ্গে কাজ করে:
+
+- **Custom Element**: `customElements.define()` নামটিকে একটি JavaScript Class-এর সঙ্গে যুক্ত করে।
+- **Template**: `<template>`-এর ভেতরের অংশ কপি না করা পর্যন্ত দেখা যায় না।
+- **Shadow DOM**: Element-এর ভেতরের একটি আলাদা জায়গা। পৃষ্ঠার Selector সেখানকার কিছু খুঁজে পায় না, আর ভেতরের CSS-ও বাইরে যায় না।
+
+পৃষ্ঠায় লেখা বিষয়টি ভেতরে কোথায় দেখা যাবে, তা ঠিক করে `<slot>`। তবে `color` ও `font-family`-এর মতো যেসব মান উত্তরাধিকার সূত্রে আসে, সেগুলো ভেতরেও পৌঁছায়। CSS Variable-ও পৌঁছায়। তাই কার্ডটি দোকানের রং ব্যবহার করতে পারে।
+
+<!-- example -->
+### বাস্তব উদাহরণ: সব পৃষ্ঠার জন্য একই পণ্যের কার্ড
+
+```html Extra example
+<template id="product-card">
+  <style>p { margin: 0; color: darkgreen; }</style>
+  <slot></slot>
+  <p></p>
+</template>
+
+<product-card price="850">Jute tote bag</product-card>
+<product-card price="320">Coasters</product-card>
+
+<script>
+  customElements.define("product-card", class extends HTMLElement {
+    constructor() {
+      super();
+      const { content } = document.querySelector("#product-card");
+      this.attachShadow({ mode: "open" }).append(content.cloneNode(true));
+    }
+    connectedCallback() {
+      this.shadowRoot.querySelector("p").textContent = `৳${this.getAttribute("price")}`;
+    }
+  });
+</script>
+```
+
+কার্ডটি পৃষ্ঠায় যোগ হলে ব্রাউজার `connectedCallback` চালায়। `p`-এর নিয়মটি শুধু কার্ডের ভেতরের দাম রঙিন করে, পৃষ্ঠার অন্য অনুচ্ছেদ নয়।
+
+<!-- mistake -->
+### সাধারণ ভুল: ভেতরের অংশ `connectedCallback`-এ তৈরি করা
+
+Element-টি এক জায়গা থেকে আরেক জায়গায় সরালে `connectedCallback` আবার চলে, যেমন পণ্যগুলো নতুন করে সাজানোর সময়। তখন দ্বিতীয়বার `attachShadow` চালাতে গিয়ে ত্রুটি হয়। Shadow DOM তৈরি করুন `constructor`-এ, কারণ সেটি একবারই চলে।
+
+## JSON-LD দিয়ে Structured Data
+<!-- id: structured-data; level: advanced -->
+
+মানুষ দেখেই বোঝে যে ৳850 একটি দাম। প্রোগ্রামের কাছে এটি শুধুই লেখা। **Structured Data** জরুরি তথ্যগুলো একটি নির্দিষ্ট নিয়মে আবার জানিয়ে দেয়। সাধারণত তা লেখা হয় **JSON-LD** হিসেবে, অর্থাৎ `<script>`-এর ভেতরে JSON। ব্রাউজার সেটি চালায়ও না, দেখায়ও না।
+
+- `@context` জানায় শব্দগুলো কোথা থেকে নেওয়া, সাধারণত schema.org।
+- `@type` জানায় কিসের বর্ণনা দেওয়া হচ্ছে, যেমন `Product` বা `Offer`।
+- কেনা যায় এমন পণ্যের জন্য Google-এর চাই `name`, `image` এবং এমন একটি `Offer`, যাতে `price` ও `priceCurrency` আছে।
+- দাম লিখুন শুধু সংখ্যায়: `"1200"`, `"৳1,200"` নয়।
+
+তখন সার্চের ফলাফলে দাম, মজুত ও তারকা দেখা যেতে পারে। একে বলে **Rich Result**। তবে Google তা দেখাবেই, এমন কথা দেয় না। Google-এর Rich Results Test দিয়ে পৃষ্ঠাটি যাচাই করা যায়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: দাম ও রেটিংসহ একটি ব্যাগ
+
+```html Extra example
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": "Handwoven Jute Tote Bag",
+    "image": "https://shop.example.com/images/jute-tote-bag-960.png",
+    "brand": { "@type": "Brand", "name": "Golden Fibre" },
+    "offers": {
+      "@type": "Offer",
+      "price": "850",
+      "priceCurrency": "BDT",
+      "availability": "https://schema.org/InStock"
+    },
+    "aggregateRating": { "@type": "AggregateRating", "ratingValue": "4.5", "reviewCount": "38" }
+  }
+</script>
+```
+
+Object-গুলো বাস্তবের মতোই একটির ভেতরে আরেকটি থাকে: পণ্যের একটি ব্র্যান্ড, একটি অফার ও একটি রেটিং আছে। প্রতিটির নিজস্ব `@type` আছে।
+
+<!-- mistake -->
+### সাধারণ ভুল: এমন তথ্য দেওয়া, যা ক্রেতা দেখতে পান না
+
+JSON-LD-তে ৪.৫ তারকা লেখা থাকলে পৃষ্ঠাতেও একই রেটিং থাকতে হবে, আর তা আসতে হবে আসল ক্রেতাদের কাছ থেকে। বানানো বা লুকানো তথ্য দিলে Google ওই পৃষ্ঠার Rich Result দেখানো বন্ধ করে দিতে পারে। পৃষ্ঠা ও JSON-LD একই তথ্য থেকে তৈরি করুন, তাহলে দাম বদলালে দুই জায়গাতেই বদলাবে।
+
+## Script ও ফাইল লোড করা
+<!-- id: resource-loading; level: advanced -->
+
+ব্রাউজার HTML পড়ে ওপর থেকে নিচে। সাধারণ `<script src>` পেলে সে থেমে যায়। ফাইলটি আগে আসতে ও চলতে হয়, কারণ সেটি পৃষ্ঠা বদলে দিতে পারে। `<head>`-এর CSS ফাইলে পড়া থামে না, তবে ফাইলটি না আসা পর্যন্ত পর্দায় কিছু দেখা যায় না।
+
+| Script | লোড হওয়ার সময় | কখন চলে |
+|---|---|---|
+| `<script src>` | পৃষ্ঠা অপেক্ষা করে | তখনই |
+| `defer` বা `type="module"` | পৃষ্ঠা এগোতে থাকে | পুরো HTML পড়ার পর, লেখার ক্রমে |
+| `async` | পৃষ্ঠা এগোতে থাকে | আসামাত্র, ক্রমের ঠিক নেই |
+
+অন্য ফাইল সম্পর্কেও ব্রাউজারকে ইঙ্গিত দেওয়া যায়:
+
+- `preload`: এই ফাইলটি একটু পরেই লাগবে।
+- `preconnect`: এই সার্ভারের সঙ্গে আগেভাগে সংযোগ করুন।
+- `fetchpriority="high"`: এটি অন্যগুলোর চেয়ে জরুরি।
+- `loading="lazy"`: পাঠক কাছাকাছি এলে তবেই ছবিটি আনুন।
+
+<!-- example -->
+### বাস্তব উদাহরণ: দ্রুত খোলে এমন পণ্যের পৃষ্ঠা
+
+```html Extra example
+<head>
+  <link rel="preconnect" href="https://images.example.com">
+  <link rel="preload" href="fonts/bangla.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles/main.css">
+  <script type="module" src="cart.js"></script>
+  <script async src="https://stats.example.com/count.js"></script>
+</head>
+<body>
+  <img src="https://images.example.com/bag.webp" fetchpriority="high" width="480" height="480" alt="Jute tote bag">
+  <!-- Further down the page -->
+  <img src="https://images.example.com/rug.webp" loading="lazy" width="240" height="240" alt="Floor rug">
+</body>
+```
+
+`cart.js`-এর বোতামগুলো লাগে, তাই সেটি চলে HTML পড়ার পর। কতজন পৃষ্ঠাটি দেখলেন তা গোনার Script-এর পৃষ্ঠার কিছুই লাগে না, তাই `async` ঠিক আছে। `preload` না থাকলে ব্রাউজার CSS পড়ার পরেই কেবল ফন্টটির কথা জানতে পারত।
+
+<!-- mistake -->
+### সাধারণ ভুল: প্রথম ছবিতেই `loading="lazy"` দেওয়া
+
+`lazy` দেওয়া ছবি পর্দায় দেখা যাচ্ছে কি না, তা জানতে ব্রাউজারকে আগে পৃষ্ঠার বিন্যাস হিসাব করতে হয়। ফলে মূল ছবিটি আরও দেরিতে আসে। যেসব ছবি পৃষ্ঠার নিচের দিকে আছে, `lazy` দিন শুধু সেগুলোতে।

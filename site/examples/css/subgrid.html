@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <style>
+    .products { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+    .card { display: grid; gap: 0.5rem; padding: 0.75rem; background: #e8f3ee; }
+    .card * { margin: 0; }
+    .card b { color: darkgreen; }
+
+    /* Three parts in a card, so it takes three rows of the outer grid */
+    .shared .card { grid-row: span 3; grid-template-rows: subgrid; }
+  </style>
+</head>
+<body>
+  <p>With subgrid, the texts and prices line up:</p>
+  <div class="products shared">
+    <div class="card"><h3>Rug</h3><p>150 cm wide</p><b>৳2,400</b></div>
+    <div class="card"><h3>Handwoven tote bag with a pocket</h3><p>Up to 12 kg</p><b>৳850</b></div>
+    <div class="card"><h3>Coasters</h3><p>Set of six, safe for hot cups</p><b>৳320</b></div>
+  </div>
+
+  <p>Without it, each card divides its own space:</p>
+  <div class="products">
+    <div class="card"><h3>Rug</h3><p>150 cm wide</p><b>৳2,400</b></div>
+    <div class="card"><h3>Handwoven tote bag with a pocket</h3><p>Up to 12 kg</p><b>৳850</b></div>
+    <div class="card"><h3>Coasters</h3><p>Set of six, safe for hot cups</p><b>৳320</b></div>
+  </div>
+</body>
+</html>

@@ -2,12 +2,14 @@
 
 [English](CONCEPTS.md) | [বাংলা](CONCEPTS.bn.md)
 
-JavaScript পৃষ্ঠাকে মানুষের কাজে সাড়া দিতে শেখায়। এখানকার ধারণাগুলো একটি অনলাইন দোকান থেকে নেওয়া, যেখানে ক্রেতা পণ্য খোঁজেন, কার্টে যোগ করেন এবং কুপন ব্যবহার করেন। কোডের নমুনাগুলো আছে `src/` ফোল্ডারে।
+JavaScript পৃষ্ঠাকে মানুষের কাজে সাড়া দিতে শেখায়। এখানকার ধারণাগুলো একটি অনলাইন দোকান থেকে নেওয়া, যেখানে ক্রেতা পণ্য খোঁজেন, কার্টে যোগ করেন এবং কুপন ব্যবহার করেন। বেশির ভাগ কোডের নমুনা `src/` ফোল্ডার থেকে নেওয়া। `Console` লেখা নমুনাগুলো বাড়তি উদাহরণ।
 
 <!-- contents -->
 **প্রাথমিক স্তর:** [তথ্যের ধরন (Type)](#তথ্যের-ধরন-type) · [let, const ও Scope](#let-const-ও-scope) · [Function](#function) · [Template Literal](#template-literal) · [Array Method](#array-method) · [DOM পরিবর্তন করা](#dom-পরিবর্তন-করা) · [localStorage](#localstorage)
 
 **মধ্যম স্তর:** [Closure](#closure) · [Destructuring](#destructuring) · [Spread ও Rest](#spread-ও-rest) · [Optional Chaining](#optional-chaining) · [Event Delegation](#event-delegation) · [ES Module](#es-module) · [Event Loop](#event-loop) · [Promise](#promise) · [fetch-এর সঙ্গে async/await](#fetch-এর-সঙ্গে-asyncawait) · [try/catch দিয়ে ত্রুটি সামলানো](#trycatch-দিয়ে-ত্রুটি-সামলানো) · [Debounce](#debounce)
+
+**উচ্চতর স্তর:** [this ও bind](#this-ও-bind) · [Prototype ও Class](#prototype-ও-class) · [Iterator ও Generator](#iterator-ও-generator) · [অনুরোধ বাতিল করা ও সীমিত রাখা](#অনুরোধ-বাতিল-করা-ও-সীমিত-রাখা) · [Proxy ও Reflect](#proxy-ও-reflect) · [Memory Leak ও WeakMap](#memory-leak-ও-weakmap)
 <!-- /contents -->
 
 ## তথ্যের ধরন (Type)
@@ -516,3 +518,226 @@ export function debounce(callback, delay) {
 ### সাধারণ ভুল: প্রতিবার নতুন করে Debounce তৈরি করা
 
 `input.addEventListener("input", () => debounce(search, 250)())` লিখলে প্রতি চাপেই নতুন টাইমার তৈরি হয়, ফলে আগেরটি কখনো বাতিল হয় না। বাইরে একবার তৈরি করে রাখুন এবং প্রতিবার সেটিই ব্যবহার করুন।
+
+## this ও bind
+<!-- id: this-and-bind; level: advanced -->
+
+`this`-এর মান Function কোথায় লেখা হয়েছে তার ওপর নির্ভর করে না। নির্ভর করে **Function-টি কীভাবে চালানো হচ্ছে** তার ওপর:
+
+| যেভাবে চালানো হয় | `this`-এর মান |
+|---|---|
+| `offer.tick()` | `offer`, অর্থাৎ ডটের আগের Object |
+| `tick()` | Module-এ `undefined` |
+| `tick.call(offer)` | আপনি যে Object দেন |
+| `new Offer()` | নতুন তৈরি হওয়া Object |
+
+Arrow Function-এর নিজের কোনো `this` নেই। সেটি আশপাশের কোডের `this` ব্যবহার করে। `bind()` একটি Function-এর এমন একটি কপি ফেরত দেয়, যার `this` আর বদলানো যায় না।
+
+<!-- example -->
+### বাস্তব উদাহরণ: সময় গোনার ঘড়ি, যা নিজের Object হারায় না
+
+```js Console
+class Countdown {
+  seconds = 3;
+
+  tick() {
+    this.seconds -= 1;
+    console.log(`The offer ends in ${this.seconds}`);
+  }
+}
+
+const offer = new Countdown();
+setTimeout(() => offer.tick(), 1000);
+setTimeout(offer.tick.bind(offer), 2000);
+```
+
+দুটি টাইমারই কাজ করে। প্রথমটি `tick` চালায় ডটের আগে `offer` রেখে, আর দ্বিতীয়টি পায় `offer`-এর সঙ্গে বাঁধা একটি কপি। `setTimeout(offer.tick, 1000)` লিখলে টাইমার শুধু Function-টি পেত, আর `this` তখন ওই অফারটি থাকত না।
+
+<!-- mistake -->
+### সাধারণ ভুল: Method হিসেবে Arrow Function লেখা
+
+`const cart = { total: 850, show: () => this.total }` লিখলে `this` আর কার্টটি নয়, কারণ Arrow Function সেটি নেয় Object-এর বাইরে থেকে। সাধারণ Method লিখুন: `show() { return this.total; }`।
+
+## Prototype ও Class
+<!-- id: prototypes-and-classes; level: advanced -->
+
+প্রতিটি Object আড়ালে আরেকটি Object-এর সঙ্গে যুক্ত থাকে। সেটিই তার **Prototype**। Object-এ যে Property নেই তা চাইলে JavaScript আগে Prototype-এ খোঁজে, তারপর সেই Prototype-এর Prototype-এ, এভাবে চলতে থাকে। এই পথের নাম **Prototype Chain**। এ কারণেই সব Array-তে `map` Method পাওয়া যায়।
+
+`class` দিয়ে এই ব্যবস্থাটি গুছিয়ে লেখা যায়:
+
+- `this.price`-এর মতো Field প্রতিটি Object-এর নিজস্ব।
+- Method থাকে একটিই, Prototype-এর ভেতরে, আর সব Object সেটি ভাগ করে ব্যবহার করে।
+- `extends` একটি Prototype-এর পেছনে আরেকটি জুড়ে দেয়।
+- `#` দিয়ে শুরু হওয়া Field গোপন। শুধু Class-এর ভেতরের কোড সেটি ব্যবহার করতে পারে।
+
+<!-- example -->
+### বাস্তব উদাহরণ: ডাউনলোড করার পণ্য
+
+```js Console
+class Product {
+  constructor(name, price) {
+    this.name = name;
+    this.price = price;
+  }
+
+  label() {
+    return `${this.name}: ৳${this.price}`;
+  }
+}
+
+class Download extends Product {
+  label() {
+    return `${super.label()} (download)`;
+  }
+}
+
+const pattern = new Download("Sewing pattern", 120);
+console.log(pattern.label()); // Sewing pattern: ৳120 (download)
+```
+
+`pattern`-এর নিজের কোনো `label` নেই। JavaScript সেটি খুঁজে পায় `Download.prototype`-এ, আর `super.label()` আরও এক ধাপ পেছনে গিয়ে `Product.prototype`-এরটি চালায়।
+
+<!-- mistake -->
+### সাধারণ ভুল: JavaScript-এর নিজস্ব Type-এ Method যোগ করা
+
+`Array.prototype.last = function () { … }` লিখলে পৃষ্ঠার সব Array বদলে যায়, অন্যদের লেখা কোডেরগুলোও। পরে JavaScript-এ একই নামের Method এলে দুটির একটি আর কাজ করবে না। এর বদলে সাধারণ একটি Function লিখুন।
+
+## Iterator ও Generator
+<!-- id: iterators-and-generators; level: advanced -->
+
+Array, লেখা ও Map নিয়ে `for...of` চালানো যায়, কারণ এগুলো সবই **Iterable**। এরা একটি **Iterator** দেয়। সেটি এমন একটি Object, যার `next()` Method প্রতিবার একটি করে মান ফেরত দেয়।
+
+Iterator লেখার সবচেয়ে সহজ উপায় হলো **Generator**। এটি শুরু হয় `function*` দিয়ে। প্রতিটি `yield` একটি মান দেয়, তারপর পরের মান না চাওয়া পর্যন্ত Function-টি থেমে থাকে। অর্থাৎ মান তৈরি হয় শুধু দরকারের সময়, তাই তালিকাটি অসীমও হতে পারে।
+
+`async function*` দুটি মানের মাঝখানে অপেক্ষাও করতে পারে। এর মানগুলো পড়তে হয় `for await...of` দিয়ে।
+
+<!-- example -->
+### বাস্তব উদাহরণ: পাতায় পাতায় আসা অর্ডার
+
+```js Console
+async function* allOrders(loadPage) {
+  let page = 1;
+  while (page) {
+    const { orders, nextPage } = await loadPage(page);
+    yield* orders;
+    page = nextPage;
+  }
+}
+
+for await (const order of allOrders(loadPage)) {
+  if (order.total >= 5000) {
+    console.log(`First large order: ${order.id}`);
+    break;
+  }
+}
+```
+
+লুপটির কাছে সব অর্ডার মিলে একটিই লম্বা তালিকা, পাতার কথা সে জানেই না। `break`-এর পর বাকি পাতাগুলো আর লোড হয় না।
+
+<!-- mistake -->
+### সাধারণ ভুল: একই Generator দুবার পড়া
+
+`const ids = makeIds()` লেখার পর প্রথম `[...ids]` থেকে সব মান পাওয়া যায়, কিন্তু দ্বিতীয়বার আসে ফাঁকা Array, কারণ Generator-টি ততক্ষণে শেষ। `makeIds()` আবার চালান, অথবা মানগুলো একটি Array-তে রেখে দিন।
+
+## অনুরোধ বাতিল করা ও সীমিত রাখা
+<!-- id: cancelling-requests; level: advanced -->
+
+আপনি যে ক্রমে অনুরোধ পাঠান, সার্ভারের উত্তর সব সময় সেই ক্রমে আসে না। একে বলে **Race Condition**। এতে নতুন ফলাফলের জায়গায় পুরোনো ফলাফল দেখা যেতে পারে।
+
+এর সমাধান `AbortController`। এর `signal` দিতে হয় `fetch`-কে, আর `abort()` চালালে অনুরোধটি বাতিল হয়। `AbortSignal.timeout(5000)` এমন একটি Signal দেয়, যা পাঁচ সেকেন্ড পর নিজেই বাতিল করে।
+
+একসঙ্গে খুব বেশি অনুরোধ পাঠানোও একটি সমস্যা। `Promise.all` সবগুলোর জন্য অপেক্ষা করে, কিন্তু কোনোটিকে আটকে রাখে না। তালিকা লম্বা হলে কয়েকটি **Worker** রাখুন, যারা একটির পর একটি কাজ তুলে নেবে।
+
+<!-- example -->
+### বাস্তব উদাহরণ: শুধু শেষ খোঁজাটির ফলাফল
+
+```js Console
+let current;
+
+async function search(query) {
+  current?.abort();
+  current = new AbortController();
+
+  const address = `/api/products?q=${encodeURIComponent(query)}`;
+  const response = await fetch(address, { signal: current.signal });
+  return response.json();
+}
+```
+
+ক্রেতা প্রথমে "ba", তারপর "bag" লিখলেন। দ্বিতীয়বার Function-টি চললে প্রথম অনুরোধ বাতিল হয়। তাই "ba"-এর উত্তর দেরিতে এলেও "bag"-এর ফলাফল মুছে যায় না।
+
+<!-- mistake -->
+### সাধারণ ভুল: বাতিল করা অনুরোধকে ব্যর্থতা হিসেবে দেখানো
+
+`abort()` চালালে `fetch` একটি ত্রুটি দেয়, যার নাম `AbortError`। এটি আপনি নিজেই চেয়েছেন, তাই কোনো বার্তা দেখাবেন না: `if (error.name === "AbortError") return;`। সময় শেষ হয়ে গেলে নামটি হয় `TimeoutError`, আর সেটি ক্রেতাকে জানানো উচিত।
+
+## Proxy ও Reflect
+<!-- id: proxy-and-reflect; level: advanced -->
+
+**Proxy** একটি Object-এর সামনে দাঁড়িয়ে থাকে। কেউ কোনো Property পড়লে বা বদলালে আগে আপনার লেখা একটি Function চলে। এমন Function-কে বলে **Trap**। Property পড়ার সময় চলে `get`, আর বদলানোর সময় `set`।
+
+Proxy না থাকলে যা হতো, `Reflect` ঠিক সেটিই করে। তাই Trap সাধারণত আগে নিজের কাজ করে, তারপর একই নামের `Reflect` Method চালায়।
+
+তথ্য বদলালে পৃষ্ঠা নতুন করে আঁকতে Vue এই কৌশল ব্যবহার করে। নিজের কোডে Proxy খুব কমই লাগে, তবে এটি জানলে এমন লাইব্রেরি কীভাবে কাজ করে তা বোঝা যায়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: প্রতিটি পরিবর্তন জানায় এমন কার্ট
+
+```js Console
+function watch(target, onChange) {
+  return new Proxy(target, {
+    set(object, key, value, receiver) {
+      const worked = Reflect.set(object, key, value, receiver);
+      onChange(key, value);
+      return worked;
+    },
+  });
+}
+
+const cart = watch({ count: 0 }, (key, value) => console.log(`${key} is now ${value}`));
+cart.count += 1; // count is now 1
+```
+
+শেষ লাইনটি দেখতে সাধারণ পরিবর্তনের মতো, কিন্তু Trap সেটি ধরে ফেলে। পরিবর্তন সফল হলে `set`-কে `true` ফেরত দিতে হয়। না দিলে Module-এর ভেতরে TypeError হয়।
+
+<!-- mistake -->
+### সাধারণ ভুল: মূল Object-টি সরাসরি বদলানো
+
+যে কাজ Proxy-র ভেতর দিয়ে যায়, সে শুধু সেটিই দেখে। অন্য কোনো কোডের হাতে মূল Object-টি থাকলে এবং সেটি বদলালে কোনো Trap চলে না। Object-এর ভেতরে থাকা অন্য Object-এর বেলায়ও একই কথা, যদি না সেগুলোর জন্যও আলাদা Proxy বানান।
+
+## Memory Leak ও WeakMap
+<!-- id: memory-and-weakmap; level: advanced -->
+
+JavaScript নিজেই মেমোরি খালি করে। প্রোগ্রাম যে Object-এর কাছে আর পৌঁছাতে পারে না, **Garbage Collector** সেটি মুছে ফেলে। যে Object আর দরকার নেই, অথচ এখনো কোনো কিছু সেটিকে ধরে রেখেছে, তাকেই বলে **Memory Leak**।
+
+সাধারণ তিনটি কারণ:
+
+- এমন তালিকা বা Map, যা শুধু বড়ই হতে থাকে
+- এমন টাইমার, যা কেউ `clearInterval` দিয়ে থামায় না
+- `window` বা `document`-এর এমন Listener, যা পৃষ্ঠা থেকে সরানো কোনো অংশ এখনো ব্যবহার করে
+
+প্রথম সমস্যাটিতে **WeakMap** কাজে লাগে। এর Key হয় Object, আর WeakMap সেগুলোকে মেমোরিতে ধরে রাখে না। Key হারিয়ে গেলে তার তথ্যও চলে যায়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: পৃষ্ঠার পণ্যগুলো নিয়ে টুকে রাখা তথ্য
+
+```js Console
+const details = new WeakMap();
+
+function detailsOf(card) {
+  if (!details.has(card)) details.set(card, { openedAt: new Date(), clicks: 0 });
+  return details.get(card);
+}
+
+document.addEventListener("click", (event) => {
+  const card = event.target.closest(".product");
+  if (card) detailsOf(card).clicks += 1;
+});
+```
+
+খোঁজার ফলে কোনো পণ্যের কার্ড পৃষ্ঠা থেকে সরে গেলে সেটিকে আর কেউ ধরে রাখে না। তখন ব্রাউজার কার্ড ও তার তথ্য দুটিই মুছে ফেলতে পারে। সাধারণ Map হলে একবার দেখা দেওয়া প্রতিটি কার্ডই জমা থাকত।
+
+<!-- mistake -->
+### সাধারণ ভুল: WeakMap-কে তালিকা হিসেবে ব্যবহার করা
+
+WeakMap-এর কোনো `size` নেই, আর এর ওপর লুপও চালানো যায় না, কারণ তথ্য যেকোনো সময় মুছে যেতে পারে। লেখা বা সংখ্যাও Key হতে পারে না। এসব দরকার হলে Map ব্যবহার করুন এবং পুরোনো তথ্য নিজেই মুছুন।

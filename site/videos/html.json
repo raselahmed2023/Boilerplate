@@ -1,55 +1,21 @@
 {
-  "elements-and-attributes": {
-    "en": {"id":"vNOyRZIkC7o","title":"HTML Tags, Attributes and Elements","channel":"John Morris"},
-    "bn": {"id":"SEZ7YCF141I","title":"html bangla tutorial 7 : Tag, element & attribute","channel":"Anisul Islam"}
-  },
-  "document-structure": {
-    "en": {"id":"RdSVPIGxx3U","title":"Basic Structure for HTML Page (for beginners)","channel":"Timothy Unkert"},
-    "bn": {"id":"lJyHYXrK9Oo","title":"Lang Attribute In HTML | UTF-8 HTML | Part - 19 | [Web Ground]","channel":"Web Ground"}
-  },
-  "headings-and-text": {
-    "en": {"id":"XxZPrn1VFTc","title":"HTML Tutorial for Beginners 06 - Headings and Text","channel":"Net Ninja"},
-    "bn": {"id":"v-MCwMso0iM","title":"Bangla HTML Tutorial 6: Tag(h1-h6, p, small, bold, strong, del ) || Chapter 4 || Web Design & HTML","channel":"E-Trick"}
-  },
-  "links-and-lists": {
-    "en": {"id":"HcOzynFAq2s","title":"HTML5 Lists and Links (Beginning Website Development #2)","channel":"Code With Me"},
-    "bn": {"id":"annpbi6fPZI","title":"HTML Anchor Tag | Link Pages | Hyperlinks | HTML5 Bangla Tutorial | লিঙ্ক ট্যাগ","channel":"Programming Palli"}
-  },
-  "semantic-html": {
-    "en": {"id":"kX3TfdUqpuU","title":"Semantic HTML Tags | HTML5 Semantic Elements Tutorial","channel":"Dave Gray"},
-    "bn": {"id":"eqf4oUOaJ-c","title":"#12 Semantic Elements (HTML5) | HTML Bangla Crash Course for Everybody","channel":"bongoDev"}
-  },
-  "images-and-media": {
-    "en": {"id":"0pBAfkZMKy0","title":"How to Insert Images in HTML | An HTML5 Image Tutorial","channel":"Dave Gray"},
-    "bn": {"id":"IoB3YNT36LA","title":"html image tag bangla (img tag, img src, img alt)","channel":"Programming School BD"}
-  },
-  "tables": {
-    "en": {"id":"e23RA_Uo99o","title":"How to Create Tables in HTML | HTML5 Table Tutorial","channel":"Dave Gray"},
-    "bn": {"id":"T7fnInDOe6M","title":"HTML Bangla Tutorial-8 (Create Table)","channel":"Web School BD"}
-  },
-  "forms": {
-    "en": {"id":"fNcJuPIZ2WE","title":"Learn HTML Forms In 25 Minutes","channel":"Web Dev Simplified"},
-    "bn": {"id":"x4KAqiMSWzQ","title":"HTML Form and input fields in Bangla || HTML Series in Bangla #html #techinbengaliythtml","channel":"TechInBengaliYT"}
-  },
-  "input-types": {
-    "en": {"id":"MKSQYsLLFEo","title":"Mastering HTML Forms: A Comprehensive Guide to 18 Input Types","channel":"Code And Course"},
-    "bn": {"id":"lYth3o3OA10","title":"HTML Form Bangla Tutorial | HTML Input Type | Part - 20 | [Web Ground]","channel":"Web Ground"}
-  },
-  "native-validation": {
-    "en": {"id":"ha7dfDx1ILg","title":"Validate HTML Forms Without JavaScript | HTML5 Form Validation Explained","channel":"LearnAwesome"}
-  },
-  "accessibility": {
-    "en": {"id":"2oiBKSjOOFE","title":"The Only Accessibility Video You Will Ever Need","channel":"Web Dev Simplified"},
-    "bn": {"id":"LH4Sn9ZF-jQ","title":"web accessibility bangla crash course | how to make website accessible","channel":"Anisul Islam"}
-  },
-  "responsive-images": {
-    "en": {"id":"2QYpkrX2N48","title":"srcset and sizes attributes - [ images on the web | part one ]","channel":"Kevin Powell"}
-  },
-  "seo-meta-tags": {
-    "en": {"id":"2PrzddBU-tY","title":"HTML Tutorial - Beginner to Pro - 010 - Social Media Meta Tags - Open Graph Tags","channel":"SimorghNest"},
-    "bn": {"id":"GHpN6orIaPA","title":"HTML Meta Tags Explained | Beginner's Guide | HTML Tutorial in Bangla","channel":"Mohammad Ahmed"}
-  },
-  "details-and-summary": {
-    "en": {"id":"gPeYRBBaok0","title":"HTML5 Details and Summary Elements","channel":"Steve Griffith - Prof3ssorSt3v3"}
-  }
+  "elements-and-attributes": {"id":"vNOyRZIkC7o","title":"HTML Tags, Attributes and Elements","channel":"John Morris"},
+  "document-structure": {"id":"RdSVPIGxx3U","title":"Basic Structure for HTML Page (for beginners)","channel":"Timothy Unkert"},
+  "headings-and-text": {"id":"XxZPrn1VFTc","title":"HTML Tutorial for Beginners 06 - Headings and Text","channel":"Net Ninja"},
+  "links-and-lists": {"id":"HcOzynFAq2s","title":"HTML5 Lists and Links (Beginning Website Development #2)","channel":"Code With Me"},
+  "semantic-html": {"id":"kX3TfdUqpuU","title":"Semantic HTML Tags | HTML5 Semantic Elements Tutorial","channel":"Dave Gray"},
+  "images-and-media": {"id":"0pBAfkZMKy0","title":"How to Insert Images in HTML | An HTML5 Image Tutorial","channel":"Dave Gray"},
+  "tables": {"id":"e23RA_Uo99o","title":"How to Create Tables in HTML | HTML5 Table Tutorial","channel":"Dave Gray"},
+  "forms": {"id":"fNcJuPIZ2WE","title":"Learn HTML Forms In 25 Minutes","channel":"Web Dev Simplified"},
+  "input-types": {"id":"MKSQYsLLFEo","title":"Mastering HTML Forms: A Comprehensive Guide to 18 Input Types","channel":"Code And Course"},
+  "native-validation": {"id":"ha7dfDx1ILg","title":"Validate HTML Forms Without JavaScript | HTML5 Form Validation Explained","channel":"LearnAwesome"},
+  "accessibility": {"id":"2oiBKSjOOFE","title":"The Only Accessibility Video You Will Ever Need","channel":"Web Dev Simplified"},
+  "responsive-images": {"id":"2QYpkrX2N48","title":"srcset and sizes attributes - [ images on the web | part one ]","channel":"Kevin Powell"},
+  "seo-meta-tags": {"id":"OmDrOSTxVJo","title":"How To Write SEO Optimized Website Titles and Meta Descriptions","channel":"Chris Palmer SEO"},
+  "details-and-summary": {"id":"gPeYRBBaok0","title":"HTML5 Details and Summary Elements","channel":"Steve Griffith - Prof3ssorSt3v3"},
+  "dialog-and-popover": {"id":"6LM3no92t7k","title":"Interactive pop-ups using dialog element and popover attribute","channel":"Chrome for Developers"},
+  "aria-widgets": {"id":"fI9VM5zzpu8","title":"Create Accessible Tabs with HTML, CSS & JS","channel":"Kevin Powell"},
+  "custom-elements": {"id":"2I7uX8m0Ta0","title":"Learn Web Components In 25 Minutes","channel":"Web Dev Simplified"},
+  "structured-data": {"id":"bUwmHX_EPmw","title":"Structured data for developers","channel":"Chrome for Developers"},
+  "resource-loading": {"id":"OKi3MX5N2mU","title":"Script tags using async or defer","channel":"Steve Griffith - Prof3ssorSt3v3"}
 }

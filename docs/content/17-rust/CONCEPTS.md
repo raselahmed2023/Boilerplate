@@ -8,6 +8,8 @@ Rust programs are as fast as programs in C, and the compiler finds many mistakes
 **Beginner:** [Cargo and Crates](#cargo-and-crates) · [Variables and Mutability](#variables-and-mutability) · [Data Types](#data-types) · [Functions and Expressions](#functions-and-expressions) · [Ownership](#ownership) · [Borrowing and References](#borrowing-and-references) · [Strings](#strings) · [Structs and Methods](#structs-and-methods) · [Enums and match](#enums-and-match) · [Vectors and Maps](#vectors-and-maps)
 
 **Intermediate:** [Option and Result](#option-and-result) · [Handling Errors](#handling-errors) · [Traits and Generics](#traits-and-generics) · [Closures and Iterators](#closures-and-iterators) · [Lifetimes](#lifetimes) · [Modules and Visibility](#modules-and-visibility) · [Testing](#testing) · [Threads and Shared Data](#threads-and-shared-data)
+
+**Advanced:** [Smart Pointers](#smart-pointers) · [Trait Objects](#trait-objects) · [Channels](#channels) · [Macros](#macros) · [Async and Futures](#async-and-futures) · [Unsafe Rust](#unsafe-rust)
 <!-- /contents -->
 
 ## Cargo and Crates
@@ -543,3 +545,239 @@ if coach.lock().unwrap().book(seat, ticket).is_err() {
 ### Common mistake: keeping the lock while you do slow work
 
 All other threads wait as long as you hold it. Take what you need, let the lock go, and then write the file or send the message.
+
+## Smart Pointers
+<!-- id: smart-pointers; level: advanced -->
+
+A **smart pointer** holds the address of a value and also takes care of it. These three are for code that runs in one thread:
+
+| Type | What it does | When you use it |
+|---|---|---|
+| `Box<T>` | Has one owner, and keeps the value on the **heap**, the memory for values of any size | For a type that contains itself, or a `dyn` trait |
+| `Rc<T>` | Has several owners, and frees the value after the last one | For data that several parts of a program read |
+| `RefCell<T>` | Lets you change a value through a `&`, and checks the borrowing rules while the program runs | Inside an `Rc`, if the data also changes |
+
+Try an ordinary value or a reference first. Between threads, `Arc` and `Mutex` do the work of `Rc` and `RefCell`.
+
+<!-- example -->
+### Real-world example: two screens, one number
+
+```rust Playground
+use std::cell::RefCell;
+use std::rc::Rc;
+
+struct Screen {
+    free: Rc<RefCell<u32>>,
+}
+
+let free = Rc::new(RefCell::new(40));
+let entrance = Screen { free: Rc::clone(&free) };
+let counter = Screen { free: Rc::clone(&free) };
+
+*counter.free.borrow_mut() -= 1;
+println!("{}", entrance.free.borrow()); // 39
+```
+
+Both screens own the same number. `Rc::clone` copies only the pointer and counts one more owner. `borrow_mut` lets you change the number until the end of that line.
+
+<!-- mistake -->
+### Common mistake: borrowing a `RefCell` twice
+
+If a `borrow()` is still in use when you call `borrow_mut()`, the compiler says nothing, but the running program stops with `RefCell already borrowed`. Keep every borrow short, for example in curly brackets of its own. Don't call other functions while you hold one.
+
+## Trait Objects
+<!-- id: trait-objects; level: advanced -->
+
+A function can accept every type that has a certain trait. There are two ways to write this:
+
+| | Generics: `&impl Discount` | Trait object: `&dyn Discount` |
+|---|---|---|
+| The right method is chosen | While compiling | While the program runs |
+| The compiler makes | One version for each type | One version for all types |
+| One list can hold | One type | Different types |
+
+A `&dyn Discount` consists of two addresses. One leads to the value, and the other to its **vtable**, a table with the methods of its type. So each call takes a small detour.
+
+Generics are the usual choice. Take `dyn` if a list mixes types, or if only the running program knows which type it gets.
+
+<!-- example -->
+### Real-world example: different discounts in one list
+
+```rust Playground
+trait Discount {
+    fn apply(&self, fare: u32) -> u32;
+}
+
+struct Student { percent: u32 }
+struct EidOffer { taka: u32 }
+
+impl Discount for Student {
+    fn apply(&self, fare: u32) -> u32 { fare - fare * self.percent / 100 }
+}
+
+impl Discount for EidOffer {
+    fn apply(&self, fare: u32) -> u32 { fare.saturating_sub(self.taka) }
+}
+
+let discounts: Vec<Box<dyn Discount>> =
+    vec![Box::new(Student { percent: 10 }), Box::new(EidOffer { taka: 100 })];
+let fare = discounts.iter().fold(850, |fare, discount| discount.apply(fare));
+println!("৳{fare}"); // ৳665
+```
+
+Two structs can have different sizes, but every `Box<dyn Discount>` has the same size. So they fit into one list. `fold` passes the fare from one discount to the next.
+
+<!-- mistake -->
+### Common mistake: a method that returns `Self`
+
+With `fn copy(&self) -> Self;` in the trait, the compiler says that `Discount` is `not dyn compatible`. A trait object hides its type, so nobody knows how large the result would be. Generic methods cause the same error. Add `where Self: Sized` to such a method. The trait then works with `dyn` again, only without this method.
+
+## Channels
+<!-- id: channels; level: advanced -->
+
+A **channel** carries values from one thread to another. Rust's own channels are in `std::sync::mpsc`. The name means "multiple producer, single consumer": many threads may send, and one receives.
+
+- `send` gives the value away. The sender can't use it any more, so nobody needs a lock.
+- `recv` waits for the next value. A `for` loop over the receiver does the same, and ends when the last sender is gone.
+- `mpsc::channel()` stores as many values as you send. With `mpsc::sync_channel(100)`, a sender has to wait while 100 values are still unread. So a fast sender can't fill the memory.
+
+Use a channel to hand over work or results. Use a `Mutex` if several threads work on the same data.
+
+<!-- example -->
+### Real-world example: only one thread writes
+
+```rust Playground
+use std::sync::mpsc;
+use std::thread;
+
+let (sender, receiver) = mpsc::channel();
+
+for counter in 1..=2 {
+    let sender = sender.clone();
+    thread::spawn(move || {
+        sender.send(format!("Counter {counter} sold a seat")).unwrap();
+    });
+}
+drop(sender);
+
+for line in receiver {
+    println!("{line}"); // or write it to a file
+}
+```
+
+Each counter has a sender of its own. Only one place writes the lines, so they never get mixed up. Their order can change from run to run.
+
+<!-- mistake -->
+### Common mistake: a sender that nobody drops
+
+Without `drop(sender)`, the first sender still exists after both counters have finished. The loop then waits for ever, and you see no error. The program only seems to hang. Drop the first sender, or give it to the last thread.
+
+## Macros
+<!-- id: macros; level: advanced -->
+
+A **macro** writes code for you while the program is compiled. You call it with `!`, as in `println!` or `vec!`. With `macro_rules!`, you write your own. Like `match`, it has a pattern on the left, and on the right the code that takes its place:
+
+| In the pattern | What it accepts |
+|---|---|
+| `$fare:expr` | An expression, such as `850 + 50` |
+| `$name:ident` | A name, such as `Business` |
+| `$kind:ty` | A type, such as `u32` |
+| `$( … ),*` | Any number of these, with commas between them |
+
+Unlike a function, a macro takes any number of values, and it can write whole structs and `impl` blocks. If a function is enough, write a function. It's easier to read, and its error messages are clearer.
+
+<!-- example -->
+### Real-world example: a short way to list fares
+
+```rust Playground
+macro_rules! fares {
+    ($($route:expr => $taka:expr),* $(,)?) => {
+        std::collections::BTreeMap::from([$(($route, $taka)),*])
+    };
+}
+
+let fares = fares! {
+    "Khulna" => 850,
+    "Sylhet" => 700,
+};
+println!("{}", fares["Sylhet"]); // 700
+```
+
+The left side finds every pair, and the right side writes `("Khulna", 850)` and so on. `$(,)?` allows a comma after the last pair. The full path `std::collections::BTreeMap` works in every file, also without a `use` line.
+
+<!-- mistake -->
+### Common mistake: writing an input twice
+
+A macro copies code, not results. With `($value:expr) => { $value + $value }`, the call `double!(next_ticket())` takes two tickets. Save the value first with `let value = $value;`, and then use `value`.
+
+## Async and Futures
+<!-- id: async-and-futures; level: advanced -->
+
+If you call an `async fn`, nothing happens yet. You get a **future**, a value that describes the work. A Promise in JavaScript starts at once, but a future runs only when something **polls** it, that is, asks it to go on. It answers in one of two ways:
+
+- `Poll::Ready(value)`: the work is finished.
+- `Poll::Pending`: it has to wait, for example for the network. It will call its **waker** when it can go on.
+
+`.await` polls another future and waits for its value. The outermost future is polled by a **runtime**, which sleeps until a waker calls. Rust's standard library has no runtime, so most projects use the crate Tokio. This way, a few threads can look after thousands of connections that mostly wait.
+
+<!-- example -->
+### Real-world example: calling isn't running
+
+```rust Playground
+async fn fare(seat: &str) -> u32 {
+    println!("Looking up {seat}");
+    850
+}
+
+let work = fare("C2"); // prints nothing
+println!("Nothing has happened yet");
+println!("৳{}", block_on(work)); // now it runs
+```
+
+`block_on` polls one future until it's finished. A runtime brings such a function. With Tokio, you usually write `#[tokio::main]` above `async fn main()`, and then `fare("C2").await`.
+
+<!-- mistake -->
+### Common mistake: blocking the thread
+
+`std::thread::sleep` or a long calculation in an `async fn` doesn't let go of the thread. All other futures on that thread stand still. In Tokio, write `tokio::time::sleep(…).await`, and hand long calculations to `tokio::task::spawn_blocking`.
+
+## Unsafe Rust
+<!-- id: unsafe-rust; level: advanced -->
+
+The compiler can't check everything, for example an address that comes from a library in C. With `unsafe`, you take over this check yourself. It allows five things:
+
+- reading or writing through a **raw pointer** (`*const T` or `*mut T`), an address without any guarantee
+- calling a function that is marked `unsafe`
+- using a `static mut` variable
+- reading a field of a `union`
+- implementing an `unsafe` trait, such as `Send`
+
+Everything else stays switched on: the types, the borrow checker and the check of `list[i]`.
+
+Keep the block small, and put a safe function around it that checks all conditions. A `// SAFETY:` comment says why the block is right.
+
+<!-- example -->
+### Real-world example: changing two parts of one list
+
+```rust Playground
+fn split(seats: &mut [u32], middle: usize) -> (&mut [u32], &mut [u32]) {
+    let length = seats.len();
+    assert!(middle <= length);
+    let start = seats.as_mut_ptr();
+
+    // SAFETY: both parts lie inside the slice, and they don't overlap
+    unsafe {
+        (
+            std::slice::from_raw_parts_mut(start, middle),
+            std::slice::from_raw_parts_mut(start.add(middle), length - middle),
+        )
+    }
+}
+```
+
+The borrow checker doesn't see that the two parts are separate, so it refuses two `&mut` to the same list. Here, `assert!` makes sure of it, and callers don't need `unsafe`. The standard library already has this function: `split_at_mut`.
+
+<!-- mistake -->
+### Common mistake: trusting it because it works
+
+If an `unsafe` block breaks a rule, that is **undefined behavior**. The program may work today, and damage data after the next change or in the `--release` version. Normal tests often miss this. `cargo +nightly miri test` runs them with Miri, a tool that finds many of these mistakes.

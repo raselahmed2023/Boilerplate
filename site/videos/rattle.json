@@ -1,35 +1,16 @@
 {
-  "crate-structure": {
-    "en": {"id":"8N_-d0idz3I","title":"Unboxing Rust Crates, Packages, Modules & Workspaces","channel":"Code to the Moon"}
-  },
-  "rust-like-syntax": {
-    "en": {"id":"5C_HPTJg5ek","title":"Rust in 100 Seconds","channel":"Fireship"}
-  },
-  "borrow-checker": {
-    "en": {"id":"lQ7XF-6HYGc","title":"Rust Ownership and Borrowing","channel":"Doug Milford"}
-  },
-  "linear-drop-copy": {
-    "en": {"id":"49QvM4pTeDY","title":"Ryan Orendorff & Daniel Hensley - Introduction to Linear Type Systems and Linear Haskell - λC 2018","channel":"LambdaConf"}
-  },
-  "unproved-vs-verified": {
-    "en": {"id":"cpc9TVT_IFg","title":"How Amazon Proves Critical Rust Code Works","channel":"Let's Get Rusty"}
-  },
-  "function-contracts": {
-    "en": {"id":"4Qyu8uBrRUs","title":"Preconditions, Postconditions, Invariants: How They Help Write Robust Programs - Andrzej Krzemieński","channel":"CppNow"}
-  },
-  "antt-specifications": {
-    "en": {"id":"BPt987BRdDw","title":"Safer Rust: Program Verification with Creusot","channel":"Berlin Functional Programming Group"}
-  },
-  "antt-proofs-and-tactics": {
-    "en": {"id":"POHVMMG7pqE","title":"10 minute Lean tutorial : proving logical propositions","channel":"Xena Project"}
-  },
-  "proof-obligations": {
-    "en": {"id":"ZZTk-zS4ZCY","title":"Verus - Verified Rust for low-level systems code by Andrea Lattuada - Rust Zürisee June 2023","channel":"Rust Programming Language"}
-  },
-  "verified-unsafe": {
-    "en": {"id":"fmtykJT1acM","title":"Ensuring Rust Safety: Strategies for Managing Unsafe Rust - Celina Val","channel":"Rust Nation UK"}
-  },
-  "trait-laws-and-named-impls": {
-    "en": {"id":"P82dqVrS8ik","title":"Idris: verifying a monoid","channel":"Brian McKenna"}
-  }
+  "crate-structure": {"id":"8N_-d0idz3I","title":"Unboxing Rust Crates, Packages, Modules & Workspaces","channel":"Code to the Moon"},
+  "rust-like-syntax": {"id":"5C_HPTJg5ek","title":"Rust in 100 Seconds","channel":"Fireship"},
+  "borrow-checker": {"id":"lQ7XF-6HYGc","title":"Rust Ownership and Borrowing","channel":"Doug Milford"},
+  "linear-drop-copy": {"id":"49QvM4pTeDY","title":"Ryan Orendorff & Daniel Hensley - Introduction to Linear Type Systems and Linear Haskell - λC 2018","channel":"LambdaConf"},
+  "unproved-vs-verified": {"id":"cpc9TVT_IFg","title":"How Amazon Proves Critical Rust Code Works","channel":"Let's Get Rusty"},
+  "function-contracts": {"id":"-RpADLwlhjk","title":"Design by Contract vs. Defensive Programming - When To Use Them","channel":"Codemanship"},
+  "antt-specifications": {"id":"HOl11mP4V68","title":"Specifications in Action - The Chunker","channel":"Verification Corner"},
+  "antt-proofs-and-tactics": {"id":"POHVMMG7pqE","title":"10 minute Lean tutorial : proving logical propositions","channel":"Xena Project"},
+  "proof-obligations": {"id":"XKukRpMhKIE","title":"First Dafny Program and Cases where Verification Fails","channel":"Jan Oliver Ringert"},
+  "verified-unsafe": {"id":"fmtykJT1acM","title":"Ensuring Rust Safety: Strategies for Managing Unsafe Rust - Celina Val","channel":"Rust Nation UK"},
+  "trait-laws-and-named-impls": {"id":"P82dqVrS8ik","title":"Idris: verifying a monoid","channel":"Brian McKenna"},
+  "invariants-and-models": {"id":"mEtR4YGMRPY","title":"Representation Invariants | OCaml Programming | Chapter 6 Video 9","channel":"Michael Ryan Clarkson"},
+  "loop-invariants": {"id":"J0FGb6PyO_k","title":"Basics of specification and verification: Lecture 1, loop invariants","channel":"Verification Corner"},
+  "termination": {"id":"kbJO-U9Wp-s","title":"Loop termination","channel":"Verification Corner"}
 }

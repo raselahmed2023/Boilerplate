@@ -8,6 +8,8 @@ Git আপনার প্রকল্পের প্রতিটি সংস�
 **প্রাথমিক স্তর:** [Working Tree, Staging ও Commit](#working-tree-staging-ও-commit) · [মূল কমান্ডগুলো](#মূল-কমান্ডগুলো) · [Branch ও Merge](#branch-ও-merge) · [Conventional Commits](#conventional-commits) · [Pull Request ও Code Review](#pull-request-ও-code-review)
 
 **মধ্যম স্তর:** [Merge Conflict মেটানো](#merge-conflict-মেটানো) · [merge বনাম rebase](#merge-বনাম-rebase) · [stash](#stash) · [reset বনাম revert](#reset-বনাম-revert) · [GitHub Actions দিয়ে CI](#github-actions-দিয়ে-ci)
+
+**উচ্চতর স্তর:** [Git-এর ভেতরের কথা](#git-এর-ভেতরের-কথা) · [Interactive Rebase](#interactive-rebase) · [Cherry-pick](#cherry-pick) · [reflog ও হারানো Commit উদ্ধার](#reflog-ও-হারানো-commit-উদ্ধার) · [bisect](#bisect)
 <!-- /contents -->
 
 ## Working Tree, Staging ও Commit
@@ -320,3 +322,201 @@ jobs:
 ### সাধারণ ভুল: Workflow ফাইলে গোপন Key লিখে রাখা
 
 Repository যে দেখতে পায়, সে-ই তা পড়তে পারে। Key রাখুন সেটিং-এর **Secrets and variables** অংশে, আর ব্যবহার করুন `${{ secrets.NAME }}` লিখে। সেই সঙ্গে `permissions` ঠিক করে দিন, যাতে Job প্রয়োজনের বেশি কিছু করতে না পারে।
+
+## Git-এর ভেতরের কথা
+<!-- id: git-internals; level: advanced -->
+
+Git আসলে **Object**-এর ছোট একটি ডেটাবেজ। প্রতিটি Object-এর id হিসাব করা হয় তার ভেতরের তথ্য থেকে। তাই তথ্য একই হলে id-ও সব সময় একই হয়।
+
+| Object | যা থাকে |
+|---|---|
+| **Blob** | একটি ফাইলের ভেতরের লেখা, ফাইলের নাম ছাড়া |
+| **Tree** | একটি ফোল্ডার: নামের তালিকা, সঙ্গে Blob ও অন্য Tree-র id |
+| **Commit** | একটি Tree-র id, আগের Commit, লেখক, তারিখ ও বার্তা |
+
+**Ref** হলো একটি id-র ডাকনাম। `main` Branch-ও একটি Ref, যা তার সবশেষ Commit-কে দেখায়। নতুন Commit হলেই সেটি সামনে এগিয়ে যায়। আর `HEAD` সাধারণত দেখায়, আপনি এখন কোন Branch-এ আছেন।
+
+এ থেকে অনেক কিছু পরিষ্কার হয়। Branch তৈরিতে প্রায় কোনো খরচ নেই, কারণ সেটি শুধু একটি নাম। আর কোনো Commit বদলালে তার id-ও বদলাতে বাধ্য।
+
+<!-- example -->
+### বাস্তব উদাহরণ: Commit থেকে ফাইল পর্যন্ত পৌঁছানো
+
+```bash Terminal
+git cat-file -p HEAD
+# tree 26fa17f1b4972697c72339693df6805b8ca9fff7
+# parent a78d83bd59099bef29fdb25620d465d1bcf69674
+# author Nusrat Jahan <nusrat@example.com> 1798283308 +0600
+# committer Nusrat Jahan <nusrat@example.com> 1798283308 +0600
+#
+# fix: raise delivery charge to 70 taka
+
+git cat-file -p "HEAD^{tree}"
+# 100644 blob 51b5181f9ca402b90e387db2fcea1eba733b7eb7	README.md
+# 040000 tree 11781e6d64231b3764acb8fa41da8c64750a8195	src
+
+git cat-file -p HEAD:src/delivery.js
+# export const DELIVERY_CHARGE = 70;
+```
+
+`-p` একটি Object-কে পড়ার মতো করে দেখায়। Commit থেকে পাওয়া যায় Tree, Tree থেকে `src`, আর সেই ফোল্ডার থেকে ফাইলটি। এই Commit-এ `README.md` বদলায়নি, তাই তার Blob আগেরটিই আছে। Git সেটি একবারই জমা রেখেছে।
+
+<!-- mistake -->
+### সাধারণ ভুল: Commit-এ শুধু পরিবর্তনটুকু থাকে ভাবা
+
+প্রতিটি Commit থেকে পুরো প্রকল্পেই পৌঁছানো যায়। কী বদলেছে, `git show` তা বের করে আগের Commit-এর সঙ্গে মিলিয়ে। তাই ফাইল থেকে একটি পাসওয়ার্ড মুছে ফেললেও পুরোনো Blob থেকে যায়, আর পুরোনো Commit ধরে সেখানে পৌঁছানোও যায়।
+
+## Interactive Rebase
+<!-- id: interactive-rebase; level: advanced -->
+
+কাজ করতে করতে `typo` বা `try again`-এর মতো Commit জমে যায়। **Interactive Rebase** দিয়ে যাচাইয়ের আগে সেগুলো গুছিয়ে নেওয়া যায়। `git rebase -i main` চালালে এডিটরে আপনার Commit-গুলোর তালিকা খোলে, সবচেয়ে পুরোনোটি সবার ওপরে। লাইনের শুরুর শব্দটি বদলে দিতে হয়:
+
+| শব্দ | Commit-এর কী হয় |
+|---|---|
+| `pick` | যেমন আছে তেমনই থাকে |
+| `reword` | নতুন বার্তা পায় |
+| `squash` | ওপরের Commit-এর সঙ্গে মিশে যায়, দুটির জন্য একটি বার্তা লিখতে হয় |
+| `fixup` | ওপরের Commit-এর সঙ্গে মিশে যায়, নিজের বার্তা বাদ পড়ে |
+| `drop` | মুছে যায় |
+
+লাইন ওপরে-নিচে সরিয়ে Commit-এর ক্রমও বদলানো যায়। তালিকাটি সংরক্ষণ করে বন্ধ করলে Git বদলানো Commit-গুলো নতুন id দিয়ে আবার লেখে। তাই যে Branch আর কেউ ব্যবহার করে না, শুধু সেখানেই এটি করুন।
+
+<!-- example -->
+### বাস্তব উদাহরণ: যে বানান ভুল যাচাইকারীর চোখেই পড়বে না
+
+```bash Terminal
+git log --oneline main..
+# 0064b2b typo
+# 913c622 test: cover free delivery
+# 128b940 feat: make delivery free from 3000 taka
+
+git rebase -i main
+# In the editor, move the last line up and change its first word:
+# pick 128b940 feat: make delivery free from 3000 taka
+# fixup 0064b2b typo
+# pick 913c622 test: cover free delivery
+
+git log --oneline main..
+# 71ab2ed test: cover free delivery
+# 6b23a68 feat: make delivery free from 3000 taka
+
+git push --force-with-lease
+```
+
+বানান ভুলটি এখন প্রথম Commit-এর ভেতরেই ঠিক হয়ে গেছে, আর যাচাইকারী দেখবেন পরিষ্কার দুটি ধাপ। একটি সহজ পথও আছে: সংশোধনটি `git commit --fixup 128b940` দিয়ে Commit করুন। এরপর `git rebase -i --autosquash main` চালালে সেটি নিজে থেকেই ঠিক জায়গায় বসে যায়।
+
+<!-- mistake -->
+### সাধারণ ভুল: Commit যেমন আছে তেমন রাখতে তার লাইন মুছে ফেলা
+
+তালিকায় যে Commit-এর লাইন নেই, সেটি `drop` লেখার মতোই মুছে যায়। তাই লাইনটির শুরুতে `pick` রেখে দিন। মাঝপথে সব গুলিয়ে গেলে `git rebase --abort` চালান, তাহলে শুরুর অবস্থায় ফিরে যাবেন।
+
+## Cherry-pick
+<!-- id: cherry-pick; level: advanced -->
+
+আপনি যে Branch-এ আছেন, `git cherry-pick <id>` সেখানে অন্য একটি Commit-এর পরিবর্তন কপি করে আনে। কপিটি নিজস্ব id-সহ নতুন একটি Commit, আর মূলটি নিজের জায়গাতেই থাকে।
+
+একটি Commit দরকার, কিন্তু তার Branch-এর বাকিটা নয়, এমন সময়ে এটি কাজে লাগে:
+
+- ক্রেতারা যে সংস্করণ ব্যবহার করছেন তাতে একটি সংশোধন দিতে হবে, কিন্তু `main`-এর অসমাপ্ত সুবিধাগুলো নয়।
+- ভুল করে অন্য Branch-এ Commit করে ফেলেছেন।
+
+পরিবর্তনটি না মিললে Conflict হয়। Merge-এর মতোই তা মেটান, `git add` চালান, তারপর `git cherry-pick --continue`। `git cherry-pick --abort` দিয়ে আগের অবস্থায় ফেরা যায়। `-x` দিলে মূল Commit-এর id-ও বার্তায় লেখা থাকে।
+
+<!-- example -->
+### বাস্তব উদাহরণ: চালু সংস্করণের জন্য একটি সংশোধন
+
+```bash Terminal
+git log --oneline main
+# 423a7e7 feat: add a ribbon
+# 5ceb553 fix: charge 120 taka outside Dhaka
+# 435888b feat: offer gift wrap
+# 82999d2 feat: add delivery charge
+
+git switch release/1.4
+git cherry-pick -x 5ceb553
+git log --oneline
+# 66801c1 fix: charge 120 taka outside Dhaka
+# 82999d2 feat: add delivery charge
+```
+
+এখন `release/1.4`-এ সঠিক খরচটি আছে, কিন্তু উপহারের মোড়ক বা ফিতা কোনোটিই আসেনি। Push করার আগে পরীক্ষাগুলো চালিয়ে নিন, কারণ সংশোধনটির এমন কিছু লাগতে পারে যা শুধু `main`-এ আছে।
+
+<!-- mistake -->
+### সাধারণ ভুল: Merge না করে একটি একটি করে অনেক Commit আনা
+
+Git-এর কাছে কপি ও মূলটি আলাদা Commit। তাই ইতিহাসে একই পরিবর্তন দুবার দেখা যায়, আর পরে ওই লাইনগুলোতে কাজ করলে Conflict হতে পারে। Branch-এর সবকিছুই দরকার হলে Merge করুন।
+
+## reflog ও হারানো Commit উদ্ধার
+<!-- id: reflog-and-recovery; level: advanced -->
+
+কোনো Branch থেকে একটি Commit-এ আর পৌঁছানো না গেলেও Git সেটি সঙ্গে সঙ্গে মুছে ফেলে না। শুধু তার id জানা দরকার, আর সেটি থাকে **Reflog**-এ। এটি একটি দিনলিপির মতো। Commit, Branch বদল, Reset বা Rebase, `HEAD` যতবার সরে ততবার Git এতে লিখে রাখে। এক ধাপ আগে `HEAD` যেখানে ছিল, তা হলো `HEAD@{1}`।
+
+| যা ঘটেছে | যেভাবে ফিরবেন |
+|---|---|
+| `git reset --hard` বেশি পেছনে নিয়ে গেছে | `git reset --hard "HEAD@{1}"` |
+| একটি Branch মুছে গেছে | `git branch <name> <id>` |
+| Rebase করে সব এলোমেলো হয়ে গেছে | `git reset --hard "<branch>@{1}"` |
+
+`--hard` দিলে Commit না করা পরিবর্তনও মুছে যায়, তাই আগে `git status` দেখে নিন। হারানো Commit Git সাধারণত অন্তত ৩০ দিন রেখে দেয়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: মুছে ফেলা Branch ফিরিয়ে আনা
+
+```bash Terminal
+git branch -D feat/discount
+# Deleted branch feat/discount (was 9fd788b).
+
+git reflog -4
+# 58fd49e HEAD@{0}: checkout: moving from feat/discount to main
+# 9fd788b HEAD@{1}: commit: feat: limit the discount to 500 taka
+# ce1a08e HEAD@{2}: commit: feat: add discount code
+# 58fd49e HEAD@{3}: checkout: moving from main to feat/discount
+
+git branch feat/discount 9fd788b
+git log --oneline feat/discount
+# 9fd788b feat: limit the discount to 500 taka
+# ce1a08e feat: add discount code
+# 58fd49e feat: add delivery charge
+```
+
+সবশেষ Commit-টি পেলেই চলে, কারণ আগের সবগুলোতে সেটি ধরেই পৌঁছানো যায়। id লেখা বার্তাটি টার্মিনাল থেকে হারিয়ে গেলেও Reflog-এ তা পাওয়া যাবে।
+
+<!-- mistake -->
+### সাধারণ ভুল: অন্য কম্পিউটারে খোঁজা
+
+Reflog শুধু Repository-র একটি কপির নিজস্ব। Git এটি Push করে না, আর নতুন Clone-এ এর শুরুই হয় Clone করার মুহূর্ত থেকে। তাই যে কম্পিউটারে Commit-টি করা হয়েছিল, সেখানেই খুঁজুন। যে পরিবর্তন কখনো Commit করা হয়নি, তা Reflog-এও নেই।
+
+## bisect
+<!-- id: bisect; level: advanced -->
+
+গত মাসে যা ঠিকঠাক চলত, আজ তা নষ্ট, আর এর মধ্যে হয়েছে ৩৯টি Commit। কোনটিতে সমস্যা শুরু, তা খুঁজে দেয় `git bisect`। আপনি একটি খারাপ ও একটি ভালো সংস্করণের নাম বলে দেন। Git মাঝামাঝি একটি Commit-এ যায়, আর আপনি জানান সেটি ভালো না খারাপ। প্রতিটি উত্তরে বাকিগুলোর প্রায় অর্ধেক বাদ পড়ে। একে বলে **Binary Search**। তাই ৩৯টি Commit-এর জন্য প্রায় ছয়টি পরীক্ষা লাগে, আর ১০০০টির জন্য প্রায় দশটি।
+
+- `git bisect good` ও `git bisect bad` দিয়ে নিজে উত্তর দেওয়া যায়।
+- `git bisect run <command>` দিলে উত্তর দেয় একটি কমান্ড। কমান্ডটি সফল হলে Commit-টি ভালো।
+- `git bisect reset` আপনাকে নিজের Branch-এ ফিরিয়ে আনে।
+
+<!-- example -->
+### বাস্তব উদাহরণ: বিনা খরচের ডেলিভারি নষ্ট হলো কোথায়?
+
+৳৩০০০ থেকে ডেলিভারি বিনা খরচে হওয়ার কথা, অথচ ঠিক ৳৩০০০-এর অর্ডারে একজন ক্রেতাকে খরচ দিতে হয়েছে। আগে এমন একটি পরীক্ষা লিখুন যাতে ভুলটি ধরা পড়ে, তবে সেটি Commit করবেন না। নতুন ফাইল বলে Git এক Commit থেকে অন্যটিতে গেলেও সেটি ফোল্ডারেই থেকে যায়:
+
+```bash Terminal
+git status --short
+# ?? tests/limit.test.js
+
+git bisect start
+git bisect bad
+git bisect good v1.3
+git bisect run npm test
+# 3491d47dd702da29d1605f17ba88ea6d5806192f is the first bad commit
+# ...
+#     refactor: tidy the delivery rules
+
+git bisect reset
+```
+
+কোড গোছাতে গিয়ে কেউ `>=` বদলে `>` লিখে ফেলেছিলেন। Commit ছোট হলে এখানে সুবিধা হয়, কারণ যেটি পাওয়া গেল তাতে পড়ার মতো কোড থাকে অল্প।
+
+<!-- mistake -->
+### সাধারণ ভুল: অচল Commit-কে খারাপ বলে ধরা
+
+পুরোনো কোনো Commit-এ প্রোগ্রাম যদি চালুই না হয়, সেখানেও `npm test` ব্যর্থ হয়, আর bisect ভুল Commit-কে দায়ী করে। নিজে উত্তর দিলে সেখানে `git bisect skip` লিখুন। `run` ব্যবহার করলে এমন একটি ছোট স্ক্রিপ্ট দিন, যা ওই Commit-এ 125 কোড দিয়ে শেষ হয়। এই কোডের মানে "পরীক্ষা করা সম্ভব নয়"।

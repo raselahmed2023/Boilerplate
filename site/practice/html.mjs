@@ -239,4 +239,89 @@ export default {
       why: ["It works with a mouse, touch and the keyboard, all without JavaScript.", "মাউস, স্পর্শ ও কিবোর্ড, সবভাবেই এটি কাজ করে। এর জন্য কোনো JavaScript লাগে না।"],
     },
   ],
+  "dialog-and-popover": [
+    {
+      q: ["A question has to be answered before the customer can go on. How do you open the `<dialog>`?", "ক্রেতাকে একটি প্রশ্নের উত্তর দিয়েই সামনে এগোতে হবে। `<dialog>` কীভাবে খুলবেন?"],
+      a: ["`dialog.showModal()`", "`dialog.show()`", "`<dialog open>`"],
+      why: ["Only `showModal()` blocks the page behind the window. With the other two, customers can click past the question.", "শুধু `showModal()` পেছনের পৃষ্ঠা আটকে রাখে। বাকি দুটিতে ক্রেতা প্রশ্নটি এড়িয়ে অন্য কোথাও ক্লিক করতে পারেন।"],
+    },
+    {
+      q: ["`<button popovertarget=\"sizes\">Sizes</button>` Which element does this button open?", "`<button popovertarget=\"sizes\">Sizes</button>` এই বোতামে কোন Element খুলবে?"],
+      a: ["`<div id=\"sizes\" popover>`", "`<div class=\"sizes\" popover>`", "`<div popover=\"sizes\">`"],
+      why: ["`popovertarget` contains the `id` of the element, and that element needs the attribute `popover`. No JavaScript is needed.", "`popovertarget`-এ থাকে Element-টির `id`, আর সেই Element-এ `popover` Attribute লাগে। JavaScript লাগে না।"],
+    },
+    {
+      q: ["A `<form method=\"dialog\">` contains `<button value=\"yes\">`. What happens after a click on it?", "`<form method=\"dialog\">`-এর ভেতরে আছে `<button value=\"yes\">`। সেটিতে ক্লিক করলে কী হয়?"],
+      a: [["The dialog closes, and `returnValue` is `yes`", "জানালা বন্ধ হয়, আর `returnValue` হয় `yes`"], ["The browser sends `yes` to the server and waits", "ব্রাউজার সার্ভারে `yes` পাঠিয়ে অপেক্ষা করে"], ["The page loads again with `?value=yes` at the end", "ঠিকানায় `?value=yes` নিয়ে পৃষ্ঠাটি আবার লোড হয়"]],
+      why: ["With `method=\"dialog\"`, nothing is sent. Your code reads the answer in the `close` event.", "`method=\"dialog\"` থাকলে কিছুই পাঠানো হয় না। `close` Event-এ আপনার কোড উত্তরটি পড়ে নেয়।"],
+    },
+  ],
+  "aria-widgets": [
+    {
+      q: ["A group has five tabs, and the third one is chosen. How many of them can you reach with the Tab key?", "একটি দলে পাঁচটি ট্যাব আছে, তৃতীয়টি বাছাই করা। Tab চেপে এর কয়টিতে পৌঁছানো যাবে?"],
+      a: [["One, the chosen tab", "একটিতে, যেটি বাছাই করা"], ["Five, one after another", "পাঁচটিতে, একটির পর একটি"], ["None, only by mouse", "একটিতেও না, শুধু মাউসে"]],
+      why: ["The others have `tabindex=\"-1\"`, and the arrow keys move between them. So keyboard users need only one step to pass the whole group.", "বাকিগুলোতে `tabindex=\"-1\"` থাকে, আর তীরচিহ্ন চেপে সেগুলোতে যেতে হয়। তাই কিবোর্ড ব্যবহারকারী এক ধাপেই পুরো দলটি পার হতে পারেন।"],
+    },
+    {
+      q: ["The customer opens another tab, but a screen reader still announces the first one as selected. What did the code forget?", "ক্রেতা অন্য একটি ট্যাব খুললেন, কিন্তু স্ক্রিন রিডার এখনো প্রথমটিকেই বাছাই করা বলছে। কোডে কী বাদ পড়েছে?"],
+      a: [["To change `aria-selected`", "`aria-selected` বদলানো"], ["To add `role=\"tab\"`", "`role=\"tab\"` যোগ করা"], ["To change `aria-label`", "`aria-label` বদলানো"]],
+      why: ["ARIA only says what you write. Your JavaScript must change the state at every step.", "আপনি যা লেখেন, ARIA শুধু সেটুকুই জানায়। প্রতিবার State বদলাতে হয় আপনার JavaScript-কেই।"],
+    },
+    {
+      q: ["After a click, \"Added to cart\" appears at the top of the page. How does a screen reader user hear it?", "ক্লিকের পর পৃষ্ঠার ওপরে \"কার্টে যোগ হয়েছে\" লেখা আসে। স্ক্রিন রিডার ব্যবহারকারী তা শুনবেন কীভাবে?"],
+      a: [["The text is in an element with `role=\"status\"`", "লেখাটি থাকবে `role=\"status\"` দেওয়া Element-এ"], ["The text is in an element with `role=\"tabpanel\"`", "লেখাটি থাকবে `role=\"tabpanel\"` দেওয়া Element-এ"], ["The text is in an element with `tabindex=\"-1\"`", "লেখাটি থাকবে `tabindex=\"-1\"` দেওয়া Element-এ"]],
+      why: ["This makes it a live region. The empty element should be on the page from the start, and only its text changes.", "তখন এটি একটি Live Region হয়। ফাঁকা Element-টি শুরু থেকেই পৃষ্ঠায় রাখুন, পরে শুধু এর লেখা বদলান।"],
+    },
+  ],
+  "custom-elements": [
+    {
+      q: ["Which name can you use for your own element?", "নিজের Element-এর জন্য কোন নামটি ব্যবহার করা যাবে?"],
+      a: ["`<stock-note>`", "`<stocknote>`", "`<StockNote>`"],
+      why: ["The name needs a hyphen and small letters. HTML itself never uses a new name with a hyphen, so the two can't clash.", "নামে হাইফেন থাকতে হবে, আর অক্ষরগুলো হবে ছোট হাতের। HTML নিজে নতুন কোনো নামে হাইফেন ব্যবহার করে না, তাই নাম মিলে যাওয়ার ভয় নেই।"],
+    },
+    {
+      q: ["The page has the rule `p { color: red; }`. What happens to a `<p>` in the Shadow DOM of a card?", "পৃষ্ঠায় `p { color: red; }` নিয়মটি আছে। কার্ডের Shadow DOM-এর ভেতরের `<p>`-এর কী হবে?"],
+      a: [["The rule doesn't reach it", "নিয়মটি সেখানে পৌঁছায় না"], ["It turns red like the others", "সেটিও অন্যগুলোর মতো লাল হয়"], ["It disappears from the card", "সেটি কার্ড থেকে মিলিয়ে যায়"]],
+      why: ["Selectors of the page stop at the Shadow DOM. Only inherited values and CSS Variables come in.", "পৃষ্ঠার Selector Shadow DOM-এর সীমানায় থেমে যায়। ভেতরে আসে শুধু উত্তরাধিকার সূত্রে পাওয়া মান ও CSS Variable।"],
+    },
+    {
+      q: ["`<product-card>Coasters</product-card>` The card has a Shadow DOM, but the word \"Coasters\" doesn't appear. What is missing in it?", "`<product-card>Coasters</product-card>` লেখা আছে। কার্ডটির Shadow DOM আছে, কিন্তু \"Coasters\" শব্দটি দেখা যাচ্ছে না। ভেতরে কী বাদ পড়েছে?"],
+      a: ["`<slot></slot>`", "`<template></template>`", "`<p></p>`"],
+      why: ["The slot marks the place for the content that is written between the tags on the page.", "পৃষ্ঠায় Tag দুটির মাঝে যা লেখা হয়, তা কোথায় বসবে সেটি জানায় `<slot>`।"],
+    },
+  ],
+  "structured-data": [
+    {
+      q: ["How do you write a price of ৳1,200 in JSON-LD?", "JSON-LD-তে ৳1,200 দাম কীভাবে লিখবেন?"],
+      a: ["`\"price\": \"1200\", \"priceCurrency\": \"BDT\"`", "`\"price\": \"৳1,200\", \"currency\": \"Taka\"`", "`\"price\": \"1,200 BDT\"`"],
+      why: ["The price is a plain number, and the currency has a place of its own, with its three-letter code.", "দাম হবে শুধু সংখ্যা। মুদ্রার জন্য আলাদা জায়গা আছে, সেখানে তিন অক্ষরের কোড লিখতে হয়।"],
+    },
+    {
+      q: ["The JSON-LD says 4.9 stars, but the page shows no reviews. What is the danger?", "JSON-LD-তে ৪.৯ তারকা লেখা, কিন্তু পৃষ্ঠায় কোনো মতামত নেই। এতে ঝুঁকি কী?"],
+      a: [["Google may stop showing rich results", "Google হয়তো আর Rich Result দেখাবে না"], ["The browser shows an error to customers", "ব্রাউজার ক্রেতাকে ত্রুটি দেখাবে"], ["The page takes much longer to open", "পৃষ্ঠা খুলতে অনেক বেশি সময় লাগবে"]],
+      why: ["Structured data must describe what visitors can see, and ratings must come from real customers.", "পাঠক যা দেখতে পান, Structured Data-তে শুধু তা-ই থাকার কথা। আর রেটিং আসতে হবে আসল ক্রেতাদের কাছ থেকে।"],
+    },
+    {
+      q: ["What does the browser do with `<script type=\"application/ld+json\">`?", "`<script type=\"application/ld+json\">` পেলে ব্রাউজার কী করে?"],
+      a: [["It neither runs nor shows it", "চালায়ও না, দেখায়ও না"], ["It runs it as JavaScript", "JavaScript হিসেবে চালায়"], ["It shows it below the page", "পৃষ্ঠার নিচে দেখায়"]],
+      why: ["The type isn't a script type that the browser knows, so it leaves the text alone. Search engines read it.", "ব্রাউজার এই ধরনটিকে চালানোর মতো Script হিসেবে চেনে না, তাই লেখাটি যেমন আছে তেমনই থাকে। সার্চ ইঞ্জিন সেটি পড়ে।"],
+    },
+  ],
+  "resource-loading": [
+    {
+      q: ["`<head>` contains `<script src=\"cart.js\"></script>`, and the code can't find any button. What is the best fix?", "`<head>`-এ আছে `<script src=\"cart.js\"></script>`, আর কোডটি কোনো বোতাম খুঁজে পাচ্ছে না। সবচেয়ে ভালো সমাধান কোনটি?"],
+      a: [["Add `defer`", "`defer` যোগ করা"], ["Add `async`", "`async` যোগ করা"], ["Add `preload`", "`preload` যোগ করা"]],
+      why: ["With `defer`, the script runs after all the HTML has been read. With `async`, it may still run too early.", "`defer` দিলে পুরো HTML পড়ার পর Script চলে। `async` দিলে সেটি তখনো আগেভাগে চলে যেতে পারে।"],
+    },
+    {
+      q: ["`a.js` and `b.js` both have `async`. Which one runs first?", "`a.js` ও `b.js` দুটিতেই `async` আছে। কোনটি আগে চলবে?"],
+      a: [["The one that arrives first", "যেটি আগে এসে পৌঁছাবে"], ["The one that is written first", "যেটি আগে লেখা আছে"], ["The one that is smaller", "যেটি আকারে ছোট"]],
+      why: ["`async` keeps no order. If `b.js` needs `a.js`, use `defer` for both.", "`async` কোনো ক্রম মানে না। `b.js`-এর যদি `a.js` লাগে, দুটিতেই `defer` দিন।"],
+    },
+    {
+      q: ["Which picture on a product page should get `loading=\"lazy\"`?", "পণ্যের পৃষ্ঠার কোন ছবিতে `loading=\"lazy\"` দেওয়া উচিত?"],
+      a: [["The photos next to the reviews far below", "অনেক নিচে মতামতের পাশের ছবিগুলোতে"], ["The large product photo at the very top", "একেবারে ওপরে পণ্যের বড় ছবিটিতে"], ["Every picture, because it saves data", "সব ছবিতে, কারণ এতে ডেটা বাঁচে"]],
+      why: ["Pictures that are visible at once should load at once. The others can wait until the visitor comes near them.", "যে ছবি শুরুতেই দেখা যায়, তা শুরুতেই লোড হওয়া দরকার। বাকিগুলো পাঠক কাছাকাছি আসা পর্যন্ত অপেক্ষা করতে পারে।"],
+    },
+  ],
 };

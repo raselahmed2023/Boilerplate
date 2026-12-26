@@ -120,4 +120,54 @@ export default {
       a: ["I read it from right to left. `typeof STATUS_LABELS` is the type of an object that already exists, and `keyof` takes its property names. The result is a union of all names in that object, and it stays correct when I add a new one.", "ডান দিক থেকে বাঁ দিকে পড়ব। `typeof STATUS_LABELS` হলো আগে থেকে থাকা একটি Object-এর Type, আর `keyof` তার Property-গুলোর নাম নেয়। ফলে ওই Object-এর সব নামের একটি Union পাওয়া যায়, নতুন নাম যোগ করলেও যা ঠিক থাকে।"],
     },
   ],
+  "mapped-types": [
+    {
+      q: ["What is a mapped type?", "Mapped Type কী?"],
+      a: ["It makes a new object type by going through the property names of another one. I write `[K in keyof T]`, then the type that each property should have. I can also make the properties optional or read-only. `Partial` and `Readonly` are built like this, so I use mapped types often without writing one.", "এটি একটি Type-এর Property-গুলোর নাম ধরে ধরে নতুন Object Type তৈরি করে। আমি লিখি `[K in keyof T]`, তারপর প্রতিটি Property-র Type কী হবে তা। Property-গুলো ঐচ্ছিক করা বা বদলানো বন্ধ করাও যায়। `Partial` ও `Readonly` এভাবেই তৈরি, তাই নিজে না লিখলেও আমি প্রায়ই Mapped Type ব্যবহার করি।"],
+    },
+    {
+      q: ["What can you do with `as` inside a mapped type?", "Mapped Type-এর ভেতরে `as` দিয়ে কী করা যায়?"],
+      a: ["I can give each property a new name, for example `onName` and `onPhone` from `name` and `phone`, with a template literal type. I can also leave properties out: if the new name is `never`, the property disappears. This `as` belongs to the mapped type. It has nothing to do with `as` after a value.", "প্রতিটি Property-র নতুন নাম দেওয়া যায়। যেমন Template Literal Type দিয়ে `name` ও `phone` থেকে `onName` ও `onPhone`। Property বাদও দেওয়া যায়: নতুন নাম `never` হলে সেটি আর থাকে না। এই `as` Mapped Type-এরই অংশ। মানের পরে যে `as` লেখা হয়, তার সঙ্গে এর কোনো সম্পর্ক নেই।"],
+    },
+  ],
+  "conditional-types": [
+    {
+      q: ["Explain `infer` with an example.", "একটি উদাহরণ দিয়ে `infer` বুঝিয়ে বলুন।"],
+      a: ["`infer` stands in a conditional type and gives a name to a part of the type that I check. In `T extends Promise<infer Value> ? Value : T`, I ask whether `T` is a Promise. If it is, `Value` is the type inside, and I get that as the result. If not, `T` stays as it is.", "`infer` থাকে Conditional Type-এর ভেতরে, আর যে Type যাচাই করছি তার একটি অংশের নাম দেয়। `T extends Promise<infer Value> ? Value : T` লিখে জানতে চাই, `T` একটি Promise কি না। হলে তার ভেতরের Type-টির নাম হয় `Value`, আর ফলাফল হিসেবে সেটিই পাই। না হলে `T` যেমন ছিল তেমনই থাকে।"],
+    },
+    {
+      q: ["What happens when you give a union to a conditional type?", "Conditional Type-এ একটি Union দিলে কী হয়?"],
+      a: ["TypeScript splits the union, checks each member on its own and joins the results. This is useful for removing members, as `Exclude` does. But it can surprise me: `T extends string ? true : false` gives `boolean` for `string | number`. If I want to check the union as a whole, I put both sides in square brackets.", "TypeScript Union-টি ভেঙে প্রতিটি সদস্য আলাদা করে যাচাই করে, তারপর ফলাফলগুলো জুড়ে দেয়। সদস্য বাদ দিতে এটি কাজে লাগে, যেমনটি `Exclude` করে। তবে মাঝে মাঝে অবাক হতে হয়: `string | number` দিলে `T extends string ? true : false` থেকে আসে `boolean`। পুরো Union একসঙ্গে যাচাই করতে চাইলে দুই পাশে `[ ]` বন্ধনী দিই।"],
+    },
+  ],
+  "template-literal-types": [
+    {
+      q: ["What is a template literal type, and where is it useful?", "Template Literal Type কী, আর কোথায় কাজে লাগে?"],
+      a: ["It is a type for texts that follow a pattern. I write it with backticks, as in JavaScript, but the parts are types. From two products and three sizes, TypeScript makes the six allowed stock codes. I use it for event names, stock codes or addresses of pages. A spelling mistake then shows up while I type.", "যেসব লেখা একটি নির্দিষ্ট ছাঁচ মেনে চলে, এটি সেগুলোর Type। JavaScript-এর মতোই Backtick দিয়ে লিখি, তবে অংশগুলো হয় Type। দুটি পণ্য ও তিনটি মাপ থেকে TypeScript মজুতের ছয়টি সঠিক কোড তৈরি করে। ঘটনার নাম, মজুতের কোড বা পৃষ্ঠার ঠিকানার জন্য এটি ব্যবহার করি। তখন লেখার সময়ই বানান ভুল ধরা পড়ে।"],
+    },
+    {
+      q: ["What are the limits of template literal types?", "Template Literal Type-এর সীমাবদ্ধতা কী?"],
+      a: ["They check only what TypeScript can see in my code. A text from a form is just a `string`, so I still have to check it while the program runs. The number of combinations is another limit. Several long unions together can give so many texts that TypeScript reports an error. I keep the unions small.", "TypeScript আমার কোডে যা দেখতে পায়, এগুলো শুধু সেটুকুই যাচাই করে। ফর্ম থেকে আসা লেখা শুধু একটি `string`, তাই প্রোগ্রাম চলার সময় সেটি আলাদা করে যাচাই করতে হয়। আরেকটি সীমা হলো মিলের সংখ্যা। কয়েকটি বড় Union একসঙ্গে জুড়লে এত লেখা তৈরি হয় যে TypeScript ত্রুটি দেখায়। তাই Union ছোট রাখি।"],
+    },
+  ],
+  "branded-types": [
+    {
+      q: ["What problem do branded types solve?", "Branded Type কোন সমস্যার সমাধান করে?"],
+      a: ["TypeScript looks at what a type contains, not at its name. So a user id and an order id are the same for it if both are a `string`. I could swap them in a call and see no error. With a brand, each id has its own mark in the type, and TypeScript refuses the wrong one.", "TypeScript নাম দেখে না, দেখে Type-এর ভেতরে কী আছে। তাই ব্যবহারকারীর id ও অর্ডারের id দুটিই `string` হলে তার কাছে এগুলো একই জিনিস। Function চালানোর সময় দুটি উল্টে দিলেও কোনো ত্রুটি দেখা যেত না। Brand দিলে প্রতিটি id-র Type-এ আলাদা চিহ্ন থাকে, আর TypeScript ভুলটি নেয় না।"],
+    },
+    {
+      q: ["Does a brand slow the program down or change the data?", "Brand দিলে কি প্রোগ্রাম ধীর হয়, বা তথ্য বদলে যায়?"],
+      a: ["No. The brand exists only in the type, and all types are removed before the code runs. The value is still a normal text, so I can save it or put it into JSON as before. The only real code is the function that checks the text once and returns it with `as OrderId`.", "না। Brand শুধু Type-এর ভেতরে থাকে, আর কোড চালানোর আগেই সব Type সরিয়ে ফেলা হয়। মানটি সাধারণ লেখাই থাকে, তাই আগের মতোই জমা রাখা বা JSON-এ লেখা যায়। আসল কোড বলতে শুধু সেই Function, যা লেখাটি একবার যাচাই করে `as OrderId` দিয়ে ফেরত দেয়।"],
+    },
+  ],
+  satisfies: [
+    {
+      q: ["How does `satisfies` differ from a type annotation?", "Type Annotation-এর সঙ্গে `satisfies`-এর পার্থক্য কী?"],
+      a: ["Both check the value. With an annotation, the variable then has the type that I wrote, and details are lost, such as the exact names in a `Record<string, Area>`. With `satisfies`, the value keeps its own type. I use `satisfies` for fixed settings, and an annotation when the value may change later.", "দুটিই মান যাচাই করে। Annotation দিলে এরপর Variable-টির Type হয় আমি যা লিখেছি তা-ই, আর কিছু তথ্য হারিয়ে যায়। যেমন `Record<string, Area>` লিখলে হুবহু নামগুলো আর জানা থাকে না। `satisfies` দিলে মানটির নিজের Type থাকে। নির্দিষ্ট সেটিংয়ের জন্য `satisfies` লিখি, আর মান পরে বদলাতে পারলে Annotation।"],
+    },
+    {
+      q: ["Why is `as` more dangerous than `satisfies`?", "`satisfies`-এর চেয়ে `as` বেশি বিপজ্জনক কেন?"],
+      a: ["With `as`, I tell TypeScript what to believe. It accepts an object even if a required property is missing, and the program fails later. `satisfies` really compares the value with the type and reports what is missing or misspelled. I use `as` only right after my own check, for example when I create a branded id.", "`as` লিখে আমি TypeScript-কে বলে দিই কী বিশ্বাস করতে হবে। দরকারি একটি Property না থাকলেও সে Object-টি মেনে নেয়, আর সমস্যা হয় পরে। `satisfies` সত্যিই মানটিকে Type-এর সঙ্গে মেলায়, আর কী বাদ পড়েছে বা কোন বানান ভুল তা জানায়। `as` লিখি শুধু নিজে যাচাই করার ঠিক পরে, যেমন Brand দেওয়া id তৈরির সময়।"],
+    },
+  ],
 };

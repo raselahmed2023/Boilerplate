@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <style>
+    dialog::backdrop { background: rgb(0 0 0 / 60%); }
+  </style>
+</head>
+<body>
+  <!-- A popover needs no JavaScript. Click anywhere else to close it -->
+  <button type="button" popovertarget="delivery">Delivery cost</button>
+  <div id="delivery" popover>Inside Dhaka ৳60, outside Dhaka ৳120</div>
+
+  <button type="button" id="cancel">Cancel order 1042</button>
+  <p id="result">The order is on its way.</p>
+
+  <dialog aria-labelledby="question">
+    <h2 id="question">Cancel this order?</h2>
+    <form method="dialog">
+      <button value="keep">Keep it</button>
+      <button value="cancel">Cancel the order</button>
+    </form>
+  </dialog>
+
+  <script>
+    const dialog = document.querySelector("dialog");
+
+    document.querySelector("#cancel").addEventListener("click", () => {
+      dialog.returnValue = ""; // Forget the last answer
+      dialog.showModal();
+    });
+
+    // Runs for both buttons, and also after Esc
+    dialog.addEventListener("close", () => {
+      const cancelled = dialog.returnValue === "cancel";
+      document.querySelector("#result").textContent = cancelled ? "The order is cancelled." : "Nothing changed.";
+    });
+  </script>
+</body>
+</html>

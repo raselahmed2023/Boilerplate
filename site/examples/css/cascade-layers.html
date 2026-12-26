@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <style>
+    /* The first line sets the order: shop wins over library */
+    @layer library, shop;
+
+    @layer shop {
+      button { padding: 0.5rem 1rem; border: 0; background: darkgreen; color: white; }
+
+      /* As if the shop layer had no rules for these buttons */
+      .calendar button { all: revert-layer; }
+
+      .note { color: darkgreen !important; }
+    }
+
+    /* Comes later and is more specific, but its layer is weaker */
+    @layer library {
+      body button { background: khaki; color: black; }
+
+      /* With !important, the order of the layers is reversed */
+      .note { color: crimson !important; }
+    }
+  </style>
+</head>
+<body>
+  <p><button type="button">Order: the shop's look</button></p>
+
+  <div class="calendar">
+    <p>Delivery day:</p>
+    <button type="button">Sat</button>
+    <button type="button">Sun</button>
+    <button type="button">Mon: the library's look</button>
+  </div>
+
+  <p class="note">Two important rules: the earlier layer wins, so I am red.</p>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <style>
+    /* Each place where a card can sit is a container */
+    .place { container: card / inline-size; margin-bottom: 1rem; }
+    .narrow { width: 150px; }
+    .drag { width: 220px; max-width: 100%; overflow: auto; resize: horizontal; }
+
+    .card { display: grid; gap: 0.5rem; padding: 0.75rem; background: #e8f3ee; }
+    .photo { min-height: 60px; background: seagreen; }
+
+    /* Asks for the width of the place, not of the screen */
+    @container card (min-width: 260px) {
+      .card { grid-template-columns: 90px 1fr; background: #fff3dc; }
+    }
+  </style>
+</head>
+<body>
+  <div class="place">
+    <div class="card"><div class="photo"></div><div>Tote bag in the wide main column</div></div>
+  </div>
+  <div class="place narrow">
+    <div class="card"><div class="photo"></div><div>Tote bag in a sidebar</div></div>
+  </div>
+  <div class="place drag">
+    <div class="card"><div class="photo"></div><div>Drag my lower right corner</div></div>
+  </div>
+</body>
+</html>

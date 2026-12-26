@@ -23,7 +23,7 @@ In every project, do the same four things:
 
 1. **Run it.** Follow "How to run" in the project's `README.md`.
 2. **Follow the code.** The same file has a short list: "Read the code in this order".
-3. **Read the concepts.** Start with the beginner topics in `CONCEPTS.md`.
+3. **Read the concepts.** Start with the beginner topics in `CONCEPTS.md`, then take the intermediate ones. Leave the advanced topics until you have built something of your own.
 4. **Change something.** "Try it" suggests a few small experiments.
 
 If you meet a word you don't know, look it up in the [glossary](GLOSSARY.md).

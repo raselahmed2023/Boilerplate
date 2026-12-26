@@ -8,6 +8,8 @@ Rattle is a research language from Anthropic. It looks like Rust, but you can al
 **Beginner:** [Crate Structure](#crate-structure) · [Rust-like Syntax](#rust-like-syntax) · [Borrow Checker](#borrow-checker) · [Linear, Drop and Copy Types](#linear-drop-and-copy-types) · [--unproved Mode vs Verified Builds](#--unproved-mode-vs-verified-builds)
 
 **Intermediate:** [Function Contracts](#function-contracts) · [AnTT Specifications](#antt-specifications) · [AnTT Proofs and Tactics](#antt-proofs-and-tactics) · [Proof Obligations](#proof-obligations) · [Verified unsafe Blocks](#verified-unsafe-blocks) · [Trait Laws and Named Impls](#trait-laws-and-named-impls)
+
+**Advanced:** [Invariants and Models](#invariants-and-models) · [Loop Invariants](#loop-invariants) · [Termination](#termination)
 <!-- /contents -->
 
 ## Crate Structure
@@ -317,3 +319,137 @@ pub trait DeliveryRate {
 ### Common mistake: writing a law that nobody uses
 
 Each law is work for everyone who implements the trait. Add one only if other code needs it. Here `grand_total` does: it proves that the sum fits because no charge is above 200.
+
+## Invariants and Models
+<!-- id: invariants-and-models; level: advanced -->
+
+Functions have contracts, and types can make promises too. There are two kinds:
+
+| | What it says | How you write it |
+|---|---|---|
+| **Invariant** | A fact that is true for every value of the type | A `ghost` field inside the type |
+| **Model** | What contracts see in place of the fields | An `impl Model` for the type |
+
+**Ghost** means that something exists only for proofs. It isn't part of the finished program.
+
+Code that creates or changes a value has to prove the invariant. Code that receives a value can rely on it. A model hides the inside of a type: contracts speak of a number or a list, and you can still change the fields later.
+
+<!-- example -->
+### Real-world example: earrings and bags
+
+Bags are sold one by one. The model of `Stock` says that contracts see it as a number, the one in its field `units`:
+
+```rattle src/lib.rt
+impl Model for Stock {
+    ghost Value = { ℕ };
+    ghost Stock = { λ units. units };
+}
+```
+
+`λ units. units` is like `|units| units` in Rust. Because of it, `reserve` can promise `self.new + quantity ≡ self.old`.
+
+Earrings are sold only in pairs, so they need an invariant. This sketch follows an example in Rattle's guide. It isn't part of the crate, and it hasn't been compiled:
+
+```rattle Sketch, not compiled
+#[derive(Drop)]
+pub struct Earrings {
+    count: u32,
+    ghost in_pairs: { count % 2 ≡ 0 },
+}
+```
+
+A method that adds only one earring can't prove `in_pairs`, so the verified build fails.
+
+<!-- mistake -->
+### Common mistake: the same `requires` in every function
+
+If five functions need an even number, you could write `requires` five times, and every caller would have to prove it again and again. As an invariant, you write it once. But put only facts there that are always true. "At least one pair is left" isn't one of them.
+
+## Loop Invariants
+<!-- id: loop-invariants; level: advanced -->
+
+A list can have any length, so a proof can't go through a loop round by round. Instead, you name a fact that stays true the whole time, the **loop invariant**. Then there are three things to prove:
+
+1. It's true before the first round.
+2. If it's true before a round, it's also true after that round.
+3. When the loop is over, it leads to what the function promises.
+
+In Rattle, the invariant isn't in the code. It's in `proofs/Invariants.antt`, under the name of the loop's variable. There, `now` holds all values at the start of a round, and `total-iterator` is the part of the list that is still to come.
+
+<!-- example -->
+### Real-world example: counting the large orders
+
+Our crate has no loop. This sketch follows the example `count_above` in Rattle's reference, with other names. It hasn't been compiled:
+
+```rattle Sketch, not compiled
+#[total]
+fn count_large(totals: &[u32], limit: u32) -> usize
+    ensures { result ≡ specs.above limit totals.now }
+{
+    let mut count = 0;
+    for &total in totals {
+        if total > limit {
+            count += 1;
+        }
+    }
+    count
+}
+```
+
+```antt Sketch, not compiled
+loop-total = λ now.
+    (now.count + above now.limit now.total-iterator ≡ above now.limit now.totals.now)
+    × (now.count + length now.total-iterator ≤ length now.totals.now);
+```
+
+`above` counts the numbers in a list that are larger than a limit, and `×` means "and". The first line says: what is counted so far, plus the large orders still to come, gives the final answer. At the end nothing is left, so `count` is the answer. The second line shows that `count += 1` fits into its type.
+
+<!-- mistake -->
+### Common mistake: an invariant that is true but too weak
+
+`now.count ≤ length now.totals.now` is true in every round. But it doesn't say which orders were counted, so `ensures` doesn't follow from it. Ask yourself what the invariant says at the very end, when nothing is left.
+
+## Termination
+<!-- id: termination; level: advanced -->
+
+**Termination** means that a function comes to an end. In Rattle, that is a promise of its own. `ensures` only says what is true *if* the function returns.
+
+`#[total]` adds this promise to one function, and `#![total]` to a whole crate, as in ours:
+
+```rattle src/lib.rt
+//! A shop's order totals and stock. All amounts are in whole taka.
+#![total]
+```
+
+A `for` loop over a list needs no help, because each round leaves one item fewer. For a `while` loop, you name a **measure**: a number in `ℕ` that gets smaller in every round. Such a number can't shrink for ever, so the loop has to end. A function that calls itself needs a similar number, its size.
+
+<!-- example -->
+### Real-world example: shoes for every pair
+
+This sketch follows the tested example `double` in Rattle's repository. It isn't part of our crate, and it hasn't been compiled:
+
+```rattle Sketch, not compiled
+#[total]
+pub fn shoes(pairs: u8) -> u16
+    ensures { result ≡ 2 * pairs }
+{
+    let (mut left, mut sum) = (pairs, 0);
+    while left > 0 {
+        left -= 1;
+        sum += 2;
+    }
+    sum
+}
+```
+
+```antt Sketch, not compiled
+loop-left = λ now. now.sum + 2 * now.left ≡ 2 * now.args.pairs;
+loop-left-measure = λ now. now.left;
+```
+
+The first line is a loop invariant, as in the lesson before, and the second one is the measure. `left` loses 1 in every round, and the loop stops at 0. Without `left -= 1`, the measure would stay the same, and the proof would fail.
+
+<!-- mistake -->
+### Common mistake: trusting `ensures` alone
+
+A function that contains only `loop {}` never returns. So it can promise any result, even `result ≡ 1000`, and nobody can show that it's wrong. If callers need an answer, the function also has to be `#[total]`.

@@ -110,4 +110,34 @@ export default {
       a: ["It adds the price and the charge, and it has to prove that the sum fits into `u32`. It works with every rate, so it can't know the exact charge. But the law says that no charge is above 200, and with a limit on the price that's enough.", "এটি দাম ও খরচ যোগ করে, আর যোগফল যে `u32`-এর সীমার মধ্যে থাকে তা প্রমাণ করতে হয়। এটি সব ধরনের খরচের নিয়ম নিয়ে কাজ করে, তাই ঠিক কত খরচ তা জানে না। কিন্তু Law বলে, কোনো খরচ ২০০-এর বেশি নয়। দামেরও একটি সীমা থাকায় এটুকুই যথেষ্ট।"],
     },
   ],
+  "invariants-and-models": [
+    {
+      q: ["What is the invariant of a type, and what is it good for?", "একটি Type-এর Invariant কী, আর এটি কী কাজে লাগে?"],
+      a: ["It's a fact that is true for every value of the type, for example that the number of earrings is even. In Rattle, I write it as a `ghost` field. Whoever creates or changes the value proves it. Everyone else can rely on it, so I don't have to repeat the same `requires` in many functions.", "এটি এমন একটি কথা, যা ওই Type-এর প্রতিটি মানের জন্য সত্য, যেমন কানের দুলের সংখ্যা জোড়। Rattle-এ আমি তা `ghost` Field হিসেবে লিখি। যে কোড মান তৈরি করে বা বদলায়, প্রমাণের দায়িত্ব তার। বাকি সবাই এর ওপর ভরসা করতে পারে, তাই অনেক Function-এ একই `requires` বারবার লিখতে হয় না।"],
+    },
+    {
+      q: ["What is a model, and why don't contracts speak of the fields directly?", "Model কী, আর Contract সরাসরি Field-গুলোর কথা বলে না কেন?"],
+      a: ["A model is the mathematical value that stands for a type in contracts. A `Stock` appears as a number there, although it's a struct in the code. If contracts used the fields, every caller would depend on them. With a model, I can change the inside of the type later, and the promises to the callers stay the same.", "Contract-এ একটি Type-এর জায়গায় যে গাণিতিক মান বসে, সেটিই তার Model। কোডে `Stock` একটি Struct, কিন্তু Contract-এ সেটি একটি সংখ্যা। Contract সরাসরি Field ব্যবহার করলে যারা Type-টি ব্যবহার করে, তারা সবাই সেই Field-গুলোর ওপর নির্ভর করত। Model থাকলে পরে Type-এর ভেতরটা বদলানো যায়, অথচ প্রতিশ্রুতি একই থাকে।"],
+    },
+  ],
+  "loop-invariants": [
+    {
+      q: ["What is a loop invariant, and what do you have to prove about it?", "Loop Invariant কী, আর এটি নিয়ে কী কী প্রমাণ করতে হয়?"],
+      a: ["It's a fact that is true at the start of every round of a loop. I prove three things: it's true before the first round, each round keeps it true, and at the end it leads to the promise of the function. It works like a proof by induction in mathematics, so it covers any number of rounds.", "এটি এমন একটি কথা, যা লুপের প্রতিটি ধাপের শুরুতে সত্য। আমি তিনটি জিনিস প্রমাণ করি: প্রথম ধাপের আগে এটি সত্য, প্রতিটি ধাপের পরেও সত্য থাকে, আর শেষে এটি থেকেই Function-এর প্রতিশ্রুতি পাওয়া যায়। এটি গণিতের আরোহ পদ্ধতির (Induction) মতো কাজ করে, তাই ধাপ যত খুশি হতে পারে।"],
+    },
+    {
+      q: ["How do you find a good loop invariant?", "ভালো একটি Loop Invariant কীভাবে খুঁজে বের করবেন?"],
+      a: ["I look at the end first and ask what I need there. Then I describe the middle: what is done already, together with what is still left, gives the whole. For a counter, that is the number so far plus the large orders in the rest of the list. If a proof fails, a fact is usually missing, for example that a number fits into its type.", "আগে শেষটা দেখি এবং ভাবি, সেখানে আমার কী দরকার। তারপর মাঝের অবস্থাটা বর্ণনা করি: যতটুকু হয়েছে আর যতটুকু বাকি, দুটি মিলে পুরোটা হয়। গোনার বেলায় সেটি হলো এ পর্যন্ত পাওয়া সংখ্যা আর তালিকার বাকি অংশের বড় অর্ডার। প্রমাণ না হলে সাধারণত কোনো তথ্য বাদ পড়ে, যেমন সংখ্যাটি যে তার Type-এর সীমার মধ্যে থাকে।"],
+    },
+  ],
+  "termination": [
+    {
+      q: ["What is the difference between partial and total correctness?", "Partial Correctness ও Total Correctness-এর মধ্যে পার্থক্য কী?"],
+      a: ["Partial correctness means that the result is right if the function returns. Total correctness means that it also really returns. In Rattle, `ensures` alone gives me the first one. With `#[total]`, I also get the second one, and the function can't panic either. The difference matters, because a function that hangs never gives a wrong result.", "Partial Correctness মানে, Function শেষ হলে ফলাফল ঠিক। Total Correctness মানে, Function-টি সত্যিই শেষও হয়। Rattle-এ শুধু `ensures` থেকে প্রথমটি পাই। `#[total]` থাকলে দ্বিতীয়টিও পাই, আর তখন Function Panic-ও করতে পারে না। পার্থক্যটি জরুরি, কারণ যে Function আটকে থাকে, সে কখনো ভুল ফলাফল দেয় না।"],
+    },
+    {
+      q: ["How do you prove that a `while` loop ends?", "একটি `while` লুপ যে থামবে, তা কীভাবে প্রমাণ করবেন?"],
+      a: ["I name a measure, a natural number that gets smaller in every round. For a loop that walks through a list, that is the length of the list minus the index. Natural numbers have nothing below zero, so only a limited number of rounds is possible. If no such number exists, that is often a sign of a mistake in the loop.", "আমি একটি Measure ঠিক করি, অর্থাৎ এমন একটি স্বাভাবিক সংখ্যা যা প্রতি ধাপে ছোট হয়। লুপটি একটি তালিকা ধরে এগোলে সেটি হলো তালিকার দৈর্ঘ্য থেকে Index বাদ দিলে যা থাকে। স্বাভাবিক সংখ্যা শূন্যের নিচে নামে না, তাই ধাপের সংখ্যা সীমিত। এমন সংখ্যা খুঁজে না পেলে অনেক সময় বুঝতে হবে, লুপেই ভুল আছে।"],
+    },
+  ],
 };

@@ -9,6 +9,9 @@
  */
 export const REPOSITORY = "https://github.com/raselahmed2023/Boilerplate";
 
+// The levels of the lessons, from easy to hard.
+export const LEVELS = ["beginner", "intermediate", "advanced"];
+
 const both = (text) => ({ en: text, bn: text });
 
 export const STEPS = [

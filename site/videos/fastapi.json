@@ -1,39 +1,14 @@
 {
-  "app-and-apirouter": {
-    "en": {"id":"NkgIHa6KtHg","title":"Python FastAPI Tutorial (Part 8): Routers - Organizing Routes into Modules with APIRouter","channel":"Corey Schafer"}
-  },
-  "path-query-body": {
-    "en": {"id":"sB1tHCVjUZA","title":"Accessing And Using Path and Query Parameters in FastAPI.","channel":"Ssali Jonathan"}
-  },
-  "status-codes": {
-    "en": {"id":"iUwvGvShySI","title":"Most useful HTTP status codes for API responses","channel":"QA Unlocked"},
-    "bn": {"id":"ayaxkQP5pbw","title":"REST API 101 | A Beginner Friendly Course to Learn REST API in Bangla","channel":"Stack Learner"}
-  },
-  "response-models": {
-    "en": {"id":"9GHxnttXxrA","title":"Python FastAPI Tutorial (Part 4): Pydantic Schemas - Request and Response Validation","channel":"Corey Schafer"}
-  },
-  "swagger-docs": {
-    "en": {"id":"7eCdONqaHDc","title":"API Documentation With Swagger And Redoc - FastAPI Beyond CRUD (Part 21)","channel":"Ssali Jonathan"}
-  },
-  "environment-config": {
-    "en": {"id":"TI1jU2YbIPA","title":"How to work with Environment variables and Configuration Files in FastAPI","channel":"ProgrammingKnowledge"}
-  },
-  "pydantic-validation": {
-    "en": {"id":"QM98ehowhsQ","title":"Pydantic Tutorial EP2 - Field Validators","channel":"James Clare"}
-  },
-  "dependency-injection": {
-    "en": {"id":"f270BoTicMA","title":"Dependency Injection Explained Like You’re 5 (with FastAPI Examples)","channel":"Eric Roby"}
-  },
-  "async-def-vs-def": {
-    "en": {"id":"2JPDt-Jp6fM","title":"Python FastAPI Tutorial (Part 7): Sync vs Async - Converting Your App to Asynchronous","channel":"Corey Schafer"}
-  },
-  "exception-handlers": {
-    "en": {"id":"jYbNq6QAQNI","title":"Error Handling (How to create Custom Error Handlers and Exceptions) - FastAPI Beyond CRUD (Part 16)","channel":"Ssali Jonathan"}
-  },
-  "middleware-and-cors": {
-    "en": {"id":"7ndnHhxcL-Q","title":"Middleware, Setting Up Custom Logging And CORS - FastAPI Beyond CRUD (Part 17)","channel":"Ssali Jonathan"}
-  },
-  "api-testing": {
-    "en": {"id":"SO7m7nod0ts","title":"Python FastAPI Tutorial (Part 17): Testing the API - Pytest, Fixtures, and Mocking External Services","channel":"Corey Schafer"}
-  }
+  "app-and-apirouter": {"id":"NkgIHa6KtHg","title":"Python FastAPI Tutorial (Part 8): Routers - Organizing Routes into Modules with APIRouter","channel":"Corey Schafer"},
+  "path-query-body": {"id":"sB1tHCVjUZA","title":"Accessing And Using Path and Query Parameters in FastAPI.","channel":"Ssali Jonathan"},
+  "status-codes": {"id":"iUwvGvShySI","title":"Most useful HTTP status codes for API responses","channel":"QA Unlocked"},
+  "response-models": {"id":"9GHxnttXxrA","title":"Python FastAPI Tutorial (Part 4): Pydantic Schemas - Request and Response Validation","channel":"Corey Schafer"},
+  "swagger-docs": {"id":"7eCdONqaHDc","title":"API Documentation With Swagger And Redoc - FastAPI Beyond CRUD (Part 21)","channel":"Ssali Jonathan"},
+  "environment-config": {"id":"TI1jU2YbIPA","title":"How to work with Environment variables and Configuration Files in FastAPI","channel":"ProgrammingKnowledge"},
+  "pydantic-validation": {"id":"QM98ehowhsQ","title":"Pydantic Tutorial EP2 - Field Validators","channel":"James Clare"},
+  "dependency-injection": {"id":"f270BoTicMA","title":"Dependency Injection Explained Like You’re 5 (with FastAPI Examples)","channel":"Eric Roby"},
+  "async-def-vs-def": {"id":"2JPDt-Jp6fM","title":"Python FastAPI Tutorial (Part 7): Sync vs Async - Converting Your App to Asynchronous","channel":"Corey Schafer"},
+  "exception-handlers": {"id":"jYbNq6QAQNI","title":"Error Handling (How to create Custom Error Handlers and Exceptions) - FastAPI Beyond CRUD (Part 16)","channel":"Ssali Jonathan"},
+  "middleware-and-cors": {"id":"7ndnHhxcL-Q","title":"Middleware, Setting Up Custom Logging And CORS - FastAPI Beyond CRUD (Part 17)","channel":"Ssali Jonathan"},
+  "api-testing": {"id":"SO7m7nod0ts","title":"Python FastAPI Tutorial (Part 17): Testing the API - Pytest, Fixtures, and Mocking External Services","channel":"Corey Schafer"}
 }

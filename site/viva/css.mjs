@@ -140,4 +140,54 @@ export default {
       a: ["The other colors matter too, and some that are clear on white are too dim on a dark background. So I check the contrast in both themes. Normal text needs a ratio of at least 4.5 to 1, which the browser's developer tools show.", "অন্য রংগুলোর কথাও ভাবতে হয়। সাদা পটভূমিতে স্পষ্ট কিছু রং গাঢ় পটভূমিতে অস্পষ্ট দেখায়। তাই দুই থিমেই লেখা ও পটভূমির রঙের পার্থক্য যাচাই করি। সাধারণ লেখার জন্য অনুপাতটি অন্তত ৪.৫:১ হওয়া দরকার, যা ব্রাউজারের ডেভেলপার টুলে দেখা যায়।"],
     },
   ],
+  "stacking-contexts": [
+    {
+      q: ["What is a stacking context?", "Stacking Context কী?"],
+      a: ["It is a group of elements that are sorted among themselves. Inside it, `z-index` decides which part is on top, but from outside the whole group counts as one layer. That is why a child with a very high `z-index` can still lie below another element. A positioned parent with a `z-index`, `opacity` or `transform` often creates one.", "এটি এমন একটি দল, যার ভেতরের Element-গুলোকে নিজেদের মধ্যেই ওপর-নিচে সাজানো হয়। ভেতরে কে ওপরে থাকবে তা ঠিক করে `z-index`, কিন্তু বাইরে থেকে পুরো দলটি একটিই স্তর। তাই ভেতরের Element-এ খুব বড় `z-index` থাকলেও সেটি অন্য কিছুর নিচে পড়তে পারে। `z-index` দেওয়া Positioned Parent, `opacity` বা `transform` থেকে প্রায়ই এমন দল তৈরি হয়।"],
+    },
+    {
+      q: ["A menu stays behind a photo although you raised its `z-index`. What do you do?", "`z-index` বাড়ানোর পরও একটি মেনু ছবির পেছনেই থেকে যাচ্ছে। কী করবেন?"],
+      a: ["I don't raise the number again. I go up from the menu, parent by parent, and look for the one that creates a stacking context, for example with `transform`. Then I set the `z-index` on that parent, or I give the photo's card `isolation: isolate`. If the menu is a popover, the problem disappears, because the browser shows it above everything.", "সংখ্যাটি আর বাড়াই না। মেনু থেকে এক ধাপ করে বাইরের দিকে যাই, আর খুঁজি কোন Element Stacking Context তৈরি করছে, যেমন `transform` দিয়ে। তারপর `z-index` দিই সেই Element-এ, অথবা ছবির কার্ডে দিই `isolation: isolate`। মেনুটি Popover হলে সমস্যাই থাকে না, কারণ ব্রাউজার সেটিকে সবকিছুর ওপরে দেখায়।"],
+    },
+  ],
+  "container-queries": [
+    {
+      q: ["When do you use a container query, and when a media query?", "কখন Container Query আর কখন Media Query ব্যবহার করবেন?"],
+      a: ["I use a media query for the layout of the whole page, for example one column on a phone and two on a large screen. For a component that appears in several places, I use a container query, because it asks for the room the component really has. Media queries also know things that a container doesn't, such as dark mode.", "পুরো পৃষ্ঠার বিন্যাসের জন্য Media Query ব্যবহার করি, যেমন ফোনে একটি কলাম আর বড় পর্দায় দুটি। যে অংশ কয়েক জায়গায় ব্যবহার হয়, তার জন্য Container Query, কারণ সেটি দেখে অংশটি আসলে কতটা জায়গা পেয়েছে। তা ছাড়া Media Query এমন কিছু জানতে পারে, যা Container জানে না, যেমন Dark Mode।"],
+    },
+    {
+      q: ["You add `container-type: inline-size` to a box in a Flexbox row, and its width becomes 0. Why?", "Flexbox-এর সারিতে থাকা একটি বাক্সে `container-type: inline-size` দিতেই তার প্রস্থ শূন্য হয়ে গেল। কেন?"],
+      a: ["A container must not get its width from its content. Otherwise, the rules inside could change the width, and the width could change the rules again, in an endless circle. In a row, a box normally takes its width from its content, so nothing is left. I give the box a width from outside, for example with `flex: 1`.", "Container তার ভেতরের জিনিস থেকে নিজের প্রস্থ নিতে পারে না। নিতে পারলে ভেতরের নিয়ম প্রস্থ বদলাত, প্রস্থ আবার নিয়ম বদলাত, আর তা কখনো শেষ হতো না। সারিতে একটি বাক্স সাধারণত ভেতরের জিনিস থেকেই প্রস্থ পায়, তাই এখানে কিছুই থাকে না। আমি বাইরে থেকে প্রস্থ ঠিক করে দিই, যেমন `flex: 1` দিয়ে।"],
+    },
+  ],
+  "cascade-layers": [
+    {
+      q: ["Which problem do cascade layers solve?", "Cascade Layer কোন সমস্যার সমাধান করে?"],
+      a: ["Without them, the more specific selector wins, so people write longer and longer selectors or `!important`. With layers, I name the order once, for example `@layer library, shop`. Then every rule of the shop beats every rule of the library, even with a short selector. Inside one layer, the usual rules still apply.", "এটি না থাকলে বেশি নির্দিষ্ট Selector জিতে যায়, তাই মানুষ দিন দিন লম্বা Selector বা `!important` লেখেন। স্তর থাকলে আমি একবার ক্রম ঠিক করে দিই, যেমন `@layer library, shop`। তখন Selector ছোট হলেও দোকানের সব নিয়ম লাইব্রেরির সব নিয়মকে হারায়। একই স্তরের ভেতরে অবশ্য আগের নিয়মই চলে।"],
+    },
+    {
+      q: ["What is the difference between `revert-layer` and `unset`?", "`revert-layer` ও `unset`-এর মধ্যে পার্থক্য কী?"],
+      a: ["`unset` forgets all rules for the property. The value then comes from the parent, or it is the first value that CSS defines. `revert-layer` forgets only the rules of the current layer, so a value from an earlier layer returns. In a shop, I use it where a library should keep its own look.", "`unset` ওই Property-র সব নিয়ম ভুলে যায়। তখন মান আসে উত্তরাধিকার সূত্রে, অথবা CSS-এর নির্ধারিত প্রাথমিক মানটি বসে। `revert-layer` ভুলে যায় শুধু বর্তমান স্তরের নিয়ম, তাই আগের স্তরের মান ফিরে আসে। দোকানের যে অংশে লাইব্রেরির নিজের চেহারা রাখতে চাই, সেখানে আমি এটি ব্যবহার করি।"],
+    },
+  ],
+  "has-and-nesting": [
+    {
+      q: ["Why is `:has()` called the parent selector, and what else can it do?", "`:has()`-কে Parent Selector বলা হয় কেন, আর এটি আর কী করতে পারে?"],
+      a: ["Because it can choose a parent by what is inside it, for example `label:has(:checked)`. Before, CSS could only go from the parent to the child, and I needed JavaScript for this. It can also look at what follows: `h2:has(+ p)` is a heading directly before a paragraph. And `form:has(:invalid)` reacts to a wrong field.", "কারণ ভেতরে কী আছে তা দেখে এটি বাইরের Element-কে বেছে নিতে পারে, যেমন `label:has(:checked)`। আগে CSS শুধু বাইরে থেকে ভেতরের দিকে যেতে পারত, এ কাজে JavaScript লাগত। এটি পরে কী আছে তা-ও দেখতে পারে: `h2:has(+ p)` মানে ঠিক অনুচ্ছেদের আগের শিরোনাম। আর `form:has(:invalid)` দিয়ে ভুল ঘর থাকা ফর্ম ধরা যায়।"],
+    },
+    {
+      q: ["What do you have to watch out for with CSS nesting?", "CSS Nesting ব্যবহারে কোন বিষয়গুলো খেয়াল রাখতে হয়?"],
+      a: ["For the same element I must write `&`, as in `&:hover`. Without it, the rule means something inside. Names can't be glued together as in Sass. I also stay at one or two levels, because each level makes the selector more specific and ties it to the structure of the HTML.", "একই Element বোঝাতে `&` লিখতেই হয়, যেমন `&:hover`। না লিখলে নিয়মটি ভেতরের কোনো কিছু বোঝায়। Sass-এর মতো নাম জোড়া দেওয়া যায় না। আমি এক বা দুই ধাপের বেশি ভেতরে যাই না, কারণ প্রতি ধাপে Selector আরও নির্দিষ্ট হয় এবং HTML-এর কাঠামোর সঙ্গে বাঁধা পড়ে।"],
+    },
+  ],
+  subgrid: [
+    {
+      q: ["What is subgrid good for?", "Subgrid কী কাজে লাগে?"],
+      a: ["It lines up parts that are inside different elements. In a product grid, each card is a box of its own, so titles of different length push the prices to different heights. With `grid-template-rows: subgrid`, the cards share the rows of the outer Grid. The tallest title then sets the height for its whole row.", "আলাদা আলাদা Element-এর ভেতরের অংশগুলোকে এটি এক রেখায় আনে। পণ্যের তালিকায় প্রতিটি কার্ড আলাদা বাক্স, তাই শিরোনাম ছোট-বড় হলে দামগুলো ওপরে-নিচে সরে যায়। `grid-template-rows: subgrid` দিলে কার্ডগুলো বাইরের Grid-এর সারি ভাগ করে নেয়। তখন সবচেয়ে উঁচু শিরোনামটিই পুরো সারির উচ্চতা ঠিক করে।"],
+    },
+    {
+      q: ["You could give all titles a fixed height instead. Why is subgrid better?", "সব শিরোনামে নির্দিষ্ট উচ্চতা দিলেও তো চলত। Subgrid তার চেয়ে ভালো কেন?"],
+      a: ["A fixed height is a guess. A longer title, a translation into Bangla or larger letters in the browser would run over it, and short titles would leave an empty space. With subgrid, the browser measures the real content. If all titles in a row are short, the row is low.", "নির্দিষ্ট উচ্চতা আসলে একটি অনুমান। শিরোনাম আরও লম্বা হলে, বাংলায় অনুবাদ করলে বা ব্রাউজারে বড় অক্ষর বেছে নিলে লেখা বাইরে বেরিয়ে যেত। আবার ছোট শিরোনামের নিচে ফাঁকা জায়গা পড়ে থাকত। Subgrid-এ ব্রাউজার আসল লেখাটি মেপে নেয়। একটি সারির সব শিরোনাম ছোট হলে সারিটিও নিচু থাকে।"],
+    },
+  ],
 };

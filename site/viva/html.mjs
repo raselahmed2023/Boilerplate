@@ -140,4 +140,54 @@ export default {
       a: ["The browser opens and closes it by itself and tells screen readers whether it is open. With a `<div>`, I would have to write and test all of that myself. It also keeps working when the JavaScript of the page fails to load.", "এটি খোলা ও বন্ধ করার কাজ ব্রাউজার নিজেই করে, আর খোলা আছে কি না তা স্ক্রিন রিডারকেও জানায়। `<div>` দিয়ে করলে সবকিছু আমাকেই লিখে পরীক্ষা করতে হতো। তা ছাড়া পৃষ্ঠার JavaScript লোড না হলেও এটি কাজ করে।"],
     },
   ],
+  "dialog-and-popover": [
+    {
+      q: ["What is the difference between a modal dialog and a popover?", "Modal Dialog ও Popover-এর মধ্যে পার্থক্য কী?"],
+      a: ["A modal dialog blocks the page behind it until it is closed, so I use it for questions that need an answer. I open it with `showModal()`. A popover leaves the page usable and closes when someone clicks elsewhere. That suits menus and extra details, and a button with `popovertarget` opens it without JavaScript.", "Modal Dialog বন্ধ না করা পর্যন্ত পেছনের পৃষ্ঠা আটকে রাখে, তাই যে প্রশ্নের উত্তর লাগবেই তার জন্য এটি ব্যবহার করি। খুলি `showModal()` দিয়ে। Popover খোলা থাকলেও পৃষ্ঠা ব্যবহার করা যায়, আর বাইরে ক্লিক করলে সেটি বন্ধ হয়। মেনু ও বাড়তি তথ্যের জন্য এটি মানানসই, আর `popovertarget` দেওয়া বোতামে JavaScript ছাড়াই খোলে।"],
+    },
+    {
+      q: ["What does `<dialog>` do for you that a `<div>` window doesn't?", "`<div>` দিয়ে বানানো জানালায় যা নেই, `<dialog>` এমন কী কী করে দেয়?"],
+      a: ["With `showModal()`, the browser moves the focus into the window and back to the button afterwards. Esc closes it, the page behind can't be used, and it lies above everything without a `z-index`. A screen reader also hears that a dialog has opened. With a `<div>`, I would have to write and test all of that myself.", "`showModal()` দিয়ে খুললে ব্রাউজার ফোকাস জানালার ভেতরে নেয়, বন্ধ হলে আগের বোতামে ফিরিয়ে আনে। Esc চাপলে জানালা বন্ধ হয়, পেছনের পৃষ্ঠা ব্যবহার করা যায় না, আর `z-index` ছাড়াই এটি সবকিছুর ওপরে থাকে। স্ক্রিন রিডারও জানায় যে একটি জানালা খুলেছে। `<div>` দিয়ে করলে সবকিছু আমাকেই লিখে পরীক্ষা করতে হতো।"],
+    },
+  ],
+  "aria-widgets": [
+    {
+      q: ["Which parts does an accessible group of tabs need?", "সবার জন্য ব্যবহারযোগ্য ট্যাব বানাতে কী কী লাগে?"],
+      a: ["It needs roles, a state and keys. The roles are `tablist`, `tab` and `tabpanel`, and `aria-controls` connects a tab with its panel. `aria-selected` says which tab is chosen, and my code changes it. With the Tab key you reach the chosen tab, and the left and right arrow keys move to the others.", "লাগে Role, State ও কিবোর্ডের ব্যবস্থা। Role হলো `tablist`, `tab` ও `tabpanel`, আর `aria-controls` ট্যাবকে তার অংশের সঙ্গে যুক্ত করে। কোন ট্যাব বাছাই করা, তা জানায় `aria-selected`, আর সেটি বদলায় আমার কোড। Tab চেপে বাছাই করা ট্যাবে পৌঁছানো যায়, তারপর ডান ও বাঁ তীরচিহ্ন দিয়ে অন্যগুলোতে যাওয়া যায়।"],
+    },
+    {
+      q: ["What is a live region, and when do you use one?", "Live Region কী, আর কখন এটি ব্যবহার করবেন?"],
+      a: ["It is a part of the page that a screen reader watches. When its text changes, the new text is read aloud, and the focus stays where it is. I use `role=\"status\"` for messages such as \"Added to cart\". `role=\"alert\"` interrupts the reader, so I keep it for real problems, such as a failed payment.", "এটি পৃষ্ঠার এমন একটি অংশ, যার দিকে স্ক্রিন রিডার নজর রাখে। লেখা বদলালেই নতুন লেখাটি পড়ে শোনায়, কিন্তু ফোকাস আগের জায়গাতেই থাকে। \"কার্টে যোগ হয়েছে\"-এর মতো বার্তার জন্য `role=\"status\"` ব্যবহার করি। `role=\"alert\"` পড়ার মাঝখানেই বাধা দেয়, তাই সেটি রাখি সত্যিকারের সমস্যার জন্য, যেমন টাকা দেওয়া ব্যর্থ হলে।"],
+    },
+  ],
+  "custom-elements": [
+    {
+      q: ["What are web components made of?", "Web Component কী কী দিয়ে তৈরি?"],
+      a: ["Of three parts. A custom element connects my own tag with a JavaScript class. A `<template>` holds the HTML that I copy for each card. The Shadow DOM keeps the inside separate, so that the styles of the page and of the card don't disturb each other. A `<slot>` shows the content that the page puts into the element.", "তিনটি অংশ দিয়ে। Custom Element আমার নিজের Tag-কে একটি JavaScript Class-এর সঙ্গে যুক্ত করে। প্রতিটি কার্ডের জন্য যে HTML কপি করি, তা থাকে `<template>`-এ। Shadow DOM ভেতরের অংশ আলাদা রাখে, তাই পৃষ্ঠা ও কার্ডের CSS একে অন্যের কাজে বাধা দেয় না। আর পৃষ্ঠা থেকে দেওয়া বিষয়টি দেখা যায় `<slot>`-এর জায়গায়।"],
+    },
+    {
+      q: ["The Shadow DOM keeps the page's styles out. How can the shop still change the color of a card?", "Shadow DOM পৃষ্ঠার CSS ভেতরে ঢুকতে দেয় না। তাহলে দোকান কার্ডের রং বদলাবে কীভাবে?"],
+      a: ["CSS Variables come through the border. Inside the card I write `color: var(--card-color, darkgreen)`, and the page sets `--card-color` on the element. Inherited properties such as `font-family` come in too. So the card decides which parts may change, and the rest is safe from the page.", "CSS Variable এই সীমানা পার হতে পারে। কার্ডের ভেতরে আমি লিখি `color: var(--card-color, darkgreen)`, আর পৃষ্ঠা ওই Element-এ `--card-color`-এর মান দেয়। `font-family`-এর মতো উত্তরাধিকার সূত্রে আসা Property-ও ভেতরে পৌঁছায়। তাই কোন অংশ বদলানো যাবে তা কার্ডই ঠিক করে, বাকিটা পৃষ্ঠার প্রভাব থেকে নিরাপদ থাকে।"],
+    },
+  ],
+  "structured-data": [
+    {
+      q: ["What is JSON-LD, and what does a shop gain from it?", "JSON-LD কী, আর এতে একটি দোকানের লাভ কী?"],
+      a: ["It is JSON in a script element that describes the page for programs, with words from schema.org. For a product, I give the name, picture, price, currency and stock. Google can then show the price or the stars in the search result. It doesn't promise this, but without the data it has to guess.", "এটি Script Element-এর ভেতরে লেখা JSON, যা schema.org-এর শব্দ দিয়ে প্রোগ্রামকে পৃষ্ঠার বর্ণনা দেয়। পণ্যের বেলায় আমি নাম, ছবি, দাম, মুদ্রা ও মজুতের তথ্য দিই। তখন Google সার্চের ফলাফলে দাম বা তারকা দেখাতে পারে। দেখাবেই এমন কথা নেই, তবে এই তথ্য না থাকলে তাকে অনুমান করতে হয়।"],
+    },
+    {
+      q: ["Your server puts product names into the JSON-LD. What do you have to watch out for?", "আপনার সার্ভার JSON-LD-তে পণ্যের নাম বসায়। কোন বিষয়ে সাবধান থাকতে হবে?"],
+      a: ["I never glue the JSON together by hand, because one quotation mark in a name would break it. I use `JSON.stringify`. It doesn't change `<`, so a name with `</script>` could end the element and run foreign code. I therefore replace every `<` with `\\u003c`, which means the same in JSON.", "আমি কখনো হাতে টুকরো জুড়ে JSON বানাই না, কারণ নামের ভেতরে একটি উদ্ধৃতিচিহ্ন থাকলেই তা ভেঙে যাবে। `JSON.stringify` ব্যবহার করি। তবে সেটি `<` বদলায় না। তাই নামের মধ্যে `</script>` থাকলে Element-টি সেখানেই শেষ হয়ে অন্যের কোড চলতে পারে। এ জন্য প্রতিটি `<`-এর জায়গায় `\\u003c` বসাই, JSON-এ দুটির অর্থ একই।"],
+    },
+  ],
+  "resource-loading": [
+    {
+      q: ["What is the difference between `defer` and `async`?", "`defer` ও `async`-এর মধ্যে পার্থক্য কী?"],
+      a: ["Both load the file while the browser goes on reading the HTML. A script with `defer` runs after all the HTML, and several run in the order in which I wrote them. A script with `async` runs as soon as it arrives. I use `defer` or modules for my own code and `async` for something independent, such as a visitor counter.", "দুটিতেই ব্রাউজার HTML পড়তে পড়তে ফাইলটি লোড করে। `defer` দেওয়া Script চলে পুরো HTML পড়ার পর, আর একাধিক থাকলে লেখার ক্রমেই চলে। `async` দেওয়া Script আসামাত্র চলে। নিজের কোডের জন্য আমি `defer` বা Module ব্যবহার করি, আর যা কিছুর ওপর নির্ভর করে না তার জন্য `async`, যেমন পাঠক গোনার Script।"],
+    },
+    {
+      q: ["Why shouldn't you use `preload` for every file?", "সব ফাইলে `preload` দেওয়া উচিত নয় কেন?"],
+      a: ["`preload` moves a file forward, but the connection stays the same. If everything is urgent, the files compete, and the CSS or the main photo may arrive later than before. I use it only for something that the browser finds late, for example a font that is mentioned only in the CSS. Then I compare the loading times in the Network panel.", "`preload` একটি ফাইলকে এগিয়ে আনে, কিন্তু ইন্টারনেটের গতি তো একই থাকে। সবই জরুরি হলে ফাইলগুলো একে অন্যের সঙ্গে পাল্লা দেয়, আর CSS বা মূল ছবি আগের চেয়েও দেরিতে আসতে পারে। ব্রাউজার যা দেরিতে খুঁজে পায়, শুধু তাতেই আমি এটি দিই, যেমন শুধু CSS-এ লেখা একটি ফন্ট। তারপর Network অংশে সময়গুলো তুলনা করি।"],
+    },
+  ],
 };

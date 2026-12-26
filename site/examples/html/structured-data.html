@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "name": "Handwoven Jute Tote Bag",
+      "image": "https://shop.example.com/images/jute-tote-bag-960.png",
+      "offers": {
+        "@type": "Offer",
+        "price": "850",
+        "priceCurrency": "BDT",
+        "availability": "https://schema.org/InStock"
+      }
+    }
+  </script>
+</head>
+<body>
+  <h1>Handwoven Jute Tote Bag</h1>
+  <p>৳850, in stock</p>
+
+  <h2>What a search engine reads</h2>
+  <ul></ul>
+
+  <script>
+    const text = document.querySelector('[type="application/ld+json"]').textContent;
+    const product = JSON.parse(text); // Delete a comma above, and this line fails
+    const { offers } = product;
+
+    const facts = {
+      Name: product.name,
+      Picture: product.image,
+      Price: offers?.price && `${offers.price} ${offers.priceCurrency}`,
+      Stock: offers?.availability?.split("/").at(-1),
+    };
+    for (const [fact, value] of Object.entries(facts)) {
+      const item = document.createElement("li");
+      item.textContent = `${fact}: ${value ?? "missing"}`;
+      document.querySelector("ul").append(item);
+    }
+  </script>
+</body>
+</html>

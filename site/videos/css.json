@@ -1,54 +1,21 @@
 {
-  "selectors": {
-    "en": {"id":"l1mER1bV0N0","title":"Learn Every CSS Selector In 20 Minutes","channel":"Web Dev Simplified"},
-    "bn": {"id":"tzsteHDBb9g","title":"css full course bangla tutorial 7 : selectors and combinators","channel":"Anisul Islam"}
-  },
-  "modern-reset": {
-    "en": {"id":"cCAtD_BAHNw","title":"Under the radar CSS features for your CSS reset","channel":"Kevin Powell"}
-  },
-  "box-model": {
-    "en": {"id":"rIO5326FgPE","title":"Learn CSS Box Model In 8 Minutes","channel":"Web Dev Simplified"},
-    "bn": {"id":"mdU7CGdJwyo","title":"Learn CSS - Border Margin and Padding in Bangla","channel":"SAROS IT"}
-  },
-  "specificity-and-cascade": {
-    "en": {"id":"cPBT86_cLv4","title":"Learn CSS Specificity and Cascade In 10 Minutes","channel":"Raj Saha Online"}
-  },
-  "units": {
-    "en": {"id":"N5wpD9Ov_To","title":"Are you using the right CSS units?","channel":"Kevin Powell"},
-    "bn": {"id":"eUuTw5rS9uw","title":"CSS units (px, em, rem + responsive or vh, vw) in CSS || CSS3 Bangla tutorial 022","channel":"Programming Shikhbo"}
-  },
-  "typography": {
-    "en": {"id":"klXyJWlIzuY","title":"CSS Text and Fonts Tutorial for Beginners - Typography","channel":"Dave Gray"},
-    "bn": {"id":"PvxqnO8bVn8","title":"Web Development Masterclass | Full Bangla Course - 12 : Fonts in CSS, Font Properties in CSS","channel":"Coding With Dada"}
-  },
-  "positioning": {
-    "en": {"id":"jx5jmI0UlXU","title":"Learn CSS Position In 9 Minutes","channel":"Web Dev Simplified"},
-    "bn": {"id":"KBAjREvwfus","title":"Css Position Bangla Tutorial Part 56 (relative,absolute,fixed,sticky) EXPLAINED Freelancer Foysal","channel":"Freelancer Foysal"}
-  },
-  "css-variables": {
-    "en": {"id":"sQUB039MG0I","title":"CSS Variables Tutorial (CSS Custom Properties)","channel":"Traversy Media"}
-  },
-  "flexbox": {
-    "en": {"id":"fYq5PXgSsbE","title":"Learn Flexbox in 15 Minutes","channel":"Web Dev Simplified"},
-    "bn": {"id":"HTyotth8Nfw","title":"What is CSS Flexbox? CSS Flexbox Bangla Tutorial in 12 Minutes","channel":"Lomeyo Academy"}
-  },
-  "css-grid": {
-    "en": {"id":"rg7Fvvl3taU","title":"Learn CSS Grid the easy way","channel":"Kevin Powell"},
-    "bn": {"id":"D91Us3bM_2g","title":"9. Understand CSS Grid Layout in Bangla | সিএসএস গ্রীড লেয়াউট । Stack Learner","channel":"Stack Learner"}
-  },
-  "mobile-first-media-queries": {
-    "en": {"id":"69IbzTWg5PM","title":"CSS Media Queries & Responsive Web Design tutorial for Beginners","channel":"Dave Gray"},
-    "bn": {"id":"X4GQmFID8yA","title":"CSS Media Queries Tutorial | CSS Bangla Tutorial","channel":"Mohammad Ahmed"}
-  },
-  "pseudo-classes-and-elements": {
-    "en": {"id":"GNmz5dYjdcQ","title":"CSS Pseudo-Classes vs Pseudo-Elements | Pseudo-Selectors Tutorial","channel":"Dave Gray"},
-    "bn": {"id":"j-nEmlFlf8g","title":"CSS Pseudo Classes In Bangla | Pseudo Class Selector CSS In Bangla | Part - 81 [Web Ground]","channel":"Web Ground"}
-  },
-  "transitions-and-animations": {
-    "en": {"id":"YszONjKpgg4","title":"Learn CSS Animation In 15 Minutes","channel":"Web Dev Simplified"},
-    "bn": {"id":"i6YvNPK0ETQ","title":"css full course bangla tutorial 50 : Animation | transition and transform","channel":"Anisul Islam"}
-  },
-  "dark-mode": {
-    "en": {"id":"HywNyC1XDFg","title":"How to add dark mode to your website with CSS variables","channel":"SuperHi"}
-  }
+  "selectors": {"id":"l1mER1bV0N0","title":"Learn Every CSS Selector In 20 Minutes","channel":"Web Dev Simplified"},
+  "modern-reset": {"id":"cCAtD_BAHNw","title":"Under the radar CSS features for your CSS reset","channel":"Kevin Powell"},
+  "box-model": {"id":"rIO5326FgPE","title":"Learn CSS Box Model In 8 Minutes","channel":"Web Dev Simplified"},
+  "specificity-and-cascade": {"id":"CHyPGSpIhSs","title":"Learn CSS Specificity In 11 Minutes","channel":"Web Dev Simplified"},
+  "units": {"id":"N5wpD9Ov_To","title":"Are you using the right CSS units?","channel":"Kevin Powell"},
+  "typography": {"id":"klXyJWlIzuY","title":"CSS Text and Fonts Tutorial for Beginners - Typography","channel":"Dave Gray"},
+  "positioning": {"id":"jx5jmI0UlXU","title":"Learn CSS Position In 9 Minutes","channel":"Web Dev Simplified"},
+  "css-variables": {"id":"sQUB039MG0I","title":"CSS Variables Tutorial (CSS Custom Properties)","channel":"Traversy Media"},
+  "flexbox": {"id":"fYq5PXgSsbE","title":"Learn Flexbox in 15 Minutes","channel":"Web Dev Simplified"},
+  "css-grid": {"id":"rg7Fvvl3taU","title":"Learn CSS Grid the easy way","channel":"Kevin Powell"},
+  "mobile-first-media-queries": {"id":"69IbzTWg5PM","title":"CSS Media Queries & Responsive Web Design tutorial for Beginners","channel":"Dave Gray"},
+  "pseudo-classes-and-elements": {"id":"GNmz5dYjdcQ","title":"CSS Pseudo-Classes vs Pseudo-Elements | Pseudo-Selectors Tutorial","channel":"Dave Gray"},
+  "transitions-and-animations": {"id":"YszONjKpgg4","title":"Learn CSS Animation In 15 Minutes","channel":"Web Dev Simplified"},
+  "dark-mode": {"id":"HywNyC1XDFg","title":"How to add dark mode to your website with CSS variables","channel":"SuperHi"},
+  "stacking-contexts": {"id":"uS8l4YRXbaw","title":"Solve your z-index issues | z-index and stacking context explained","channel":"Kevin Powell"},
+  "container-queries": {"id":"2rlWBZ17Wes","title":"Learn how to use Media queries & Container queries","channel":"Kevin Powell"},
+  "cascade-layers": {"id":"NDNRGW-_1EE","title":"No more specificity issues?! (or all new ones ) - A look at CSS Cascade Layers","channel":"Kevin Powell"},
+  "has-and-nesting": {"id":"K6CWjkDgQnE","title":"This Is So Much More Than Just A Parent Selector","channel":"Web Dev Simplified"},
+  "subgrid": {"id":"lLnFtK1LNu4","title":"Don't Wait to Use Subgrid for Better Card Layouts","channel":"Mozilla Developer"}
 }

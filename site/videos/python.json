@@ -1,55 +1,18 @@
 {
-  "virtual-environments": {
-    "en": {"id":"APOPm01BVrk","title":"Python Tutorial: VENV (Windows) - How to Use Virtual Environments with the Built-In venv Module","channel":"Corey Schafer"}
-  },
-  "modules-and-packages": {
-    "en": {"id":"CqvZ3vGoGs0","title":"Python Tutorial for Beginners 9: Import Modules and Exploring The Standard Library","channel":"Corey Schafer"},
-    "bn": {"id":"NJIGh9HAfYA","title":"Python Bangla Tutorial 15 | Modules and Library","channel":"Ashikur Rahaman"}
-  },
-  "type-hints": {
-    "en": {"id":"QORvB-_mbZ0","title":"Python Typing - Type Hints & Annotations","channel":"Tech With Tim"}
-  },
-  "f-strings": {
-    "en": {"id":"nghuHvKLhJA","title":"Python Quick Tip: F-Strings - How to Use Them and Advanced String Formatting","channel":"Corey Schafer"}
-  },
-  "collections": {
-    "en": {"id":"R-HLU9Fl5ug","title":"Python: Data Structures - Lists, Tuples, Sets & Dictionaries tutorial","channel":"Programming and Math Tutorials"},
-    "bn": {"id":"Y1p7-IUA6a0","title":"Data Structure(List, Set, Tuple & Dictionary) In Python explained in Bangla || Code Craft Zobaer","channel":"Code Craft Zobaer"}
-  },
-  "comprehensions": {
-    "en": {"id":"3dt4OGnU5sM","title":"Python Tutorial: Comprehensions - How they work and why you should be using them","channel":"Corey Schafer"},
-    "bn": {"id":"AufvjfKtedE","title":"Python Bangla Tutorials 42 : List Comprehensions","channel":"Anisul Islam"}
-  },
-  "exception-handling": {
-    "en": {"id":"NIWwJbo-9_8","title":"Python Tutorial: Using Try/Except Blocks for Error Handling","channel":"Corey Schafer"},
-    "bn": {"id":"wjy1wltl_Lo","title":"Python Bangla Tutorials 47 : Exception Handling (part-1)","channel":"Anisul Islam"}
-  },
-  "json-and-csv-files": {
-    "en": {"id":"q5uM4VKywbA","title":"Python Tutorial: CSV Module - How to Read, Parse, and Write CSV Files","channel":"Corey Schafer"}
-  },
-  "args-and-kwargs": {
-    "en": {"id":"Vh__2V2tXUM","title":"Python *ARGS & **KWARGS are awesome!","channel":"Bro Code"}
-  },
-  "oop-and-dataclass": {
-    "en": {"id":"CvQ7e6yUtnw","title":"This Is Why Python Data Classes Are Awesome","channel":"ArjanCodes"},
-    "bn": {"id":"TS4GwQkjWPU","title":"Learn from a Googler: 3 Python OOP, Class, Object (In Bengali (বাংলা))","channel":"Zulkarnine Mahmud"}
-  },
-  "context-managers": {
-    "en": {"id":"-aKFBoZpiqA","title":"Python Tutorial: Context Managers - Efficiently Managing Resources","channel":"Corey Schafer"}
-  },
-  "custom-exceptions": {
-    "en": {"id":"27GrUulGrWo","title":"Python Tutorial for Beginners 39 - Raising Custom Exceptions (Writing and Using Custom Exceptions)","channel":"ProgrammingKnowledge"}
-  },
-  "decorators": {
-    "en": {"id":"FsAPt_9Bf3U","title":"Python Tutorial: Decorators - Dynamically Alter The Functionality Of Your Functions","channel":"Corey Schafer"}
-  },
-  "generators": {
-    "en": {"id":"tmeKsb2Fras","title":"Python Generators","channel":"mCoding"}
-  },
-  "decimal": {
-    "en": {"id":"-4XI4B39k_U","title":"Decimal Module in Python For Accurate Floats","channel":"NeuralNine"}
-  },
-  "logging": {
-    "en": {"id":"-ARI4Cz-awo","title":"Python Tutorial: Logging Basics - Logging to Files, Setting Levels, and Formatting","channel":"Corey Schafer"}
-  }
+  "virtual-environments": {"id":"APOPm01BVrk","title":"Python Tutorial: VENV (Windows) - How to Use Virtual Environments with the Built-In venv Module","channel":"Corey Schafer"},
+  "modules-and-packages": {"id":"CqvZ3vGoGs0","title":"Python Tutorial for Beginners 9: Import Modules and Exploring The Standard Library","channel":"Corey Schafer"},
+  "type-hints": {"id":"QORvB-_mbZ0","title":"Python Typing - Type Hints & Annotations","channel":"Tech With Tim"},
+  "f-strings": {"id":"nghuHvKLhJA","title":"Python Quick Tip: F-Strings - How to Use Them and Advanced String Formatting","channel":"Corey Schafer"},
+  "collections": {"id":"R-HLU9Fl5ug","title":"Python: Data Structures - Lists, Tuples, Sets & Dictionaries tutorial","channel":"Programming and Math Tutorials"},
+  "comprehensions": {"id":"3dt4OGnU5sM","title":"Python Tutorial: Comprehensions - How they work and why you should be using them","channel":"Corey Schafer"},
+  "exception-handling": {"id":"NIWwJbo-9_8","title":"Python Tutorial: Using Try/Except Blocks for Error Handling","channel":"Corey Schafer"},
+  "json-and-csv-files": {"id":"q5uM4VKywbA","title":"Python Tutorial: CSV Module - How to Read, Parse, and Write CSV Files","channel":"Corey Schafer"},
+  "args-and-kwargs": {"id":"Vh__2V2tXUM","title":"Python *ARGS & **KWARGS are awesome!","channel":"Bro Code"},
+  "oop-and-dataclass": {"id":"CvQ7e6yUtnw","title":"This Is Why Python Data Classes Are Awesome","channel":"ArjanCodes"},
+  "context-managers": {"id":"-aKFBoZpiqA","title":"Python Tutorial: Context Managers - Efficiently Managing Resources","channel":"Corey Schafer"},
+  "custom-exceptions": {"id":"27GrUulGrWo","title":"Python Tutorial for Beginners 39 - Raising Custom Exceptions (Writing and Using Custom Exceptions)","channel":"ProgrammingKnowledge"},
+  "decorators": {"id":"FsAPt_9Bf3U","title":"Python Tutorial: Decorators - Dynamically Alter The Functionality Of Your Functions","channel":"Corey Schafer"},
+  "generators": {"id":"tmeKsb2Fras","title":"Python Generators","channel":"mCoding"},
+  "decimal": {"id":"-4XI4B39k_U","title":"Decimal Module in Python For Accurate Floats","channel":"NeuralNine"},
+  "logging": {"id":"-ARI4Cz-awo","title":"Python Tutorial: Logging Basics - Logging to Files, Setting Levels, and Formatting","channel":"Corey Schafer"}
 }

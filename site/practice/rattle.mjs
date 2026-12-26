@@ -186,4 +186,55 @@ export default {
       why: ["`Order` implements the same trait in two ways. `grand_total::<EidOffer>` picks the named one.", "`Order` একই Trait দুভাবে বাস্তবায়ন করে। `grand_total::<EidOffer>` লিখলে নাম দেওয়াটি বেছে নেওয়া হয়।"],
     },
   ],
+  "invariants-and-models": [
+    {
+      q: ["Who has to prove the invariant of a type?", "একটি Type-এর Invariant প্রমাণ করার দায়িত্ব কার?"],
+      a: [["Code that creates or changes a value", "যে কোড মান তৈরি করে বা বদলায়"], ["Code that only reads a value", "যে কোড মান শুধু পড়ে"], ["Code that only prints or stores a value", "যে কোড মান শুধু দেখায় বা জমা রাখে"]],
+      why: ["Code that only receives a value can rely on the invariant.", "যে কোড মানটি শুধু হাতে পায়, সে Invariant-এর ওপর ভরসা করতে পারে।"],
+    },
+    {
+      q: ["The model of `Stock` is `λ units. units`. What do contracts see when they speak of a `Stock`?", "`Stock`-এর Model হলো `λ units. units`। Contract-এ `Stock`-এর কথা লিখলে সেখানে কী দেখা যায়?"],
+      a: [["A number", "একটি সংখ্যা"], ["A struct with one field", "এক Field-এর একটি Struct"], ["The text `units`", "`units` লেখাটি"]],
+      why: ["That is why `units()` can promise `result ≡ self.now` without naming a field.", "এ কারণেই `units()`-এর Contract-এ কোনো Field-এর নাম ছাড়াই `result ≡ self.now` লেখা যায়।"],
+    },
+    {
+      q: ["Earrings are sold only in pairs. Which fact fits as an invariant?", "কানের দুল শুধু জোড়ায় বিক্রি হয়। Invariant হিসেবে কোন কথাটি মানায়?"],
+      a: ["`count % 2 ≡ 0`", "`count / 2 ≡ 10`", "`0 < count`"],
+      why: ["This one is true for every stock, also for 0 or 40 earrings. The other two would forbid an empty shelf.", "মজুত ০ হোক বা ৪০, এই কথাটি সব সময় সত্য। বাকি দুটি থাকলে তাক কখনো খালি হতে পারত না।"],
+    },
+  ],
+  "loop-invariants": [
+    {
+      q: ["Why do you need an invariant to prove something about a loop?", "লুপ সম্পর্কে কিছু প্রমাণ করতে Invariant লাগে কেন?"],
+      a: [["The number of rounds isn't known", "কয়টি ধাপ হবে, তা আগে জানা থাকে না"], ["A loop can't contain any other proof", "লুপের ভেতরে অন্য কোনো প্রমাণ রাখা যায় না"], ["The loop runs faster with one", "এটি থাকলে লুপ দ্রুত চলে"]],
+      why: ["One fact that stays true in every round covers a list of any length.", "প্রতিটি ধাপে সত্য থাকে এমন একটি কথা দিয়েই যেকোনো দৈর্ঘ্যের তালিকার প্রমাণ হয়ে যায়।"],
+    },
+    {
+      q: ["A loop adds up the amounts of a list. `sum` starts at 0. Which fact is true at the start of every round?", "একটি লুপ তালিকার টাকার অঙ্কগুলো যোগ করে। `sum` শুরু হয় ০ থেকে। প্রতিটি ধাপের শুরুতে কোন কথাটি সত্য?"],
+      a: [["`sum` plus the rest of the list is the total", "`sum` আর তালিকার বাকি অংশ মিলে মোট টাকা হয়"], ["`sum` is already the total of the list", "`sum`-এ তালিকার মোট টাকা চলে এসেছে"], ["`sum` is larger than all amounts in the rest", "তালিকার বাকি অংশে যত অঙ্ক আছে, `sum` সেগুলোর চেয়ে বড়"]],
+      why: ["At the end, nothing is left, so `sum` is the total. The other two are false in the first round.", "শেষে আর কিছু বাকি থাকে না, তাই তখন `sum`-ই মোট টাকা। বাকি দুটি প্রথম ধাপেই মিথ্যা।"],
+    },
+    {
+      q: ["Where does Rattle expect the invariant of a loop?", "Rattle-এ লুপের Invariant কোথায় লিখতে হয়?"],
+      a: [["In `proofs/Invariants.antt`", "`proofs/Invariants.antt` ফাইলে"], ["In the first line of the loop", "লুপের ভেতরে একেবারে প্রথম লাইনে"], ["In the `requires` of the function", "Function-এর `requires`-এ"]],
+      why: ["It stands there under the name of the loop's variable, such as `loop-total`.", "সেখানে এটি থাকে লুপের Variable-এর নামে, যেমন `loop-total`।"],
+    },
+  ],
+  "termination": [
+    {
+      q: ["A function without `#[total]` has a proven `ensures`. What do you know?", "একটি Function-এ `#[total]` নেই, তবে তার `ensures` প্রমাণিত। আপনি কী জানেন?"],
+      a: [["If it returns, `ensures` is true", "Function শেষ হলে `ensures` সত্য"], ["It returns within a fixed time", "নির্দিষ্ট সময়ের মধ্যে এটি শেষ হবে"], ["It returns, but the result may be wrong", "এটি শেষ হবে, তবে ফলাফল ভুল হতে পারে"]],
+      why: ["It may still run for ever. `#[total]` adds the promise that it ends.", "এটি চিরকাল চলতেও পারে। শেষ হওয়ার প্রতিশ্রুতি যোগ করে `#[total]`।"],
+    },
+    {
+      q: ["`while index < shelves.len() { index += 1; }` Which measure gets smaller in every round?", "`while index < shelves.len() { index += 1; }` লুপে কোন Measure প্রতি ধাপে ছোট হয়?"],
+      a: ["`length now.shelves - now.index`", "`length now.shelves + now.index`", "`now.index`"],
+      why: ["It says how many shelves are left. The other two get larger, because `index` grows.", "কয়টি তাক বাকি আছে, এটি তা-ই বলে। বাকি দুটি বড় হতে থাকে, কারণ `index` বাড়ে।"],
+    },
+    {
+      q: ["Why does a loop end if its measure in `ℕ` gets smaller each time?", "`ℕ`-এর একটি Measure প্রতি ধাপে ছোট হলে লুপটি থামে কেন?"],
+      a: [["`ℕ` has nothing below 0", "`ℕ`-এ ০-এর নিচে কিছু নেই"], ["Rattle stops it at 0", "০ হলে Rattle সেটি থামায়"], ["`ℕ` has a largest number", "`ℕ`-এর একটি সবচেয়ে বড় সংখ্যা আছে"]],
+      why: ["From 5, there are at most five steps down. Nothing is checked while the program runs.", "৫ থেকে শুরু করলে বড়জোর পাঁচ ধাপ নামা যায়। প্রোগ্রাম চলার সময় কিছুই যাচাই করা হয় না।"],
+    },
+  ],
 };

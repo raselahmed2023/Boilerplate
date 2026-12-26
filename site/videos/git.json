@@ -1,38 +1,17 @@
 {
-  "working-tree-staging-commits": {
-    "en": {"id":"7exFDGHgQcw","title":"Staging & Committing Changes [Learn Git Video Course]","channel":"Tower"},
-    "bn": {"id":"gmBKbxKGcn8","title":"Git and Github bangla tutorial 10 : how to do git commit & reset commit","channel":"Anisul Islam"}
-  },
-  "core-commands": {
-    "en": {"id":"HVsySz-h9r4","title":"Git Tutorial for Beginners: Command-Line Fundamentals","channel":"Corey Schafer"},
-    "bn": {"id":"GxjIBgvbsXU","title":"Learn Git in 20 mins Bangla tutorial","channel":"Code With Mehedi"}
-  },
-  "branching-merging": {
-    "en": {"id":"sgzkY5vFKQQ","title":"Git Tutorial 6: Branches (Create, Merge, Delete a branch)","channel":"codebasics"},
-    "bn": {"id":"AhBxGYzdWI0","title":"Git and Github bangla tutorial 23 : branching and merging locally","channel":"Anisul Islam"}
-  },
-  "conventional-commits": {
-    "en": {"id":"8JvdNBg8Kys","title":"How to write commit messages properly: Conventional Git Commits","channel":"Code Caffeine"},
-    "bn": {"id":"_6Wqq7i63bI","title":"Git and Github bangla tutorial 11 : Write better commit messages","channel":"Anisul Islam"}
-  },
-  "pull-requests-reviews": {
-    "en": {"id":"nCKdihvneS0","title":"How to create a pull request in 4 min | GitHub for Beginners","channel":"GitHub"},
-    "bn": {"id":"3k8Bq_usPsk","title":"Git and Github bangla tutorial 22 : branching, merging and pull request","channel":"Anisul Islam"}
-  },
-  "merge-conflicts": {
-    "en": {"id":"DloR0BOGNU0","title":"Never fear merge conflicts again - git merge/pull tutorial","channel":"Philomatics"},
-    "bn": {"id":"LapVNu99qU8","title":"Git and Github bangla tutorial 28 : resolve merge conflict on git","channel":"Anisul Islam"}
-  },
-  "merge-vs-rebase": {
-    "en": {"id":"0chZFIZLR_0","title":"Git MERGE vs REBASE: Everything You Need to Know","channel":"ByteByteGo"}
-  },
-  "stash": {
-    "en": {"id":"DeU6opFU_zw","title":"Git STASH Explained in Simple Words","channel":"Academind"}
-  },
-  "reset-vs-revert": {
-    "en": {"id":"GytsxgB4-HU","title":"Undo a git commit - git reset/revert - pushed/not pushed","channel":"Philomatics"}
-  },
-  "github-actions-ci": {
-    "en": {"id":"R8_veQiYBjI","title":"GitHub Actions Tutorial - Basic Concepts and CI/CD Pipeline with Docker","channel":"TechWorld with Nana"}
-  }
+  "working-tree-staging-commits": {"id":"7exFDGHgQcw","title":"Staging & Committing Changes [Learn Git Video Course]","channel":"Tower"},
+  "core-commands": {"id":"HVsySz-h9r4","title":"Git Tutorial for Beginners: Command-Line Fundamentals","channel":"Corey Schafer"},
+  "branching-merging": {"id":"sgzkY5vFKQQ","title":"Git Tutorial 6: Branches (Create, Merge, Delete a branch)","channel":"codebasics"},
+  "conventional-commits": {"id":"8JvdNBg8Kys","title":"How to write commit messages properly: Conventional Git Commits","channel":"Code Caffeine"},
+  "pull-requests-reviews": {"id":"nCKdihvneS0","title":"How to create a pull request in 4 min | GitHub for Beginners","channel":"GitHub"},
+  "merge-conflicts": {"id":"DloR0BOGNU0","title":"Never fear merge conflicts again - git merge/pull tutorial","channel":"Philomatics"},
+  "merge-vs-rebase": {"id":"0chZFIZLR_0","title":"Git MERGE vs REBASE: Everything You Need to Know","channel":"ByteByteGo"},
+  "stash": {"id":"DeU6opFU_zw","title":"Git STASH Explained in Simple Words","channel":"Academind"},
+  "reset-vs-revert": {"id":"GytsxgB4-HU","title":"Undo a git commit - git reset/revert - pushed/not pushed","channel":"Philomatics"},
+  "github-actions-ci": {"id":"R8_veQiYBjI","title":"GitHub Actions Tutorial - Basic Concepts and CI/CD Pipeline with Docker","channel":"TechWorld with Nana"},
+  "git-internals": {"id":"bSA91XTzeuA","title":"Inside the Hidden Git Folder - Computerphile","channel":"Computerphile"},
+  "interactive-rebase": {"id":"42392W7SgnE","title":"git interactive rebase - Undo, Edit & Squash git commits with a single command","channel":"Philomatics"},
+  "cherry-pick": {"id":"i657Bg_HAWI","title":"Git CHERRY PICK Tutorial","channel":"The Modern Coder"},
+  "reflog-and-recovery": {"id":"NPKR4lldBDU","title":"More Productive in Git #7: Reflog","channel":"Tower"},
+  "bisect": {"id":"Q-kqm0AgJZ8","title":"Git bisect is insanely good (and so easy)","channel":"Joshua Morony"}
 }

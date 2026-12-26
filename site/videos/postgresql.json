@@ -1,85 +1,25 @@
 {
-  "relational-model": {
-    "en": {"id":"NvrpuBAMddw","title":"Relational Database Concepts","channel":"Prescott Computer Guy"},
-    "bn": {"id":"lbTiI2KZVBQ","title":"Lec: 29 | Relational Model | DBMS | Bangla Tutorial","channel":"Farhan Hossan"}
-  },
-  "postgresql-and-psql": {
-    "en": {"id":"37lSf-RjE1k","title":"PostgreSQL Tutorial - PostgresSQL for MySQL DBAs - Episode 04 - PSQL Commands","channel":"Percona"},
-    "bn": {"id":"FHRRMfmogKU","title":"PostgreSQL Bangla Tutorial | Database Internal Architecture Explained in Bangla","channel":"Learn with Sumit - LWS - Bangladesh"}
-  },
-  "data-types": {
-    "en": {"id":"t-dBsKHWF-4","title":"Understanding data types in PostgreSQL - PostgreSQL Tutorial #5","channel":"KongsDevLab"}
-  },
-  "constraints": {
-    "en": {"id":"SL_Mh6v6j54","title":"Database Systems - Table Column Constraints - NOT NULL - DEFAULT - UNIQUE - CHECK - CONSTRAINT","channel":"Appficial"},
-    "bn": {"id":"pbMSS-zXpQM","title":"Lec: 14 | Check Constraint | Types of Constraints | DBMS | Bangla Tutorial","channel":"Farhan Hossan"}
-  },
-  "keys": {
-    "en": {"id":"8wUUMOKAK-c","title":"Database Keys Made Easy - Primary, Foreign, Candidate, Surrogate, & Many More","channel":"Decomplexify"},
-    "bn": {"id":"Ij32Jva_F5M","title":"Lec: 15 | Candidate key | Super key | Alternative Key | DBMS | Bangla Tutorial","channel":"Farhan Hossan"}
-  },
-  "select-and-filter": {
-    "en": {"id":"TDKoTItCVMU","title":"SQL SELECT Queries (Visually Explained) for Beginners | All Essential Clauses | #SQL Course 4","channel":"Data with Baraa"},
-    "bn": {"id":"S1kFsPPY3Xs","title":"SQL Basic Bangla PART 1 (SELECT & WHERE)","channel":"Umme Raihana"}
-  },
-  "null": {
-    "en": {"id":"X_cPXHV2NQ4","title":"SQL NULL Functions | COALESCE, ISNULL, NULLIF, IS (NOT) NULL | #SQL Course 18","channel":"Data with Baraa"}
-  },
-  "insert-update-delete": {
-    "en": {"id":"S7c_KzrpP0s","title":"10 - UPDATE INSERT DELETE + working with conflicts (ON CONFLICT DO) - PostgreSQL for Beginners","channel":"Ave Coders"},
-    "bn": {"id":"IK7n3k0ZN8g","title":"insert, update and delete data in MYSQL | Insert | | Update| | Delete |","channel":"Sabuj Karmaker"}
-  },
-  "er-diagrams": {
-    "en": {"id":"xsg9BDiwiJE","title":"Entity Relationship Diagram (ERD) Tutorial - Part 1","channel":"Lucid Software"},
-    "bn": {"id":"S4cBelRt2D8","title":"Lec: 21 | Symbols of ER Diagram | DBMS | Bangla Tutorial","channel":"Farhan Hossan"}
-  },
-  "normalization": {
-    "en": {"id":"GFQaEYEc8_8","title":"Learn Database Normalization - 1NF, 2NF, 3NF, 4NF, 5NF","channel":"Decomplexify"},
-    "bn": {"id":"_D7VfjGoU5I","title":"Online School- | Third Normal Form (3NF) | Database Normalization | Lecture-16 | Bangla Tutorial |","channel":"Abir's Online School"}
-  },
-  "referential-integrity": {
-    "en": {"id":"SQSpyVNLIpw","title":"Database Systems - Foreign Key ON DELETE and ON UPDATE Actions","channel":"Appficial"},
-    "bn": {"id":"QJ_0bu4ZIU0","title":"Lec: 18 | Foreign Key | DBMS | Bangla Tutorial","channel":"Farhan Hossan"}
-  },
-  "joins": {
-    "en": {"id":"aY7z4HcHm5M","title":"SQL Joins Basics (Visually Explained) | INNER, LEFT, RIGHT, FULL | #SQL Course 8","channel":"Data with Baraa"},
-    "bn": {"id":"Wb_Si1q8t7w","title":"Lec: 77 | LEFT JOIN | SQL | DBMS | Bangla Tutorial","channel":"Farhan Hossan"}
-  },
-  "group-by-having": {
-    "en": {"id":"TYD6gWP3jBg","title":"SQL TUTORIAL - GROUP BY, HAVING, Aggregate Functions","channel":"BeardedDev"},
-    "bn": {"id":"Qcu0eX5MDxw","title":"SQL Count, Group by, Having Bangla tutorial (SQL Part - 2)","channel":"Alimon Pito"}
-  },
-  "dates-and-times": {
-    "en": {"id":"Q97p5jAhaIo","title":"Learning SQL on PostgreSQL Date and Time Functions","channel":"Steve Conger"}
-  },
-  "subqueries-and-ctes": {
-    "en": {"id":"LJC8277LONg","title":"SQL WITH Clause | Clearly Explained | CTEs vs Subqueries vs Temp Tables | Recursive CTEs","channel":"Maven Analytics"}
-  },
-  "transactions-and-locks": {
-    "en": {"id":"_lOX7CecEfs","title":"PostgreSQL transactions explained: BEGIN, COMMIT, ROLLBACK, ACID and isolation","channel":"Prepare-sh"},
-    "bn": {"id":"o4ZmU4NY938","title":"Online School- | ACID Properties of Transaction in DBMS | Lecture-56 | Bangla Tutorial |","channel":"Abir's Online School"}
-  },
-  "views": {
-    "en": {"id":"n17RCiV5xpA","title":"SQL Views (Visually Explained) | 6 Top Use Cases | #SQL Course 29","channel":"Data with Baraa"}
-  },
-  "functions-and-procedures": {
-    "en": {"id":"KRsaXRHdR14","title":"How and When to Use Stored Procedures vs Functions in PostgreSQL","channel":"Code Exact"}
-  },
-  "triggers": {
-    "en": {"id":"Tsv6QKMtx68","title":"SQL Automation | PostgreSQL Triggers EXPLAINED | Step-by-step Syntax Tutorial | pgAdmin 4","channel":"Ruslan Brilenkov"}
-  },
-  "indexes-and-explain": {
-    "en": {"id":"YZSHpDn7GP4","title":"Lesson 3, PostgreSQL Indexes and B-Trees (and an introduction to EXPLAIN)","channel":"Tiger Data (creators of TimescaleDB)"},
-    "bn": {"id":"7P2gUMIL88Y","title":"Lec: 60 | Index | CREATE Command | DDL Statement | SQL | DBMS | Bangla Tutorial","channel":"Farhan Hossan"}
-  },
-  "alter-table": {
-    "en": {"id":"-kEpCoac2NE","title":"SQL ALTER TABLE - Modify the Table Structure - SQL Tutorial #36","channel":"Data with Baraa"},
-    "bn": {"id":"pfmrKyC3YcY","title":"Lec: 61 | ALTER | DROP | RENAME | TRUNCATE commands in SQL | DDL Statement | DBMS | Bangla Tutorial","channel":"Farhan Hossan"}
-  },
-  "roles-and-privileges": {
-    "en": {"id":"PRFDq4nOEPE","title":"PostgreSQL roles and permissions: CREATE ROLE, GRANT, REVOKE and least privilege","channel":"Prepare-sh"}
-  },
-  "pools-and-safe-queries": {
-    "en": {"id":"GTeCtIoV2Tw","title":"Connection Pooling in PostgresSQL with NodeJS (Performance Numbers)","channel":"Hussein Nasser"}
-  }
+  "relational-model": {"id":"NvrpuBAMddw","title":"Relational Database Concepts","channel":"Prescott Computer Guy"},
+  "postgresql-and-psql": {"id":"37lSf-RjE1k","title":"PostgreSQL Tutorial - PostgresSQL for MySQL DBAs - Episode 04 - PSQL Commands","channel":"Percona"},
+  "data-types": {"id":"t-dBsKHWF-4","title":"Understanding data types in PostgreSQL - PostgreSQL Tutorial #5","channel":"KongsDevLab"},
+  "constraints": {"id":"SL_Mh6v6j54","title":"Database Systems - Table Column Constraints - NOT NULL - DEFAULT - UNIQUE - CHECK - CONSTRAINT","channel":"Appficial"},
+  "keys": {"id":"8wUUMOKAK-c","title":"Database Keys Made Easy - Primary, Foreign, Candidate, Surrogate, & Many More","channel":"Decomplexify"},
+  "select-and-filter": {"id":"TDKoTItCVMU","title":"SQL SELECT Queries (Visually Explained) for Beginners | All Essential Clauses | #SQL Course 4","channel":"Data with Baraa"},
+  "null": {"id":"X_cPXHV2NQ4","title":"SQL NULL Functions | COALESCE, ISNULL, NULLIF, IS (NOT) NULL | #SQL Course 18","channel":"Data with Baraa"},
+  "insert-update-delete": {"id":"S7c_KzrpP0s","title":"10 - UPDATE INSERT DELETE + working with conflicts (ON CONFLICT DO) - PostgreSQL for Beginners","channel":"Ave Coders"},
+  "er-diagrams": {"id":"xsg9BDiwiJE","title":"Entity Relationship Diagram (ERD) Tutorial - Part 1","channel":"Lucid Software"},
+  "normalization": {"id":"GFQaEYEc8_8","title":"Learn Database Normalization - 1NF, 2NF, 3NF, 4NF, 5NF","channel":"Decomplexify"},
+  "referential-integrity": {"id":"SQSpyVNLIpw","title":"Database Systems - Foreign Key ON DELETE and ON UPDATE Actions","channel":"Appficial"},
+  "joins": {"id":"aY7z4HcHm5M","title":"SQL Joins Basics (Visually Explained) | INNER, LEFT, RIGHT, FULL | #SQL Course 8","channel":"Data with Baraa"},
+  "group-by-having": {"id":"TYD6gWP3jBg","title":"SQL TUTORIAL - GROUP BY, HAVING, Aggregate Functions","channel":"BeardedDev"},
+  "dates-and-times": {"id":"Q97p5jAhaIo","title":"Learning SQL on PostgreSQL Date and Time Functions","channel":"Steve Conger"},
+  "subqueries-and-ctes": {"id":"LJC8277LONg","title":"SQL WITH Clause | Clearly Explained | CTEs vs Subqueries vs Temp Tables | Recursive CTEs","channel":"Maven Analytics"},
+  "transactions-and-locks": {"id":"_lOX7CecEfs","title":"PostgreSQL transactions explained: BEGIN, COMMIT, ROLLBACK, ACID and isolation","channel":"Prepare-sh"},
+  "views": {"id":"n17RCiV5xpA","title":"SQL Views (Visually Explained) | 6 Top Use Cases | #SQL Course 29","channel":"Data with Baraa"},
+  "functions-and-procedures": {"id":"KRsaXRHdR14","title":"How and When to Use Stored Procedures vs Functions in PostgreSQL","channel":"Code Exact"},
+  "triggers": {"id":"Tsv6QKMtx68","title":"SQL Automation | PostgreSQL Triggers EXPLAINED | Step-by-step Syntax Tutorial | pgAdmin 4","channel":"Ruslan Brilenkov"},
+  "indexes-and-explain": {"id":"YZSHpDn7GP4","title":"Lesson 3, PostgreSQL Indexes and B-Trees (and an introduction to EXPLAIN)","channel":"Tiger Data (creators of TimescaleDB)"},
+  "alter-table": {"id":"-kEpCoac2NE","title":"SQL ALTER TABLE - Modify the Table Structure - SQL Tutorial #36","channel":"Data with Baraa"},
+  "roles-and-privileges": {"id":"PRFDq4nOEPE","title":"PostgreSQL roles and permissions: CREATE ROLE, GRANT, REVOKE and least privilege","channel":"Prepare-sh"},
+  "pools-and-safe-queries": {"id":"GTeCtIoV2Tw","title":"Connection Pooling in PostgresSQL with NodeJS (Performance Numbers)","channel":"Hussein Nasser"}
 }

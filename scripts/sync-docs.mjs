@@ -20,8 +20,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const inBoth = (name) => [`${name}.md`, `${name}.bn.md`];
 const PAGES = ["LEARNING-PATH", "GLOSSARY"];
 const LEVELS = [
-  { beginner: "Beginner", intermediate: "Intermediate" },
-  { beginner: "প্রাথমিক স্তর", intermediate: "মধ্যম স্তর" },
+  { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced" },
+  { beginner: "প্রাথমিক স্তর", intermediate: "মধ্যম স্তর", advanced: "উচ্চতর স্তর" },
 ];
 const checkOnly = process.argv.includes("--check");
 const problems = [];
@@ -104,11 +104,11 @@ function checkLinks(path, markdown) {
 
 function addContents(markdown, labels) {
   const { concepts } = parse(markdown);
-  const lines = Object.entries(labels).map(([level, label]) => {
+  const lines = Object.entries(labels).flatMap(([level, label]) => {
     const links = concepts
       .filter(({ meta }) => meta?.endsWith(`level: ${level}`))
       .map(({ title }) => `[${title.replaceAll("*", "\\*")}](#${slugify(title)})`);
-    return `**${label}:** ${links.join(" · ")}`;
+    return links.length > 0 ? `**${label}:** ${links.join(" · ")}` : [];
   });
   const contents = `<!-- contents -->\n${lines.join("\n\n")}\n<!-- /contents -->\n\n`;
   return markdown.replace(/<!-- contents -->[\s\S]*?<!-- \/contents -->\n\n/, "").replace(/^## /m, () => `${contents}## `);

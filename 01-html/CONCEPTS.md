@@ -2,12 +2,14 @@
 
 [English](CONCEPTS.md) | [বাংলা](CONCEPTS.bn.md)
 
-HTML gives a web page its structure and meaning. These concepts come from two pages of an online shop: a product page (`index.html`) and an order form (`order.html`).
+HTML gives a web page its structure and meaning. These concepts come from two pages of an online shop: a product page (`index.html`) and an order form (`order.html`). Samples marked `Extra example` are not part of these pages.
 
 <!-- contents -->
 **Beginner:** [Elements, tags and attributes](#elements-tags-and-attributes) · [Document structure](#document-structure) · [Headings and text](#headings-and-text) · [Links and lists](#links-and-lists) · [Semantic HTML](#semantic-html) · [Images and media](#images-and-media) · [Tables](#tables) · [Forms](#forms) · [Input types](#input-types)
 
 **Intermediate:** [Native validation](#native-validation) · [Accessibility](#accessibility) · [Responsive images](#responsive-images) · [SEO meta tags](#seo-meta-tags) · [Details and summary](#details-and-summary)
+
+**Advanced:** [Dialog and Popover](#dialog-and-popover) · [ARIA for Custom Widgets](#aria-for-custom-widgets) · [Custom Elements and Shadow DOM](#custom-elements-and-shadow-dom) · [Structured Data with JSON-LD](#structured-data-with-json-ld) · [Loading Scripts and Files](#loading-scripts-and-files)
 <!-- /contents -->
 
 ## Elements, tags and attributes
@@ -441,3 +443,222 @@ It suits questions and answers, extra specifications and advanced options: thing
 ### Common mistake: hiding what customers need
 
 Don't hide the price, the delivery cost or an error message inside `<details>`. Many people will never open it. Keep it for optional information.
+
+## Dialog and Popover
+<!-- id: dialog-and-popover; level: advanced -->
+
+Both show something above the page. The browser puts them in the **top layer**, which lies over everything else, so you don't need a `z-index`.
+
+| | `<dialog>` with `showModal()` | `popover` attribute |
+|---|---|---|
+| The page behind it | can't be used until it closes | can still be used |
+| Opened by | one line of JavaScript | a button with `popovertarget` |
+| Closed by | Esc or a button inside | Esc, or a click anywhere else |
+| Good for | questions and short forms | menus and extra details |
+
+A window that blocks the page like this is called **modal**. The browser moves the focus into it, and back to the button afterwards.
+
+A popover needs no JavaScript: `<button popovertarget="delivery">` opens and closes the element with `id="delivery"` and the attribute `popover`.
+
+<!-- example -->
+### Real-world example: a question before an order is cancelled
+
+```html Extra example
+<button type="button" id="cancel">Cancel order 1042</button>
+
+<dialog aria-labelledby="question">
+  <h2 id="question">Cancel this order?</h2>
+  <form method="dialog">
+    <button value="keep">Keep it</button>
+    <button value="cancel">Cancel the order</button>
+  </form>
+</dialog>
+
+<script>
+  const dialog = document.querySelector("dialog");
+  document.querySelector("#cancel").addEventListener("click", () => {
+    dialog.returnValue = "";
+    dialog.showModal();
+  });
+  dialog.addEventListener("close", () => {
+    if (dialog.returnValue === "cancel") console.log("The order is cancelled");
+  });
+</script>
+```
+
+`method="dialog"` closes the window without sending anything, and `returnValue` becomes the `value` of the pressed button. After Esc, it may still hold an older answer, so the code clears it first.
+
+<!-- mistake -->
+### Common mistake: opening it with the `open` attribute
+
+`<dialog open>` shows the box, but it isn't modal. Customers can still click everything behind it, and Esc doesn't close it. Use `showModal()` for questions that need an answer.
+
+## ARIA for Custom Widgets
+<!-- id: aria-widgets; level: advanced -->
+
+A part of the page that people operate is called a **widget**, for example a group of tabs. HTML has no element for tabs, so you build them yourself, and then three things are your job:
+
+- **Role**: what is it? `role="tablist"`, `role="tab"` and `role="tabpanel"`.
+- **State**: which tab is chosen? Your JavaScript has to keep `aria-selected` up to date.
+- **Keyboard**: the Tab key goes only to the chosen tab, and the arrow keys move to the others. The others get `tabindex="-1"`. This is called a **roving tabindex**.
+
+Some changes happen away from the focus, for example "Added to cart". Put such text in a **live region**, an element with `role="status"`. A screen reader then reads each new text aloud.
+
+<!-- example -->
+### Real-world example: product details in tabs
+
+```html Extra example
+<div role="tablist" aria-label="About the bag">
+  <button type="button" role="tab" id="size-tab" aria-controls="size" aria-selected="true">Size</button>
+  <button type="button" role="tab" id="care-tab" aria-controls="care" aria-selected="false" tabindex="-1">Care</button>
+</div>
+<div role="tabpanel" id="size" aria-labelledby="size-tab" tabindex="0">38 × 42 cm</div>
+<div role="tabpanel" id="care" aria-labelledby="care-tab" tabindex="0" hidden>Wipe it with a damp cloth.</div>
+
+<script>
+  function choose(chosen) {
+    for (const tab of document.querySelectorAll('[role="tab"]')) {
+      tab.setAttribute("aria-selected", tab === chosen);
+      tab.tabIndex = tab === chosen ? 0 : -1;
+      document.getElementById(tab.getAttribute("aria-controls")).hidden = tab !== chosen;
+    }
+    chosen.focus();
+  }
+</script>
+```
+
+`choose` must run after a click and after the left and right arrow keys. A screen reader then says something like "Care, tab, selected, 2 of 2".
+
+<!-- mistake -->
+### Common mistake: a role without its keys
+
+A role is a promise. With `role="menu"` on the shop's navigation, people expect the arrow keys to work, as in the menu of a program. If they don't, the page is harder to use than before. For a list of links, `<nav>` and `<ul>` are right.
+
+## Custom Elements and Shadow DOM
+<!-- id: custom-elements; level: advanced -->
+
+You can teach the browser a new element, such as `<product-card>`. The name must contain a hyphen, so it can never clash with an element that HTML gets later. Three parts work together:
+
+- **Custom element**: `customElements.define()` connects the name with a JavaScript class.
+- **Template**: the content of `<template>` stays invisible until you copy it.
+- **Shadow DOM**: a separate part inside the element. Selectors of the page don't match anything in it, and its own styles don't get out.
+
+A `<slot>` marks the place where the content from the page appears. Inherited values such as `color` and `font-family` still come in, and CSS Variables too. So the card can use the colors of the shop.
+
+<!-- example -->
+### Real-world example: a product card for every page
+
+```html Extra example
+<template id="product-card">
+  <style>p { margin: 0; color: darkgreen; }</style>
+  <slot></slot>
+  <p></p>
+</template>
+
+<product-card price="850">Jute tote bag</product-card>
+<product-card price="320">Coasters</product-card>
+
+<script>
+  customElements.define("product-card", class extends HTMLElement {
+    constructor() {
+      super();
+      const { content } = document.querySelector("#product-card");
+      this.attachShadow({ mode: "open" }).append(content.cloneNode(true));
+    }
+    connectedCallback() {
+      this.shadowRoot.querySelector("p").textContent = `৳${this.getAttribute("price")}`;
+    }
+  });
+</script>
+```
+
+The browser runs `connectedCallback` when the card is added to the page. The rule for `p` colors only the price inside the card, not the paragraphs of the page.
+
+<!-- mistake -->
+### Common mistake: building the inside in `connectedCallback`
+
+`connectedCallback` runs again each time the element is moved, for example when you sort the products. A second `attachShadow` then stops with an error. Create the Shadow DOM in the `constructor`, which runs only once.
+
+## Structured Data with JSON-LD
+<!-- id: structured-data; level: advanced -->
+
+People see at once that ৳850 is a price. For a program, it is only text. **Structured data** repeats the important facts in a fixed form. The usual form is **JSON-LD**: JSON in a `<script>` element that the browser neither runs nor shows.
+
+- `@context` says where the words come from, usually schema.org.
+- `@type` says what is described, such as `Product` or `Offer`.
+- For a product that people can buy, Google requires `name`, `image` and an offer with `price` and `priceCurrency`.
+- Write the price as a plain number: `"1200"`, not `"৳1,200"`.
+
+A search result can then show the price, the stock and the stars. This is called a **rich result**. Google doesn't promise to show it. You can check a page with Google's Rich Results Test.
+
+<!-- example -->
+### Real-world example: a bag with a price and ratings
+
+```html Extra example
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": "Handwoven Jute Tote Bag",
+    "image": "https://shop.example.com/images/jute-tote-bag-960.png",
+    "brand": { "@type": "Brand", "name": "Golden Fibre" },
+    "offers": {
+      "@type": "Offer",
+      "price": "850",
+      "priceCurrency": "BDT",
+      "availability": "https://schema.org/InStock"
+    },
+    "aggregateRating": { "@type": "AggregateRating", "ratingValue": "4.5", "reviewCount": "38" }
+  }
+</script>
+```
+
+The objects are nested as in real life: the product has a brand, an offer and a rating. Each one has its own `@type`.
+
+<!-- mistake -->
+### Common mistake: facts that customers can't see
+
+If the JSON-LD mentions 4.5 stars, the same rating must be on the page, and it must come from real customers. For invented or hidden facts, Google can stop showing rich results for the page. Create the page and the JSON-LD from the same data, so that a new price changes both.
+
+## Loading Scripts and Files
+<!-- id: resource-loading; level: advanced -->
+
+The browser reads HTML from top to bottom. A plain `<script src>` stops it: the file must arrive and run first, because it could change the page. A CSS file in the `<head>` doesn't stop the reading, but nothing is shown until it has arrived.
+
+| Script | While it loads | It runs |
+|---|---|---|
+| `<script src>` | the page waits | at once |
+| `defer` or `type="module"` | the page continues | after all the HTML, in order |
+| `async` | the page continues | as soon as it arrives, in any order |
+
+You can also give the browser hints about other files:
+
+- `preload`: this file is needed soon.
+- `preconnect`: connect to this server early.
+- `fetchpriority="high"`: this one is more important.
+- `loading="lazy"`: load this picture only when the visitor comes near it.
+
+<!-- example -->
+### Real-world example: a fast product page
+
+```html Extra example
+<head>
+  <link rel="preconnect" href="https://images.example.com">
+  <link rel="preload" href="fonts/bangla.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles/main.css">
+  <script type="module" src="cart.js"></script>
+  <script async src="https://stats.example.com/count.js"></script>
+</head>
+<body>
+  <img src="https://images.example.com/bag.webp" fetchpriority="high" width="480" height="480" alt="Jute tote bag">
+  <!-- Further down the page -->
+  <img src="https://images.example.com/rug.webp" loading="lazy" width="240" height="240" alt="Floor rug">
+</body>
+```
+
+`cart.js` needs the buttons, so it runs after the HTML. The visitor counter needs nothing from the page, so `async` is fine. Without `preload`, the browser would find the font only after reading the CSS.
+
+<!-- mistake -->
+### Common mistake: `loading="lazy"` on the first picture
+
+The browser must first work out the layout to know whether a lazy picture is visible. The main photo then arrives later than without the attribute. Use `lazy` only for pictures further down.

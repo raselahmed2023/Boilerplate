@@ -350,22 +350,27 @@ blockquote { margin: 1.25rem 0; padding: 0.25rem 1rem; background: var(--surface
 .exercise-end { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; font-size: 1.125rem; }
 .exercise-end .button { font-size: 1.0625rem; }
 
-.video {
+.player {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 1rem;
-  margin-top: 0.75rem;
-  padding: 0.9rem 1.1rem;
-  border: 1px solid var(--line);
+  justify-content: center;
+  gap: 0.35rem;
+  aspect-ratio: 16 / 9;
+  max-width: 44rem;
+  padding: 1rem 1.5rem;
   border-radius: var(--radius);
-  color: inherit;
+  background: var(--cover);
+  color: var(--cover-muted);
+  text-align: center;
   text-decoration: none;
 }
-.video:hover { background: var(--surface); }
-.video strong { display: block; color: var(--link); overflow-wrap: anywhere; }
-.video > span { min-width: 0; }
-.video-note { display: block; color: var(--muted); font-size: 0.9375rem; }
-.video > .icon { flex: none; box-sizing: content-box; padding: 0.6rem; border-radius: 50%; background: var(--cover); color: var(--cover-text); }
+.player:hover { background: var(--cover-deep); }
+.player strong { max-width: 32rem; color: var(--cover-text); font-size: 1.125rem; line-height: 1.4; overflow-wrap: anywhere; }
+.player-play { display: grid; margin-bottom: 0.6rem; padding: 0.9rem; border-radius: 50%; background: #ffffff; color: #741522; }
+.player-play .icon { width: 1.75rem; height: 1.75rem; }
+iframe.player { display: block; width: 100%; padding: 0; border: 0; background: #000000; }
+.video-link { margin-top: 0.5rem; }
 
 .viva { margin: 2.25rem 0; }
 .viva-question { border-bottom: 1px solid var(--line); }
@@ -517,7 +522,7 @@ progress::-moz-progress-bar { background: var(--go-line); }
 @media (min-width: 40rem) {
   .page-name { display: inline; max-width: 14rem; overflow: hidden; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
   .page-name::before { content: ":\00a0"; }
-  .levels { grid-template-columns: 1fr 1fr; }
+  .levels { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
   .after { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
   main, .footer { padding-inline: 1.5rem; }
 }

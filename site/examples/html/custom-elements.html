@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <style>
+    /* This reaches the paragraph of the page, but not those inside the cards */
+    p { color: crimson; }
+  </style>
+</head>
+<body>
+  <template id="product-card">
+    <style>
+      :host { display: block; margin-block: 1rem; padding: 1rem; border: 2px solid darkgreen; }
+      p { margin: 0; }
+    </style>
+    <slot></slot>
+    <p></p>
+  </template>
+
+  <p>Choose a product:</p>
+  <product-card price="850"><strong>Jute tote bag</strong></product-card>
+  <product-card price="320"><strong>Coasters</strong></product-card>
+
+  <script>
+    class ProductCard extends HTMLElement {
+      static observedAttributes = ["price"];
+
+      constructor() {
+        super();
+        const { content } = document.querySelector("#product-card");
+        this.attachShadow({ mode: "open" }).append(content.cloneNode(true));
+      }
+
+      // Runs for the first price and for every change
+      attributeChangedCallback(name, before, price) {
+        this.shadowRoot.querySelector("p").textContent = `Price: ৳${price}`;
+      }
+    }
+    customElements.define("product-card", ProductCard);
+
+    document.querySelector("product-card").setAttribute("price", "790");
+  </script>
+</body>
+</html>

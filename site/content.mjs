@@ -8,7 +8,7 @@ import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseDocument, slugify } from "./markdown.mjs";
 import { address } from "./pages.mjs";
-import { LANGUAGES, REPOSITORY, TUTORIALS } from "./tutorials.mjs";
+import { LANGUAGES, LEVELS, REPOSITORY, TUTORIALS } from "./tutorials.mjs";
 
 export const SITE = dirname(fileURLToPath(import.meta.url));
 export const ROOT = join(SITE, "..");
@@ -52,11 +52,12 @@ export async function loadContent() {
     const ending = base.runs && `.${LANGUAGES[base.runs].extension}`;
 
     tutorial.lessons = tutorial.en.parts.map((part) => {
-      const lesson = { id: part.id, level: part.level, en: part, bn: tutorial.bn.parts.find(({ id }) => id === part.id), quiz: practice[part.id], viva: viva[part.id], videos: videos[part.id] };
+      const lesson = { id: part.id, level: part.level, en: part, bn: tutorial.bn.parts.find(({ id }) => id === part.id), quiz: practice[part.id], viva: viva[part.id], video: videos[part.id] };
+      if (!LEVELS.includes(part.level)) problems.push(`${base.slug}/${part.id} has no level`);
       if (!lesson.bn) problems.push(`${base.slug}/${part.id} has no Bangla version`);
       if (lesson.quiz?.length !== QUIZ_LENGTH) problems.push(`${base.slug}/${part.id} needs ${QUIZ_LENGTH} quiz questions`);
       if (!lesson.viva?.length) problems.push(`${base.slug}/${part.id} has no viva questions`);
-      if (!lesson.videos?.en?.title) problems.push(`${base.slug}/${part.id} has no video, or its title is missing (npm run videos)`);
+      if (!lesson.video?.title) problems.push(`${base.slug}/${part.id} has no video, or its title is missing (npm run videos)`);
       if (base.runs) {
         // JavaScript lessons about the page itself have an HTML example.
         const file = [`${part.id}${ending}`, `${part.id}.html`].find((name) => examples.includes(name));

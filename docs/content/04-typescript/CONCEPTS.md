@@ -8,6 +8,8 @@ TypeScript is JavaScript with types. It checks your code while you write it, so 
 **Beginner:** [Strict tsconfig](#strict-tsconfig) · [Basic Types](#basic-types) · [Union and Intersection Types](#union-and-intersection-types) · [type vs interface](#type-vs-interface) · [Function and Async Return Types](#function-and-async-return-types)
 
 **Intermediate:** [Generics](#generics) · [Utility Types](#utility-types) · [Narrowing and Type Guards](#narrowing-and-type-guards) · [Discriminated Unions](#discriminated-unions) · [unknown vs any](#unknown-vs-any) · [as const and Enums](#as-const-and-enums) · [keyof](#keyof)
+
+**Advanced:** [Mapped Types](#mapped-types) · [Conditional Types](#conditional-types) · [Template Literal Types](#template-literal-types) · [Branded Types](#branded-types) · [satisfies](#satisfies)
 <!-- /contents -->
 
 ## Strict tsconfig
@@ -373,3 +375,185 @@ export function sortBy<T, K extends keyof T>(records: readonly T[], key: K): T[]
 ### Common mistake: accepting any `string` as a property name
 
 With `key: string`, strict TypeScript refuses `a[key]`, because not every text is a key of the object. People then silence it with `any`, and a typing mistake such as `"nmae"` goes unnoticed. `keyof` allows the real keys and finds the mistake before the program runs.
+
+## Mapped Types
+<!-- id: mapped-types; level: advanced -->
+
+A **mapped type** goes through the property names of a type, one by one, and makes a new object type from them. Read `{ [K in keyof T]: string }` as: "for each name `K` in `T`, a property with this name and the type `string`". `T[K]` is the type that the property had before.
+
+| Part | What it does |
+|---|---|
+| `?` or `readonly` | Makes every property optional or read-only |
+| `-?` or `-readonly` | Takes that away again |
+| `as` | Gives the properties new names, or leaves some out |
+
+`Partial` and `Readonly` are mapped types too. `Partial<T>` means `{ [K in keyof T]?: T[K] }`.
+
+<!-- example -->
+### Real-world example: the errors of a sign-up form
+
+```ts Form errors
+interface SignUp {
+  name: string;
+  phone: string;
+  age: number;
+}
+
+type FormErrors<T> = { [K in keyof T]?: string };
+
+function check(form: SignUp): FormErrors<SignUp> {
+  const errors: FormErrors<SignUp> = {};
+  if (form.name === "") errors.name = "Please write your name.";
+  if (!/^01\d{9}$/.test(form.phone)) errors.phone = "A phone number has 11 digits.";
+  if (form.age < 18) errors.age = "You must be at least 18.";
+  return errors;
+}
+```
+
+`FormErrors<SignUp>` has the same three names, but each one is an optional text. `errors.nmae` is an error while you type. If the form gets an email field later, the type for the errors has it too.
+
+<!-- mistake -->
+### Common mistake: expecting it to reach inner objects
+
+A mapped type changes only the first level. With `Readonly<Order>`, you can't replace `order.items`, but `order.items.push(rug)` still works if the list itself may change. Write `readonly OrderItem[]` for the list as well, as this project's `Order` does.
+
+## Conditional Types
+<!-- id: conditional-types; level: advanced -->
+
+A **conditional type** chooses between two types, as `? :` does with values: `T extends string ? A : B`. If `T` fits `string`, the result is `A`, otherwise `B`.
+
+With **`infer`**, you name a part of the type that is being checked, and use it in the result. `T extends Promise<infer Value> ? Value : T` means: "if `T` is a Promise, give me the type inside".
+
+If `T` is a union, TypeScript asks the question for each member and joins the results. So `T extends "cancelled" ? never : T` removes `"cancelled"` from a union, because `never` disappears there. The built-in `Exclude` works in this way.
+
+<!-- example -->
+### Real-world example: the type of an order, taken from a function
+
+```ts Loaded order
+type Unwrap<T> = T extends Promise<infer Value> ? Value : T;
+
+async function loadOrder(id: number) {
+  return { id, customer: "Nusrat", total: 1770 };
+}
+
+type Order = Unwrap<ReturnType<typeof loadOrder>>;
+
+function describe(order: Order): string {
+  return `Order ${order.id} for ${order.customer}: ৳${order.total}`;
+}
+```
+
+`ReturnType` gives the Promise, and `Unwrap` takes the order out of it. If `loadOrder` returns more details one day, `Order` has them too. In your own code, use the built-in `Awaited` in place of `Unwrap`. It also handles a Promise inside a Promise.
+
+<!-- mistake -->
+### Common mistake: forgetting that a union is split
+
+With `type IsText<T> = T extends string ? true : false`, the result of `IsText<string | number>` isn't `false`. It is `boolean`, because one member gives `true` and the other gives `false`. Square brackets keep the union together: `[T] extends [string]`.
+
+## Template Literal Types
+<!-- id: template-literal-types; level: advanced -->
+
+A type can be an exact text, such as `"M"`. A **template literal type** builds such texts from parts, with the same backticks as in JavaScript.
+
+- `` `INV-${number}` `` accepts texts that begin with `INV-`, followed by a number.
+- With unions, TypeScript makes every combination. Two products and three sizes give six texts.
+- `Uppercase`, `Lowercase`, `Capitalize` and `Uncapitalize` change the letters. `` `on${Capitalize<"open">}` `` is `"onOpen"`.
+
+You find such types for event names, addresses of pages and CSS values. Keep the unions small. The number of combinations grows very fast, and at some point TypeScript reports that the type is too complex.
+
+<!-- example -->
+### Real-world example: stock codes without spelling mistakes
+
+```ts Stock codes
+type Product = "panjabi" | "kurti";
+type Size = "S" | "M" | "L";
+type StockCode = `${Product}-${Size}`;
+
+const stock: Record<StockCode, number> = {
+  "panjabi-S": 4, "panjabi-M": 12, "panjabi-L": 0,
+  "kurti-S": 7, "kurti-M": 3, "kurti-L": 9,
+};
+
+function countOf(product: Product, size: Size): number {
+  return stock[`${product}-${size}`];
+}
+```
+
+`stock["kurti-XL"]` is an error, and so is a list without `"panjabi-L"`. Add a size to `Size`, and TypeScript asks you for the missing counts.
+
+<!-- mistake -->
+### Common mistake: putting the text into a variable first
+
+After `` const code = `${product}-${size}` ``, the type of `code` is only `string`, so `stock[code]` is refused. Write the type yourself: `` const code: StockCode = `${product}-${size}` ``. A text from outside, for example from a form, always needs a real check.
+
+## Branded Types
+<!-- id: branded-types; level: advanced -->
+
+TypeScript compares types by what they contain, not by their names. If user ids and order ids are both `string`, you can mix them up, and nobody notices.
+
+A **brand** is a mark that exists only in the type: `string & { readonly __brand: "OrderId" }`. The value stays a normal text, and nothing changes when the program runs. But a plain `string` or a `UserId` doesn't have this mark, so TypeScript refuses it.
+
+You get a branded value from one function. It checks the text and then writes `as OrderId`. From then on, the type tells everybody that this text was checked. Brands also suit checked email addresses, or amounts in taka and paisa.
+
+<!-- example -->
+### Real-world example: cancelling the right order
+
+```ts User and order ids
+type Brand<T, Name extends string> = T & { readonly __brand: Name };
+type UserId = Brand<string, "UserId">;
+type OrderId = Brand<string, "OrderId">;
+
+function toOrderId(text: string): OrderId {
+  if (!/^ORD-\d+$/.test(text)) throw new Error(`Not an order id: ${text}`);
+  return text as OrderId;
+}
+
+function cancelOrder(order: OrderId, user: UserId): string {
+  return `${user} cancelled ${order}`;
+}
+```
+
+`cancelOrder(user, order)` is now an error, because the two ids are in the wrong places. With two `string` parameters, the program would search for an order with the id of a user.
+
+<!-- mistake -->
+### Common mistake: writing `as OrderId` everywhere
+
+`as` checks nothing. If it appears all over the program, wrong texts get the brand too, and the type promises something that isn't true. Keep it inside one function, such as `toOrderId`, and call that function where the data comes in.
+
+## satisfies
+<!-- id: satisfies; level: advanced -->
+
+`satisfies` checks a value against a type, but the value keeps its own, more exact type. Compare three ways to write it:
+
+| Code | Is the value checked? | Its type afterwards |
+|---|---|---|
+| `const a: Area = value` | Yes | `Area` |
+| `const a = value satisfies Area` | Yes | The value's own type |
+| `const a = value as Area` | Hardly | `Area` |
+
+The first one is an **annotation**. Use it when the value may change later. `satisfies` suits fixed lists and settings, when you still need their exact names. With `as`, you only ask TypeScript to believe you. `{ label: "Sylhet" } as Area` is accepted, although the charge is missing.
+
+<!-- example -->
+### Real-world example: delivery areas with known names
+
+```ts Delivery areas
+type Area = { label: string; charge: number; days?: number };
+
+const AREAS = {
+  dhaka: { label: "Inside Dhaka", charge: 60 },
+  outside: { label: "Outside Dhaka", charge: 120, days: 3 },
+} satisfies Record<string, Area>;
+
+type AreaName = keyof typeof AREAS; // "dhaka" | "outside"
+
+function chargeFor(area: AreaName): number {
+  return AREAS[area].charge;
+}
+```
+
+TypeScript reports a missing `charge` or a misspelled `lable`, and still knows both names. With the annotation `Record<string, Area>`, `AreaName` would be `string`, and `chargeFor("dhkaa")` would be accepted.
+
+<!-- mistake -->
+### Common mistake: using it for a value that changes
+
+After `const cart = { total: 850, coupon: null } satisfies Cart`, the type of `coupon` is only `null`. So `cart.coupon = "JUTE10"` is an error, even if `Cart` allows a text there. Write `const cart: Cart = { … }`, and both are allowed.

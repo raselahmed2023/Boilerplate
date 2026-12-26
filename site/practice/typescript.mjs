@@ -203,4 +203,89 @@ export default {
       why: ["Any text is a `string`, so a typing mistake goes unnoticed.", "যেকোনো লেখাই তো `string`। তাই বানান ভুল কারও চোখে পড়ে না।"],
     },
   ],
+  "mapped-types": [
+    {
+      q: ["`type Flags<T> = { [K in keyof T]: boolean };` A `Product` has `name` and `price`. What is `Flags<Product>`?", "`type Flags<T> = { [K in keyof T]: boolean };` লেখা আছে, আর `Product`-এ আছে `name` ও `price`। `Flags<Product>` কী?"],
+      a: ["`{ name: boolean; price: boolean }`", '`{ name: "boolean"; price: "boolean" }`', '`{ boolean: "name" | "price" }`'],
+      why: ["The names stay, and each property gets the type after the colon.", "নামগুলো একই থাকে, আর প্রতিটি Property পায় কোলনের পরে লেখা Type।"],
+    },
+    {
+      q: ["What does `-?` do in a mapped type?", "Mapped Type-এ `-?` লিখলে কী হয়?"],
+      a: [["Makes every property required", "সব Property বাধ্যতামূলক হয়"], ["Removes the optional properties", "ঐচ্ছিক Property-গুলো বাদ পড়ে"], ["Makes every property optional", "সব Property ঐচ্ছিক হয়"]],
+      why: ["The minus takes the question mark away, but the properties stay. The built-in `Required` works like this.", "বিয়োগ চিহ্নটি শুধু `?` তুলে নেয়, Property থেকেই যায়। TypeScript-এর নিজের `Required` এভাবেই কাজ করে।"],
+    },
+    {
+      q: ["`order` is a `Readonly<Order>`, and `items` is a normal array. Which line does TypeScript accept?", "`order`-এর Type `Readonly<Order>`, আর `items` একটি সাধারণ Array। কোন লাইনটি TypeScript মেনে নেবে?"],
+      a: ["`order.items.push(rug)`", "`order.items = [rug, bag]`", "`order.id = \"ORD-7\"`"],
+      why: ["A mapped type changes only the first level. The list inside may still change.", "Mapped Type শুধু প্রথম স্তর বদলায়। ভেতরের তালিকাটি তখনো বদলানো যায়।"],
+    },
+  ],
+  "conditional-types": [
+    {
+      q: ["`type ItemOf<T> = T extends (infer Item)[] ? Item : never;` What is `ItemOf<string[]>`?", "`type ItemOf<T> = T extends (infer Item)[] ? Item : never;` লেখা আছে। `ItemOf<string[]>` কী?"],
+      a: ["`string`", "`string[]`", "`never`"],
+      why: ["`string[]` is an array, and `infer Item` gives a name to the type of its items.", "`string[]` একটি Array, আর `infer Item` তার ভেতরের মানগুলোর Type-কে একটি নাম দেয়।"],
+    },
+    {
+      q: ["`T extends \"cancelled\" ? never : T` is used on `\"paid\" | \"sent\" | \"cancelled\"`. What comes out?", "`\"paid\" | \"sent\" | \"cancelled\"`-এর ওপর `T extends \"cancelled\" ? never : T` চালানো হলো। ফলাফল কী?"],
+      a: ['`"paid" | "sent"`', '`"paid" | "sent" | "cancelled"`', '`"cancelled"`'],
+      why: ["TypeScript checks each member on its own, and `never` disappears from a union.", "TypeScript প্রতিটি সদস্য আলাদা করে যাচাই করে, আর Union থেকে `never` মুছে যায়।"],
+    },
+    {
+      q: ["Where may you write `infer`?", "`infer` কোথায় লেখা যায়?"],
+      a: [["After `extends` in a conditional type", "Conditional Type-এ `extends`-এর পরে"], ["Before the name of a variable", "Variable-এর নামের আগে"], ["In front of a parameter of a function", "যেকোনো Function-এর Parameter-এর ঠিক আগে"]],
+      why: ["It names a part of the type that is being checked, and you can use this name in the result.", "যে Type যাচাই হচ্ছে, এটি তার একটি অংশের নাম দেয়। ফলাফলে সেই নাম ব্যবহার করা যায়।"],
+    },
+  ],
+  "template-literal-types": [
+    {
+      q: ["`Kind` is `\"order\" | \"payment\"`, and `Event` is `\"created\" | \"failed\"`. How many texts does `` `${Kind}.${Event}` `` allow?", "`Kind` মানে `\"order\" | \"payment\"`, আর `Event` মানে `\"created\" | \"failed\"`। `` `${Kind}.${Event}` `` কয়টি লেখা মেনে নেয়?"],
+      a: [["Four", "চারটি"], ["Two", "দুটি"], ["Any number", "যত খুশি"]],
+      why: ["TypeScript makes every combination: two times two.", "TypeScript সব রকম মিল তৈরি করে: দুই গুণ দুই।"],
+    },
+    {
+      q: ["Which value fits the type `` `INV-${number}` ``?", "`` `INV-${number}` `` Type-এর সঙ্গে কোন মানটি মেলে?"],
+      a: ['`"INV-2041"`', '`"INV-new"`', '`"inv-2041"`'],
+      why: ["The text must begin with exactly `INV-`, and a number must follow. Capital and small letters count as different.", "লেখাটির শুরুতে হুবহু `INV-` থাকতে হবে, তারপর একটি সংখ্যা। বড় ও ছোট হাতের অক্ষর আলাদা ধরা হয়।"],
+    },
+    {
+      q: ["A customer types a stock code into a form. What makes sure that it is valid?", "একজন ক্রেতা ফর্মে মজুতের কোড লিখলেন। সেটি সঠিক কি না, তা কীভাবে নিশ্চিত হয়?"],
+      a: [["A check while the program runs", "প্রোগ্রাম চলার সময় একটি যাচাই"], ["The type `StockCode` alone", "শুধু `StockCode` Type-টিই"], ["Writing `as StockCode` after it", "লেখাটির শেষে `as StockCode` বসানো"]],
+      why: ["Types are gone when the program runs. Compare the text with your list first.", "প্রোগ্রাম চলার সময় Type আর থাকে না। আগে লেখাটি আপনার তালিকার সঙ্গে মিলিয়ে নিন।"],
+    },
+  ],
+  "branded-types": [
+    {
+      q: ["`type UserId = string; type OrderId = string;` You pass a `UserId` where an `OrderId` is expected. What happens?", "`type UserId = string; type OrderId = string;` লেখা আছে। `OrderId`-এর জায়গায় একটি `UserId` দিলেন। কী হবে?"],
+      a: [["TypeScript accepts it", "TypeScript মেনে নেবে"], ["TypeScript reports an error", "TypeScript ত্রুটি দেখাবে"], ["The program stops at this line", "প্রোগ্রাম এই লাইনে থেমে যাবে"]],
+      why: ["Both are only other names for `string`. A brand makes them different.", "দুটিই `string`-এর আরেক নাম মাত্র। Brand দিলে তবেই এগুলো আলাদা হয়।"],
+    },
+    {
+      q: ["What is in the `__brand` property of a branded id when the program runs?", "প্রোগ্রাম চলার সময় Brand দেওয়া একটি id-র `__brand` Property-তে কী থাকে?"],
+      a: [["Nothing at all", "কিছুই না"], ["The name of the type as a text", "Type-এর নাম, লেখা হিসেবে"], ["The id without its letters", "অক্ষর বাদে id-র বাকি অংশ"]],
+      why: ["The brand exists only in the type, and all types are removed before the code runs. The value is a normal text.", "Brand থাকে শুধু Type-এ, আর কোড চালানোর আগেই সব Type সরিয়ে ফেলা হয়। মানটি সাধারণ একটি লেখা।"],
+    },
+    {
+      q: ["Where does `as OrderId` belong?", "`as OrderId` কোথায় লেখা উচিত?"],
+      a: [["In one function that checks the text", "লেখা যাচাই করে এমন একটি Function-এ"], ["In every call of `cancelOrder`", "`cancelOrder` চালানোর প্রতিটি জায়গায়"], ["In every file that works with order ids", "অর্ডারের id আছে এমন প্রতিটি ফাইলে"]],
+      why: ["`as` checks nothing by itself. In one place, right after a real check, it is safe.", "`as` নিজে কিছুই যাচাই করে না। এক জায়গায়, সত্যিকারের যাচাইয়ের ঠিক পরে লিখলে তা নিরাপদ।"],
+    },
+  ],
+  satisfies: [
+    {
+      q: ["`const SIZES = { small: 1 } satisfies Record<string, number>;` What happens with `SIZES.large`?", "`const SIZES = { small: 1 } satisfies Record<string, number>;` লেখা আছে। `SIZES.large` লিখলে কী হবে?"],
+      a: [["TypeScript reports an error", "TypeScript ত্রুটি দেখাবে"], ["TypeScript gives it the type `number`", "TypeScript এর Type ধরবে `number`"], ["TypeScript gives it the type `any`", "TypeScript এর Type ধরবে `any`"]],
+      why: ["The value keeps its own type, which has only `small`. An annotation would allow any name.", "মানটির নিজের Type থেকে যায়, আর তাতে আছে শুধু `small`। Annotation দিলে যেকোনো নাম চলত।"],
+    },
+    {
+      q: ["An `Area` needs `label` and `charge`. Which line does TypeScript accept?", "`Area`-তে `label` ও `charge` থাকতেই হয়। কোন লাইনটি TypeScript মেনে নেবে?"],
+      a: ['`const a = { label: "Sylhet" } as Area;`', '`const a = { label: "Sylhet" } satisfies Area;`', '`const a: Area = { label: "Sylhet" };`'],
+      why: ["That is the danger of `as`: the charge is missing, and nobody tells you.", "`as`-এর বিপদ এখানেই: খরচটি নেই, অথচ কেউ তা জানায় না।"],
+    },
+    {
+      q: ["A cart starts with `coupon: null` and gets a code later. What do you write?", "একটি কার্ট শুরু হয় `coupon: null` দিয়ে, পরে তাতে একটি কোড বসে। কী লিখবেন?"],
+      a: ["`const cart: Cart = { … }`", "`const cart = { … } satisfies Cart`", "`const cart = { … } as const`"],
+      why: ["With `satisfies`, the type of `coupon` would be only `null`. `as const` makes everything read-only.", "`satisfies` লিখলে `coupon`-এর Type হতো শুধু `null`। আর `as const` দিলে কিছুই বদলানো যায় না।"],
+    },
+  ],
 };

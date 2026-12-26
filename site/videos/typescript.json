@@ -1,44 +1,19 @@
 {
-  "strict-tsconfig": {
-    "en": {"id":"eJXVEju3XLM","title":"The TSConfig Cheat Sheet","channel":"Matt Pocock"}
-  },
-  "basic-types": {
-    "en": {"id":"0DzDqtcxnz0","title":"TypeScript Tutorial #3 - Type Basics","channel":"Net Ninja"},
-    "bn": {"id":"zPxvFjNQN20","title":"Lesson 3 - Type Basics - TypeScript Bangla ( বাংলা ) Tutorial Series","channel":"Learn with Sumit - LWS - Bangladesh"}
-  },
-  "union-and-intersection-types": {
-    "en": {"id":"EsoRUqFutYU","title":"The KEY to unions and intersections in TypeScript","channel":"Andrew Burgess"},
-    "bn": {"id":"sOqquM6QXlE","title":"typescript bangla tutorial 5 : Union Data Type","channel":"Anisul Islam"}
-  },
-  "type-vs-interface": {
-    "en": {"id":"crjIq7LEAYw","title":"TypeScript Interfaces vs Types","channel":"Harry Wolff"}
-  },
-  "function-and-async-return-types": {
-    "en": {"id":"jXoSaX_yFh4","title":"TypeScript Tutorial #8 - Function Basics","channel":"Net Ninja"},
-    "bn": {"id":"jwFXsNCkwYQ","title":"Typescript function return type - Bangla","channel":"Academy 71"}
-  },
-  "generics": {
-    "en": {"id":"EcCTIExsqmI","title":"Learn TypeScript Generics In 13 Minutes","channel":"Web Dev Simplified"},
-    "bn": {"id":"U1rMPFFT7r8","title":"typescript bangla tutorial 23 : Generics basics","channel":"Anisul Islam"}
-  },
-  "utility-types": {
-    "en": {"id":"EU0TB_8KHpY","title":"TypeScript's Utility Types... Blazing fast","channel":"Matt Pocock"}
-  },
-  "narrowing-and-type-guards": {
-    "en": {"id":"rewRQA9rBvs","title":"TypeScript Fundamentals - #13 Type Narrowing Using Type Guards and Type Predicates","channel":"Joy of Code"}
-  },
-  "discriminated-unions": {
-    "en": {"id":"xsfdypZCLQ8","title":"This Is One Of My Favorite TypeScript Features","channel":"Web Dev Simplified"}
-  },
-  "unknown-vs-any": {
-    "en": {"id":"wOa67sZyO54","title":"TypeScript UNKNOWN and ANY types - Advanced TypeScript","channel":"basarat"},
-    "bn": {"id":"8cv8nCrL7O4","title":"typescript bangla tutorial 9 : any type","channel":"Anisul Islam"}
-  },
-  "as-const-and-enums": {
-    "en": {"id":"jjMbPt_H3RQ","title":"Enums considered harmful","channel":"Matt Pocock"},
-    "bn": {"id":"axNr9zCgbLc","title":"Lesson 14 - Enum Types - TypeScript Bangla ( বাংলা ) Tutorial Series","channel":"Learn with Sumit - LWS - Bangladesh"}
-  },
-  "keyof": {
-    "en": {"id":"45gSwNdWSjU","title":"What does KEYOF mean in TypeScript (safety for dynamic JavaScript)","channel":"basarat"}
-  }
+  "strict-tsconfig": {"id":"eJXVEju3XLM","title":"The TSConfig Cheat Sheet","channel":"Matt Pocock"},
+  "basic-types": {"id":"0DzDqtcxnz0","title":"TypeScript Tutorial #3 - Type Basics","channel":"Net Ninja"},
+  "union-and-intersection-types": {"id":"EsoRUqFutYU","title":"The KEY to unions and intersections in TypeScript","channel":"Andrew Burgess"},
+  "type-vs-interface": {"id":"crjIq7LEAYw","title":"TypeScript Interfaces vs Types","channel":"Harry Wolff"},
+  "function-and-async-return-types": {"id":"jXoSaX_yFh4","title":"TypeScript Tutorial #8 - Function Basics","channel":"Net Ninja"},
+  "generics": {"id":"EcCTIExsqmI","title":"Learn TypeScript Generics In 13 Minutes","channel":"Web Dev Simplified"},
+  "utility-types": {"id":"EU0TB_8KHpY","title":"TypeScript's Utility Types... Blazing fast","channel":"Matt Pocock"},
+  "narrowing-and-type-guards": {"id":"rewRQA9rBvs","title":"TypeScript Fundamentals - #13 Type Narrowing Using Type Guards and Type Predicates","channel":"Joy of Code"},
+  "discriminated-unions": {"id":"xsfdypZCLQ8","title":"This Is One Of My Favorite TypeScript Features","channel":"Web Dev Simplified"},
+  "unknown-vs-any": {"id":"wOa67sZyO54","title":"TypeScript UNKNOWN and ANY types - Advanced TypeScript","channel":"basarat"},
+  "as-const-and-enums": {"id":"jjMbPt_H3RQ","title":"Enums considered harmful","channel":"Matt Pocock"},
+  "keyof": {"id":"45gSwNdWSjU","title":"What does KEYOF mean in TypeScript (safety for dynamic JavaScript)","channel":"basarat"},
+  "mapped-types": {"id":"0-BsmzlMMIw","title":"No BS TS #14 - Mapped Types in Typescript","channel":"Jack Herrington"},
+  "conditional-types": {"id":"hLZXJTm7TEk","title":"Infer is easier than you think","channel":"Matt Pocock"},
+  "template-literal-types": {"id":"8KIkLPQPt98","title":"TypeScript Template Literal Types // So much power","channel":"basarat"},
+  "branded-types": {"id":"aP6w2OzidYM","title":"Stop Writing Your ID Types Like This","channel":"Web Dev Simplified"},
+  "satisfies": {"id":"6uJeT7y6CCo","title":"Satisfies Operator - new TypeScript 4.9 feature!","channel":"Andrew Burgess"}
 }

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <style>
+    .payment {
+      display: block;
+      margin-block: 0.5rem;
+      padding: 0.75rem;
+      border: 2px solid lightgray;
+
+      /* The box itself, if something inside it is chosen */
+      &:has(:checked) {
+        border-color: darkgreen;
+        background: #e8f3ee;
+      }
+
+      /* Without &, this is an element inside the box */
+      .hint { display: block; color: dimgray; }
+    }
+
+    /* The form looks different while a field is still wrong */
+    form:has(:invalid) button { opacity: 0.4; }
+  </style>
+</head>
+<body>
+  <form>
+    <label class="payment">
+      <input type="radio" name="payment" required> Cash on delivery
+      <span class="hint">Pay when the bag arrives</span>
+    </label>
+    <label class="payment">
+      <input type="radio" name="payment"> Card
+      <span class="hint">Pay now</span>
+    </label>
+    <button type="button">Place order</button>
+  </form>
+</body>
+</html>

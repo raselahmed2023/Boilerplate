@@ -8,6 +8,8 @@ Rust-এ লেখা প্রোগ্রাম C-এর প্রোগ্র
 **প্রাথমিক স্তর:** [Cargo ও Crate](#cargo-ও-crate) · [Variable ও পরিবর্তনের নিয়ম](#variable-ও-পরিবর্তনের-নিয়ম) · [Data Type](#data-type) · [Function ও Expression](#function-ও-expression) · [Ownership](#ownership) · [Borrowing ও Reference](#borrowing-ও-reference) · [String](#string) · [Struct ও Method](#struct-ও-method) · [Enum ও match](#enum-ও-match) · [Vector ও Map](#vector-ও-map)
 
 **মধ্যম স্তর:** [Option ও Result](#option-ও-result) · [Error সামলানো](#error-সামলানো) · [Trait ও Generics](#trait-ও-generics) · [Closure ও Iterator](#closure-ও-iterator) · [Lifetime](#lifetime) · [Module ও Visibility](#module-ও-visibility) · [পরীক্ষা (Testing)](#পরীক্ষা-testing) · [Thread ও ভাগ করা তথ্য](#thread-ও-ভাগ-করা-তথ্য)
+
+**উচ্চতর স্তর:** [Smart Pointer](#smart-pointer) · [Trait Object](#trait-object) · [Channel](#channel) · [Macro](#macro) · [Async ও Future](#async-ও-future) · [Unsafe Rust](#unsafe-rust)
 <!-- /contents -->
 
 ## Cargo ও Crate
@@ -543,3 +545,239 @@ if coach.lock().unwrap().book(seat, ticket).is_err() {
 ### সাধারণ ভুল: তালা ধরে রেখে ধীর কাজ করা
 
 আপনি যতক্ষণ তালা ধরে রাখেন, বাকি সব Thread ততক্ষণ বসে থাকে। যা দরকার তা নিয়ে তালা ছেড়ে দিন, তারপর ফাইল লিখুন বা বার্তা পাঠান।
+
+## Smart Pointer
+<!-- id: smart-pointers; level: advanced -->
+
+**Smart Pointer** একটি মানের ঠিকানা রাখে, সঙ্গে মানটির দেখাশোনাও করে। এই তিনটি এমন কোডের জন্য, যা একটিমাত্র Thread-এ চলে:
+
+| Type | যা করে | কখন লাগে |
+|---|---|---|
+| `Box<T>` | মালিক একজন। মানটি থাকে **Heap**-এ, অর্থাৎ মেমোরির সেই অংশে যেখানে যেকোনো আকারের মান রাখা যায় | যে Type নিজের ভেতরে নিজেকেই রাখে তার জন্য, অথবা `dyn` Trait-এর জন্য |
+| `Rc<T>` | মালিক কয়েকজন। শেষজনের কাজ ফুরালে মেমোরি খালি করে | যে তথ্য প্রোগ্রামের কয়েকটি অংশ পড়ে |
+| `RefCell<T>` | `&` দিয়েও মান বদলাতে দেয়, আর ধার নেওয়ার নিয়ম যাচাই করে প্রোগ্রাম চলার সময় | `Rc`-এর ভেতরে, তথ্যটি বদলানোরও দরকার হলে |
+
+আগে সাধারণ মান বা Reference দিয়ে চেষ্টা করুন। কয়েকটি Thread থাকলে `Rc` ও `RefCell`-এর কাজ করে `Arc` ও `Mutex`।
+
+<!-- example -->
+### বাস্তব উদাহরণ: দুটি পর্দা, একটি সংখ্যা
+
+```rust Playground
+use std::cell::RefCell;
+use std::rc::Rc;
+
+struct Screen {
+    free: Rc<RefCell<u32>>,
+}
+
+let free = Rc::new(RefCell::new(40));
+let entrance = Screen { free: Rc::clone(&free) };
+let counter = Screen { free: Rc::clone(&free) };
+
+*counter.free.borrow_mut() -= 1;
+println!("{}", entrance.free.borrow()); // 39
+```
+
+দুটি পর্দাই একই সংখ্যার মালিক। `Rc::clone` শুধু ঠিকানাটির কপি নেয়, আর মালিকের সংখ্যা এক বাড়ায়। `borrow_mut` দিয়ে সংখ্যাটি বদলানো যায় ওই লাইনের শেষ পর্যন্ত।
+
+<!-- mistake -->
+### সাধারণ ভুল: একই `RefCell` থেকে দুবার ধার নেওয়া
+
+`borrow()`-এর কাজ শেষ হওয়ার আগেই `borrow_mut()` ডাকলে Compiler কিছু বলে না, কিন্তু চলার সময় প্রোগ্রাম `RefCell already borrowed` দেখিয়ে থেমে যায়। ধার নিন অল্প সময়ের জন্য, যেমন আলাদা দ্বিতীয় বন্ধনীর ভেতরে। ধার হাতে রেখে অন্য Function ডাকবেন না।
+
+## Trait Object
+<!-- id: trait-objects; level: advanced -->
+
+একটি Function এমন যেকোনো Type নিতে পারে, যার নির্দিষ্ট একটি Trait আছে। এটি লেখার উপায় দুটি:
+
+| | Generics: `&impl Discount` | Trait Object: `&dyn Discount` |
+|---|---|---|
+| সঠিক Method বেছে নেওয়া হয় | Compile করার সময় | প্রোগ্রাম চলার সময় |
+| Compiler বানায় | প্রতিটি Type-এর জন্য আলাদা সংস্করণ | সব Type-এর জন্য একটিই সংস্করণ |
+| এক তালিকায় রাখা যায় | একই Type-এর মান | আলাদা আলাদা Type-এর মান |
+
+`&dyn Discount`-এ থাকে দুটি ঠিকানা। একটি মানটির, অন্যটি তার **Vtable**-এর। Vtable হলো ওই Type-এর Method-গুলোর একটি তালিকা। তাই প্রতিবার Method ডাকতে একটু ঘুরপথে যেতে হয়।
+
+সাধারণত Generics-ই বেছে নিন। এক তালিকায় নানা Type রাখতে হলে, অথবা কোন Type আসবে তা কেবল প্রোগ্রাম চলার সময় জানা গেলে `dyn` লাগবে।
+
+<!-- example -->
+### বাস্তব উদাহরণ: এক তালিকায় নানা রকম ছাড়
+
+```rust Playground
+trait Discount {
+    fn apply(&self, fare: u32) -> u32;
+}
+
+struct Student { percent: u32 }
+struct EidOffer { taka: u32 }
+
+impl Discount for Student {
+    fn apply(&self, fare: u32) -> u32 { fare - fare * self.percent / 100 }
+}
+
+impl Discount for EidOffer {
+    fn apply(&self, fare: u32) -> u32 { fare.saturating_sub(self.taka) }
+}
+
+let discounts: Vec<Box<dyn Discount>> =
+    vec![Box::new(Student { percent: 10 }), Box::new(EidOffer { taka: 100 })];
+let fare = discounts.iter().fold(850, |fare, discount| discount.apply(fare));
+println!("৳{fare}"); // ৳665
+```
+
+দুটি Struct-এর আকার আলাদা হতে পারে, কিন্তু প্রতিটি `Box<dyn Discount>`-এর আকার সমান। তাই দুটিই এক তালিকায় রাখা যায়। `fold` একটি ছাড়ের পর পাওয়া ভাড়া পরের ছাড়টির হাতে তুলে দেয়।
+
+<!-- mistake -->
+### সাধারণ ভুল: যে Method `Self` ফেরত দেয়
+
+Trait-এ `fn copy(&self) -> Self;` থাকলে Compiler বলে, `Discount` হলো `not dyn compatible`। Trait Object তার আসল Type আড়াল করে রাখে, তাই ফলাফলটি কত বড় হবে তা কারও জানা থাকে না। Generic Method থাকলেও একই ত্রুটি আসে। এমন Method-এর সঙ্গে `where Self: Sized` লিখুন। তখন Trait-টি আবার `dyn`-এর সঙ্গে চলে, শুধু ওই Method-টি ছাড়া।
+
+## Channel
+<!-- id: channels; level: advanced -->
+
+**Channel** এক Thread থেকে আরেক Thread-এ মান পৌঁছে দেয়। Rust-এর নিজস্ব Channel আছে `std::sync::mpsc`-এ। নামটির পুরো রূপ "multiple producer, single consumer": পাঠাতে পারে অনেক Thread, কিন্তু নেয় একটি।
+
+- `send` মানটি পুরোপুরি দিয়ে দেয়। যে পাঠাল সে আর সেটি ব্যবহার করতে পারে না, তাই কোনো তালা লাগে না।
+- `recv` পরের মানটির জন্য অপেক্ষা করে। Receiver-এর ওপর `for` লুপ চালালেও তা-ই হয়, আর শেষ Sender-টি না থাকলে লুপ শেষ হয়।
+- `mpsc::channel()` যত মান পাঠাবেন, সবই জমা রাখে। `mpsc::sync_channel(100)` লিখলে ১০০টি মান না পড়া অবস্থায় জমলে Sender-কে অপেক্ষা করতে হয়। তাই দ্রুত পাঠাতে থাকলেও মেমোরি ভরে যায় না।
+
+কাজ বা ফলাফল অন্যের হাতে তুলে দিতে Channel ব্যবহার করুন। কয়েকটি Thread একই তথ্য নিয়ে কাজ করলে `Mutex` নিন।
+
+<!-- example -->
+### বাস্তব উদাহরণ: লেখার কাজ শুধু একটি Thread-এর
+
+```rust Playground
+use std::sync::mpsc;
+use std::thread;
+
+let (sender, receiver) = mpsc::channel();
+
+for counter in 1..=2 {
+    let sender = sender.clone();
+    thread::spawn(move || {
+        sender.send(format!("Counter {counter} sold a seat")).unwrap();
+    });
+}
+drop(sender);
+
+for line in receiver {
+    println!("{line}"); // or write it to a file
+}
+```
+
+প্রতিটি কাউন্টারের নিজের একটি Sender আছে। লাইনগুলো লেখা হয় এক জায়গা থেকে, তাই একটির সঙ্গে আরেকটি মিশে যায় না। তবে কোনটি আগে আসবে, তা প্রতিবার বদলাতে পারে।
+
+<!-- mistake -->
+### সাধারণ ভুল: প্রথম Sender-টি রেখে দেওয়া
+
+`drop(sender)` না লিখলে দুটি কাউন্টারের কাজ শেষ হওয়ার পরও প্রথম Sender-টি থেকে যায়। লুপটি তখন চিরকাল অপেক্ষা করে, অথচ কোনো ত্রুটি দেখা যায় না। মনে হয় প্রোগ্রামটি আটকে গেছে। প্রথম Sender-টি `drop` করুন, অথবা শেষ Thread-কে দিয়ে দিন।
+
+## Macro
+<!-- id: macros; level: advanced -->
+
+**Macro** প্রোগ্রাম Compile হওয়ার সময় আপনার হয়ে কোড লিখে দেয়। এটি ডাকতে `!` লাগে, যেমন `println!` বা `vec!`। নিজের Macro লেখা যায় `macro_rules!` দিয়ে। `match`-এর মতো এরও বাঁ পাশে থাকে একটি নকশা (Pattern), আর ডান পাশে থাকে যে কোড তার জায়গায় বসবে:
+
+| Pattern-এ যা লেখেন | যা নেওয়া যায় |
+|---|---|
+| `$fare:expr` | একটি Expression, যেমন `850 + 50` |
+| `$name:ident` | একটি নাম, যেমন `Business` |
+| `$kind:ty` | একটি Type, যেমন `u32` |
+| `$( … ),*` | এগুলোর যত খুশি, মাঝে কমা দিয়ে |
+
+Function যা পারে না, Macro তা-ও পারে: যেকোনো সংখ্যক মান নেয়, আবার আস্ত Struct ও `impl` অংশও লিখে দেয়। Function দিয়ে কাজ চললে Function-ই লিখুন। সেটি পড়তে সহজ, আর ভুল হলে বার্তাও স্পষ্ট হয়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: অল্প কথায় ভাড়ার তালিকা
+
+```rust Playground
+macro_rules! fares {
+    ($($route:expr => $taka:expr),* $(,)?) => {
+        std::collections::BTreeMap::from([$(($route, $taka)),*])
+    };
+}
+
+let fares = fares! {
+    "Khulna" => 850,
+    "Sylhet" => 700,
+};
+println!("{}", fares["Sylhet"]); // 700
+```
+
+বাঁ পাশ প্রতিটি জোড়া খুঁজে নেয়, আর ডান পাশ লেখে `("Khulna", 850)`, এভাবে একটির পর একটি। `$(,)?` থাকায় শেষ জোড়ার পরেও কমা দেওয়া যায়। পুরো ঠিকানা `std::collections::BTreeMap` লেখা আছে বলে `use` লাইন ছাড়াও এটি সব ফাইলে কাজ করে।
+
+<!-- mistake -->
+### সাধারণ ভুল: একই ইনপুট দুবার লেখা
+
+Macro ফলাফলের নয়, কোডের কপি বসায়। `($value:expr) => { $value + $value }` লিখলে `double!(next_ticket())` দুটি টিকিট নিয়ে ফেলে। আগে `let value = $value;` লিখে মানটি রাখুন, তারপর `value` ব্যবহার করুন।
+
+## Async ও Future
+<!-- id: async-and-futures; level: advanced -->
+
+`async fn` ডাকলে তখনই কিছু হয় না। আপনি পান একটি **Future**, অর্থাৎ এমন একটি মান যা কাজটির বর্ণনা দেয়। JavaScript-এর Promise সঙ্গে সঙ্গে শুরু হয়ে যায়, কিন্তু Future চলে কেবল কেউ তাকে **Poll** করলে, অর্থাৎ এগিয়ে যেতে বললে। তার উত্তর হয় দুই রকম:
+
+- `Poll::Ready(value)`: কাজ শেষ।
+- `Poll::Pending`: এখনো অপেক্ষা করতে হবে, যেমন নেটওয়ার্কের জন্য। এগোনোর সময় হলে সে তার **Waker**-কে ডাকবে।
+
+`.await` আরেকটি Future-কে Poll করে তার মানের জন্য অপেক্ষা করে। সবচেয়ে বাইরের Future-টিকে Poll করে একটি **Runtime**। কোনো Waker না ডাকা পর্যন্ত সেটি ঘুমিয়ে থাকে। Rust-এর নিজস্ব লাইব্রেরিতে কোনো Runtime নেই, তাই বেশির ভাগ প্রকল্পে Tokio নামের Crate ব্যবহার করা হয়। এভাবে অল্প কয়েকটি Thread হাজার হাজার সংযোগ সামলাতে পারে, যেগুলোর বেশির ভাগ সময় কাটে অপেক্ষায়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: ডাকলেই কাজ শুরু হয় না
+
+```rust Playground
+async fn fare(seat: &str) -> u32 {
+    println!("Looking up {seat}");
+    850
+}
+
+let work = fare("C2"); // prints nothing
+println!("Nothing has happened yet");
+println!("৳{}", block_on(work)); // now it runs
+```
+
+`block_on` একটি Future শেষ না হওয়া পর্যন্ত সেটিকে Poll করে। এমন Function Runtime-এর সঙ্গেই আসে। Tokio-তে সাধারণত `async fn main()`-এর ওপরে `#[tokio::main]` লিখতে হয়, তারপর `fare("C2").await`।
+
+<!-- mistake -->
+### সাধারণ ভুল: Thread আটকে রাখা
+
+`async fn`-এর ভেতরে `std::thread::sleep` বা লম্বা কোনো হিসাব থাকলে Thread-টি ছাড়া পায় না। ওই Thread-এর বাকি সব Future তখন থেমে থাকে। Tokio-তে `tokio::time::sleep(…).await` লিখুন, আর লম্বা হিসাব দিন `tokio::task::spawn_blocking`-কে।
+
+## Unsafe Rust
+<!-- id: unsafe-rust; level: advanced -->
+
+Compiler সবকিছু যাচাই করতে পারে না, যেমন C-তে লেখা কোনো লাইব্রেরি থেকে আসা একটি ঠিকানা। `unsafe` লিখলে সেই যাচাইয়ের দায়িত্ব আপনার। এতে পাঁচটি কাজের অনুমতি মেলে:
+
+- **Raw Pointer** (`*const T` বা `*mut T`) দিয়ে মান পড়া বা লেখা। এটি এমন একটি ঠিকানা, যার কোনো নিশ্চয়তা নেই
+- `unsafe` চিহ্ন দেওয়া Function ডাকা
+- `static mut` Variable ব্যবহার করা
+- `union`-এর Field পড়া
+- `unsafe` Trait বাস্তবায়ন করা, যেমন `Send`
+
+বাকি সব যাচাই আগের মতোই চলে: Type, Borrow Checker এবং `list[i]`-এর সীমা।
+
+`unsafe` অংশটি ছোট রাখুন, আর তার চারপাশে এমন একটি নিরাপদ Function দিন, যা সব শর্ত যাচাই করে। অংশটি কেন ঠিক আছে, তা লিখুন `// SAFETY:` মন্তব্যে।
+
+<!-- example -->
+### বাস্তব উদাহরণ: এক তালিকার দুই অংশ একসঙ্গে বদলানো
+
+```rust Playground
+fn split(seats: &mut [u32], middle: usize) -> (&mut [u32], &mut [u32]) {
+    let length = seats.len();
+    assert!(middle <= length);
+    let start = seats.as_mut_ptr();
+
+    // SAFETY: both parts lie inside the slice, and they don't overlap
+    unsafe {
+        (
+            std::slice::from_raw_parts_mut(start, middle),
+            std::slice::from_raw_parts_mut(start.add(middle), length - middle),
+        )
+    }
+}
+```
+
+অংশ দুটি যে আলাদা, Borrow Checker তা বোঝে না। তাই একই তালিকার দুটি `&mut` সে মানে না। এখানে `assert!` সেটি নিশ্চিত করে, ফলে যে কোড এই Function ডাকে তার `unsafe` লাগে না। Rust-এর নিজস্ব লাইব্রেরিতে এই Function আগে থেকেই আছে: `split_at_mut`।
+
+<!-- mistake -->
+### সাধারণ ভুল: চলছে বলেই ঠিক ভাবা
+
+`unsafe` অংশে নিয়ম ভাঙলে তাকে বলে **Undefined Behavior**। প্রোগ্রামটি আজ ঠিকঠাক চলতে পারে, আবার পরের পরিবর্তনে বা `--release` সংস্করণে তথ্য নষ্ট করতে পারে। সাধারণ পরীক্ষায় এটি প্রায়ই ধরা পড়ে না। `cargo +nightly miri test` লিখলে পরীক্ষাগুলো Miri দিয়ে চলে। এই টুল এমন অনেক ভুল খুঁজে বের করে।

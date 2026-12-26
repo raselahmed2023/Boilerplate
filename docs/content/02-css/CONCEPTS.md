@@ -2,12 +2,14 @@
 
 [English](CONCEPTS.md) | [বাংলা](CONCEPTS.bn.md)
 
-CSS controls how a page looks and where things go. These concepts come from two pages of an online shop: a product grid (`index.html`) and a seller's dashboard (`dashboard.html`). The code samples are from the `styles/` folder.
+CSS controls how a page looks and where things go. These concepts come from two pages of an online shop: a product grid (`index.html`) and a seller's dashboard (`dashboard.html`). Most code samples are from the `styles/` folder. Those marked `Extra example` are not in this project.
 
 <!-- contents -->
 **Beginner:** [Selectors](#selectors) · [Modern CSS Reset](#modern-css-reset) · [Box Model](#box-model) · [Specificity and Cascade](#specificity-and-cascade) · [Units](#units) · [Typography](#typography) · [Positioning](#positioning)
 
 **Intermediate:** [CSS Variables](#css-variables) · [Flexbox](#flexbox) · [CSS Grid](#css-grid) · [Mobile-First Media Queries](#mobile-first-media-queries) · [Pseudo-classes and pseudo-elements](#pseudo-classes-and-pseudo-elements) · [Transitions and Animations](#transitions-and-animations) · [Dark Mode](#dark-mode)
+
+**Advanced:** [Stacking Contexts](#stacking-contexts) · [Container Queries](#container-queries) · [Cascade Layers](#cascade-layers) · [The :has() Selector and Nesting](#the-has-selector-and-nesting) · [Subgrid](#subgrid)
 <!-- /contents -->
 
 ## Selectors
@@ -477,3 +479,198 @@ The blue is lighter here, because the dark blue used on white would be hard to r
 ### Common mistake: simply swapping black and white
 
 Colors that are clear on white can be too dim on a dark background. Check the contrast in both themes. Normal text needs a contrast ratio of at least 4.5 to 1, which the browser's developer tools can show you.
+
+## Stacking Contexts
+<!-- id: stacking-contexts; level: advanced -->
+
+`z-index` doesn't compare every element with every other one. Some elements form a group, called a **stacking context**. Inside the group, `z-index` sorts the parts. From outside, the whole group is a single layer. A part with `z-index: 9999` can therefore never rise above something that lies over its group.
+
+These often create such a group:
+
+- a positioned element with a number as its `z-index`
+- `position: sticky` or `position: fixed`
+- `opacity` below 1
+- `transform` or `filter`
+- `isolation: isolate`, which does only this and changes nothing else
+
+`z-index` itself works only on positioned elements and on items of a Flexbox or Grid.
+
+<!-- example -->
+### Real-world example: badges that cover the open menu
+
+```css Extra example
+.site-header { position: sticky; top: 0; z-index: 1; }
+.site-header .menu { position: absolute; z-index: 9999; }
+
+.card { position: relative; }
+.card__badge { position: absolute; z-index: 2; }
+
+/* The fix: each card becomes a group of its own */
+.card { isolation: isolate; }
+```
+
+The 9999 counts only inside the header. Without the last rule, the cards form no groups, so the browser compares each badge directly with the header, and 2 wins against 1. With `isolation`, the 2 counts only inside the card, and the open menu lies on top.
+
+<!-- mistake -->
+### Common mistake: writing larger and larger numbers
+
+If `z-index: 9999` doesn't help, `99999` won't help either. Look for the parent that forms the group, and change the `z-index` there. For windows and menus, `<dialog>` and `popover` are even simpler: the browser shows them above everything.
+
+## Container Queries
+<!-- id: container-queries; level: advanced -->
+
+A media query asks how wide the screen is. A **container query** asks how much room a component has. The same product card can sit in a wide main column and in a narrow sidebar, both on the same screen.
+
+It takes two steps:
+
+1. `container-type: inline-size` turns the parent into a **container**. The browser now keeps an eye on its width.
+2. `@container (min-width: 25rem)` holds rules for the elements inside.
+
+With `container-name`, you can say which container you mean. Without a name, the nearest one counts. There is also a unit: `1cqi` is 1% of the container's width.
+
+All current browsers have supported this since 2023.
+
+<!-- example -->
+### Real-world example: one card for two places
+
+```css Extra example
+.card-place {
+  container: card / inline-size;
+}
+
+.card {
+  display: grid;
+  gap: var(--space-3);
+}
+
+@container card (min-width: 25rem) {
+  .card {
+    grid-template-columns: 10rem 1fr;
+  }
+}
+```
+
+`container` is the short form for the name and the type. In a place of 25rem or more, the photo sits beside the text. In a sidebar of 15rem, it stays above the text. The card doesn't have to know on which page it is.
+
+<!-- mistake -->
+### Common mistake: a card that asks about itself
+
+The rules in `@container` reach only elements **inside** the container. If `.card` itself has the `container-type`, a rule for `.card` finds no container, or a wrong one further out. Put an element around the card and make that one the container.
+
+## Cascade Layers
+<!-- id: cascade-layers; level: advanced -->
+
+With `@layer`, you decide which group of rules wins, however long the selectors are. The later layer wins, and rules outside all layers beat every layer. Three details are less well known:
+
+- **`!important` reverses the order.** An important rule in an earlier layer beats one in a later layer, and both beat an important rule outside the layers.
+- **Layers can contain layers.** `@layer components.card` is the layer `card` inside `components`.
+- **`revert-layer` steps back.** The browser then acts as if the current layer had no rule for this property, and the value from the earlier layers returns.
+
+Layers are most useful when your own CSS meets the CSS of other people.
+
+<!-- example -->
+### Real-world example: a calendar from a library
+
+```css Extra example
+@layer library, shop;
+
+@import url("calendar.css") layer(library);
+
+@layer shop {
+  button {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  .calendar button {
+    all: revert-layer;
+  }
+}
+```
+
+The shop's short `button` rule beats every selector of the library, even one with an `id`. Inside the calendar, the shop wants the library's own look. `all` stands for every property, so the shop's rules no longer count there.
+
+<!-- mistake -->
+### Common mistake: loading the library with a normal `<link>`
+
+Its rules are then outside all layers, so they beat all of your layers. A `<link>` can't name a layer. Load the file with `@import url("…") layer(library)`, and do it before your own rules.
+
+## The :has() Selector and Nesting
+<!-- id: has-and-nesting; level: advanced -->
+
+For a long time, a selector could look only inwards: from the card to its button. `:has()` also works the other way round. It selects an element by what is inside it or directly after it:
+
+- `.card:has(.card__badge)`: a card that contains a badge
+- `form:has(:invalid)`: a form in which something is still wrong
+- `h2:has(+ p)`: a heading that is followed by a paragraph
+
+**Nesting** means writing one rule inside another. `&` stands for the outer selector. `&:hover` is the same element while the mouse is over it, and `.price` without `&` is an element inside it. You can nest `@media` too.
+
+All current browsers have supported both since December 2023.
+
+<!-- example -->
+### Real-world example: the chosen way to pay
+
+```css Extra example
+.payment {
+  padding: var(--space-3);
+  border: 2px solid var(--color-line);
+
+  &:has(:checked) {
+    border-color: var(--color-primary);
+  }
+
+  .payment__hint {
+    color: var(--color-muted);
+  }
+
+  @media (min-width: 48rem) {
+    display: inline-block;
+  }
+}
+```
+
+Each `.payment` is a `<label>` with a radio button inside. When a customer chooses one, the border of the whole box changes. In the past, this needed JavaScript that added a class.
+
+<!-- mistake -->
+### Common mistake: gluing names together as in Sass
+
+In the tool Sass, `&__hint` inside `.payment` becomes `.payment__hint`. The browser doesn't join names like that and ignores the rule. Write the full class name, as in the example.
+
+## Subgrid
+<!-- id: subgrid; level: advanced -->
+
+A Grid arranges only its direct children. In a product grid, those are the cards. The title, text and price inside a card know nothing about the card next to it. If one title needs two lines, the texts in that row no longer line up.
+
+With `subgrid`, the card uses the rows of the outer Grid instead of making its own. It needs three things:
+
+1. The card is a Grid itself: `display: grid`.
+2. It covers one row for each of its parts: `grid-row: span 3`.
+3. It takes over these rows: `grid-template-rows: subgrid`.
+
+The same works for columns, for example to line up the labels of a form. All current browsers have supported it since September 2023.
+
+<!-- example -->
+### Real-world example: titles, texts and prices in line
+
+```css Extra example
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-4);
+}
+
+.card {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  gap: var(--space-2);
+}
+```
+
+Each card has a title, a text and a price. The longest title now sets the height of the title row for all cards beside it. The card would also take over the large `gap` of the outer Grid, so it sets a smaller one.
+
+<!-- mistake -->
+### Common mistake: forgetting `span`
+
+Without `grid-row: span 3`, the card gets only one row. A subgrid can't add rows of its own, so title, text and price all land in that one row, on top of each other. If you add a fourth part to the card, change the number too.

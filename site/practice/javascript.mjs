@@ -305,4 +305,106 @@ export default {
       why: ["No call knows the timer of the one before, so nothing is cancelled. Create the debounced function once, outside.", "কোনোটিই আগের টাইমারের খবর জানে না, তাই কিছুই বাতিল হয় না। Debounce করা Function বাইরে একবার তৈরি করুন।"],
     },
   ],
+  "this-and-bind": [
+    {
+      q: ["`const show = cart.show; show();` In a module, what is `this` inside `show`?", "`const show = cart.show; show();` লেখা আছে একটি Module-এ। `show`-এর ভেতরে `this` কী?"],
+      a: ["`undefined`", "`cart`", ["The function `show`", "`show` Function-টি নিজেই"]],
+      why: ["Nothing is before the dot in this call. It doesn't matter that the function came from `cart`.", "এখানে চালানোর সময় ডটের আগে কিছু নেই। Function-টি `cart` থেকে এসেছে, তাতে কিছু যায় আসে না।"],
+    },
+    {
+      q: ["What does `offer.tick.bind(offer)` do?", "`offer.tick.bind(offer)` লিখলে কী হয়?"],
+      a: [["It returns a function tied to `offer`", "`offer`-এর সঙ্গে বাঁধা একটি Function ফেরত দেয়"], ["It runs `tick` at once", "`tick` তখনই চালায়"], ["It adds `tick` to `offer`", "`offer`-এ `tick` যোগ করে"]],
+      why: ["`bind` only prepares a function. To run one at once with a chosen `this`, use `call`.", "`bind` শুধু একটি Function তৈরি করে দেয়। পছন্দের `this` দিয়ে তখনই চালাতে চাইলে `call` ব্যবহার করুন।"],
+    },
+    {
+      q: ["`const cart = { total: 850, show: () => this.total };` Why doesn't `cart.show()` give `850`?", "`const cart = { total: 850, show: () => this.total };` লেখা আছে। `cart.show()` থেকে `850` আসে না কেন?"],
+      a: [["An arrow function takes `this` from outside", "Arrow Function `this` নেয় বাইরে থেকে"], ["`total` must come after `show`", "`total` লিখতে হয় `show`-এর পরে"], ["Objects can't contain functions", "Object-এর ভেতরে Function রাখা যায় না"]],
+      why: ["The object before the dot has no effect on an arrow function. Write `show() { return this.total; }`.", "ডটের আগের Object দিয়ে Arrow Function-এর কিছু বদলায় না। লিখুন `show() { return this.total; }`।"],
+    },
+  ],
+  "prototypes-and-classes": [
+    {
+      q: ["You create 500 products from one class. How many copies of its method `label` are there?", "একটি Class থেকে ৫০০টি পণ্য তৈরি করলেন। তার `label` Method-এর কপি থাকবে কয়টি?"],
+      a: [["One, on the prototype", "একটি, Prototype-এ"], ["500, one in each product", "৫০০টি, প্রতিটি পণ্যে একটি"], ["None until it is called", "না চালানো পর্যন্ত একটিও না"]],
+      why: ["All objects of a class share its methods through the prototype. Only the fields belong to each object.", "একটি Class-এর সব Object তার Method-গুলো Prototype থেকে ভাগ করে নেয়। শুধু Field প্রতিটির নিজস্ব।"],
+    },
+    {
+      q: ["`Download` extends `Product`, and both have `label()`. How does the one in `Download` run the other?", "`Download` তৈরি হয়েছে `Product`-কে `extends` করে, আর দুটিতেই `label()` আছে। `Download`-এরটি থেকে অন্যটি চালাবেন কীভাবে?"],
+      a: ["`super.label()`", "`this.label()`", "`extends.label()`"],
+      why: ["`this.label()` would find its own method again and never stop.", "`this.label()` লিখলে সে বারবার নিজেকেই চালাবে, কখনো থামবে না।"],
+    },
+    {
+      q: ["A class has the field `#stock`. What happens with `product.#stock` outside the class?", "একটি Class-এ `#stock` নামে Field আছে। Class-এর বাইরে `product.#stock` লিখলে কী হবে?"],
+      a: [["A SyntaxError", "SyntaxError"], ["It gives `undefined`", "`undefined` আসবে"], ["It gives the stock", "মজুতের সংখ্যা আসবে"]],
+      why: ["A `#` field is really private. The program doesn't even start.", "`#` দেওয়া Field সত্যিই গোপন। প্রোগ্রামটি চালুই হবে না।"],
+    },
+  ],
+  "iterators-and-generators": [
+    {
+      q: ["A generator contains `while (true) { yield id++; }`. Why doesn't the page freeze?", "একটি Generator-এর ভেতরে আছে `while (true) { yield id++; }`। তবু পৃষ্ঠা আটকে যায় না কেন?"],
+      a: [["It pauses at each `yield`", "প্রতিটি `yield`-এ এটি থেমে যায়"], ["It runs in the background", "এটি আড়ালে চলে"], ["It stops after 1000 values", "১০০০টি মানের পর এটি থামে"]],
+      why: ["The loop goes on only when somebody asks for the next value.", "পরের মান চাইলে তবেই লুপটি আবার এগোয়।"],
+    },
+    {
+      q: ["`const ids = makeIds(); [...ids]; [...ids];` What does the second `[...ids]` give?", "`makeIds` একটি Generator। `const ids = makeIds(); [...ids]; [...ids];` লিখলে দ্বিতীয় `[...ids]` থেকে কী পাবেন?"],
+      a: [["An empty array", "ফাঁকা Array"], ["The same values", "একই মানগুলো"], ["The next values", "পরের মানগুলো"]],
+      why: ["The first one read the generator to its end. Call `makeIds()` again for a new one.", "প্রথমবারেই Generator-টি শেষ পর্যন্ত পড়া হয়ে গেছে। নতুন করে পেতে `makeIds()` আবার চালান।"],
+    },
+    {
+      q: ["How do you read the values of an `async function*`?", "`async function*`-এর মানগুলো কীভাবে পড়বেন?"],
+      a: ["`for await (const order of orders())`", "`for (const order of orders())`", "`for (const order in orders())`"],
+      why: ["Each value arrives in a Promise, and `for await` waits for it.", "প্রতিটি মান আসে Promise-এর ভেতরে, আর `for await` তার জন্য অপেক্ষা করে।"],
+    },
+  ],
+  "cancelling-requests": [
+    {
+      q: ["The customer typed \"bag\", but sees the results for \"ba\". What went wrong?", "ক্রেতা লিখেছেন \"bag\", কিন্তু দেখছেন \"ba\"-এর ফলাফল। সমস্যা কোথায়?"],
+      a: [["The older answer arrived last", "আগের অনুরোধের উত্তর পরে এসেছে"], ["`fetch` sent only one request", "`fetch` একটিই অনুরোধ পাঠিয়েছে"], ["The server ignored the last letter", "সার্ভার শেষ অক্ষরটি ধরেনি"]],
+      why: ["Answers may arrive in any order. Cancel the older request when a new one starts.", "উত্তর যেকোনো ক্রমে আসতে পারে। নতুন অনুরোধ শুরু হলে আগেরটি বাতিল করুন।"],
+    },
+    {
+      q: ["What must `fetch` receive, so that `controller.abort()` can cancel it?", "`controller.abort()` দিয়ে বাতিল করতে হলে `fetch`-কে কী দিতে হবে?"],
+      a: ["`{ signal: controller.signal }`", "`{ abort: controller }`", "`{ cancel: true }`"],
+      why: ["The signal connects the two. One signal can also cancel several requests.", "Signal-ই দুটিকে যুক্ত করে। একটি Signal দিয়ে একাধিক অনুরোধও বাতিল করা যায়।"],
+    },
+    {
+      q: ["You must load 300 pictures, but only five at a time. What works?", "৩০০টি ছবি লোড করতে হবে, তবে একসঙ্গে পাঁচটির বেশি নয়। কোনটি কাজ করবে?"],
+      a: [["Five workers that share one list", "একটি তালিকা থেকে কাজ নেওয়া পাঁচটি Worker"], ["`Promise.all` with 300 requests", "৩০০টি অনুরোধ দিয়ে `Promise.all`"], ["`Promise.race` with 300 requests", "৩০০টি অনুরোধ দিয়ে `Promise.race`"]],
+      why: ["With `Promise.all` and `Promise.race`, all 300 requests have already started.", "`Promise.all` বা `Promise.race` লিখলে ৩০০টি অনুরোধই শুরু হয়ে যায়।"],
+    },
+  ],
+  "proxy-and-reflect": [
+    {
+      q: ["When does the `set` trap of a Proxy run?", "Proxy-র `set` Trap কখন চলে?"],
+      a: [["When a property is changed through the Proxy", "Proxy-র ভেতর দিয়ে কোনো Property বদলালে"], ["When a property is read through the Proxy", "Proxy-র ভেতর দিয়ে কোনো Property পড়লে"], ["When the original object is changed", "মূল Object-টি সরাসরি বদলালে"]],
+      why: ["Reading runs `get`. Changes to the original object go around the Proxy.", "পড়ার সময় চলে `get`। আর মূল Object সরাসরি বদলালে Proxy তা জানতেই পারে না।"],
+    },
+    {
+      q: ["Why does a trap call `Reflect.set(...)`?", "Trap-এর ভেতরে `Reflect.set(...)` চালানো হয় কেন?"],
+      a: [["So that the change really happens", "যাতে পরিবর্তনটি সত্যিই হয়"], ["So that the trap runs only once", "যাতে Trap একবারই চলে"], ["So that the object can't change", "যাতে Object-টি বদলানো না যায়"]],
+      why: ["The trap replaces the normal behavior. `Reflect.set` does that normal part and says whether it worked.", "Trap সাধারণ কাজটির জায়গা নিয়ে নেয়। `Reflect.set` সেই সাধারণ কাজটি করে এবং সফল হয়েছে কি না জানায়।"],
+    },
+    {
+      q: ["`cart` is a Proxy with a `set` trap. Why doesn't `cart.address.city = \"Khulna\"` run it?", "`cart` একটি Proxy, যার `set` Trap আছে। `cart.address.city = \"Khulna\"` লিখলে সেটি চলে না কেন?"],
+      a: [["`address` is another object, without a Proxy", "`address` আলাদা একটি Object, যার Proxy নেই"], ["A trap works only with numbers", "Trap শুধু সংখ্যা নিয়ে কাজ করে"], ["`city` must exist first", "`city` আগে থেকেই থাকতে হয়"]],
+      why: ["Only `cart` itself is watched. This line reads `address` and changes the object inside.", "নজর রাখা হচ্ছে শুধু `cart`-এর ওপর। এই লাইন `address` পড়ে নিয়ে ভেতরের Object-টি বদলায়।"],
+    },
+  ],
+  "memory-and-weakmap": [
+    {
+      q: ["When can the garbage collector remove an object?", "Garbage Collector কখন একটি Object মুছতে পারে?"],
+      a: [["When the program can't reach it any more", "প্রোগ্রাম যখন সেটির কাছে আর পৌঁছাতে পারে না"], ["When it hasn't been used for a minute", "এক মিনিট ব্যবহার না হলে"], ["When its function has finished", "তার Function শেষ হলেই"]],
+      why: ["As long as a list, a listener or a closure points to it, the object stays.", "কোনো তালিকা, Listener বা Closure সেটিকে ধরে রাখলে Object-টি থেকে যায়।"],
+    },
+    {
+      q: ["You want to keep notes about parts of the page, and those parts come and go. What do you use?", "পৃষ্ঠার বিভিন্ন অংশ নিয়ে কিছু তথ্য রাখতে চান, আর অংশগুলো আসে ও যায়। কোনটি ব্যবহার করবেন?"],
+      a: [["A `WeakMap`", "`WeakMap`"], ["A `Map`", "`Map`"], ["An array", "Array"]],
+      why: ["A WeakMap doesn't keep its keys alive. A Map or an array would hold every removed part.", "WeakMap তার Key-কে ধরে রাখে না। Map বা Array সরানো অংশগুলোও জমিয়ে রাখত।"],
+    },
+    {
+      q: ["Which one is a memory leak?", "কোনটি Memory Leak?"],
+      a: [["A `setInterval` that runs after its window was closed", "জানালা বন্ধ হওয়ার পরও চলতে থাকা `setInterval`"], ["A large array inside a function that has finished", "শেষ হয়ে যাওয়া Function-এর ভেতরের বড় একটি Array"], ["A `const` that never changes", "এমন `const`, যা কখনো বদলায় না"]],
+      why: ["The timer keeps its callback alive, with everything the callback uses. Stop it with `clearInterval`.", "টাইমার তার Callback-কে ধরে রাখে, সঙ্গে Callback যা যা ব্যবহার করে সব। `clearInterval` দিয়ে সেটি থামান।"],
+    },
+  ],
 };

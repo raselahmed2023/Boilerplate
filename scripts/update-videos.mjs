@@ -1,42 +1,53 @@
 /*
- * Checks every YouTube link in site/videos/ and writes down the video's title
- * and channel, as YouTube gives them. To add a video, write only its id:
+ * Checks every YouTube video in site/videos/ and writes down its title and
+ * channel, as YouTube gives them. To add a video, write only its id. If just
+ * one part of a long video is about the lesson, add the second where it starts:
  *
- *   "flexbox": { "en": "fYq5PXgSsbE", "bn": "2mgpIOpR1Qo" }
+ *   "flexbox": { "id": "fYq5PXgSsbE" }
+ *   "joins":   { "id": "7-NZ0MlPpJA", "start": 1830 }
  *
- *   npm run videos
+ *   npm run videos              check all of them
+ *   npm run videos -- css git   check only these tutorials
  *
- * YouTube also gives a title for videos that only paying members can watch, so
- * open a new video once before you add it.
+ * The check finds videos that are gone or may not play on other websites. It
+ * can't hear which language is spoken, so play a new video before you add it:
+ * all videos must be in English and open to everyone.
  */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { SITE } from "../site/content.mjs";
 
 const folder = join(SITE, "videos");
-const files = readdirSync(folder).map((name) => ({ path: join(folder, name), name, lessons: JSON.parse(readFileSync(join(folder, name), "utf8")) }));
-const work = files.flatMap(({ name, lessons }) =>
-  Object.entries(lessons).flatMap(([lesson, videos]) => Object.keys(videos).map((lang) => ({ name, lesson, videos, lang }))));
-const total = work.length;
-const problems = [];
+const wanted = process.argv.slice(2);
+const files = readdirSync(folder)
+  .filter((name) => wanted.length === 0 || wanted.includes(name.replace(".json", "")))
+  .map((name) => ({ path: join(folder, name), name, lessons: JSON.parse(readFileSync(join(folder, name), "utf8")) }));
+const uses = files.flatMap(({ name, lessons }) => Object.keys(lessons).map((lesson) => ({ name, lesson, lessons, id: lessons[lesson].id })));
+const waiting = [...new Set(uses.map(({ id }) => id))];
+const found = new Map();
 
-async function check({ name, lesson, videos, lang }) {
-  const id = videos[lang].id ?? videos[lang];
-  const address = `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`;
-  const response = await fetch(address).catch(() => null);
-  if (!response?.ok) return void problems.push(`${name}: ${lesson} (${lang}): ${id} can't be opened (${response?.status ?? "no answer"})`);
-  const { title, author_name: channel } = await response.json();
-  const tidy = (text) => text.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim();
-  videos[lang] = { id, title: tidy(title), channel: tidy(channel) };
+const tidy = (text) => text.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim();
+
+async function look(id) {
+  const video = encodeURIComponent(`https://www.youtube.com/watch?v=${id}`);
+  const response = await fetch(`https://www.youtube.com/oembed?format=json&url=${video}`, { signal: AbortSignal.timeout(15_000) }).catch(() => null);
+  found.set(id, response?.ok ? await response.json() : { problem: response?.status ?? "no answer" });
 }
 
-await Promise.all(Array.from({ length: 6 }, async () => { while (work.length > 0) await check(work.shift()); }));
+// A few at a time, and every video only once, so that YouTube isn't flooded.
+await Promise.all(Array.from({ length: 10 }, async () => { while (waiting.length > 0) await look(waiting.shift()); }));
+
+const problems = [];
+for (const { name, lesson, lessons, id } of uses) {
+  const { problem, title, author_name: channel } = found.get(id);
+  if (problem) problems.push(`${name}: ${lesson}: ${id} can't be opened, or can't be played here (${problem})`);
+  else lessons[lesson] = { id, ...(lessons[lesson].start && { start: lessons[lesson].start }), title: tidy(title), channel: tidy(channel) };
+}
 for (const { path, lessons } of files) {
-  const lines = Object.entries(lessons).map(([lesson, videos]) => `  ${JSON.stringify(lesson)}: {\n${Object.entries(videos).map(([lang, video]) => `    "${lang}": ${JSON.stringify(video)}`).join(",\n")}\n  }`);
-  writeFileSync(path, `{\n${lines.join(",\n")}\n}\n`);
+  writeFileSync(path, `{\n${Object.entries(lessons).map(([lesson, video]) => `  ${JSON.stringify(lesson)}: ${JSON.stringify(video)}`).join(",\n")}\n}\n`);
 }
 if (problems.length > 0) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`All ${total} videos can be opened.`);
+console.log(`All ${found.size} videos of ${uses.length} lessons can be played.`);

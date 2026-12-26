@@ -8,6 +8,8 @@ Git remembers every version of your project, and GitHub lets a team work on it t
 **Beginner:** [Working Tree, Staging and Commits](#working-tree-staging-and-commits) · [Core Commands](#core-commands) · [Branching and Merging](#branching-and-merging) · [Conventional Commits](#conventional-commits) · [Pull Requests and Code Reviews](#pull-requests-and-code-reviews)
 
 **Intermediate:** [Resolving Merge Conflicts](#resolving-merge-conflicts) · [merge vs rebase](#merge-vs-rebase) · [stash](#stash) · [reset vs revert](#reset-vs-revert) · [GitHub Actions CI](#github-actions-ci)
+
+**Advanced:** [Git Internals](#git-internals) · [Interactive Rebase](#interactive-rebase) · [Cherry-pick](#cherry-pick) · [reflog and Recovery](#reflog-and-recovery) · [bisect](#bisect)
 <!-- /contents -->
 
 ## Working Tree, Staging and Commits
@@ -320,3 +322,201 @@ The `matrix` runs the job once for each version. If one fails, a red cross appea
 ### Common mistake: putting a key in the workflow file
 
 Everyone who can see the repository can read it. Save keys in the settings under **Secrets and variables**, and use them as `${{ secrets.NAME }}`. Also set `permissions`, so that the job can do no more than it needs.
+
+## Git Internals
+<!-- id: git-internals; level: advanced -->
+
+Git is a small database of **objects**. The id of an object is calculated from its content, so the same content always has the same id.
+
+| Object | What it holds |
+|---|---|
+| **blob** | The content of one file, without its name |
+| **tree** | One folder: names, with the ids of blobs and other trees |
+| **commit** | The id of one tree, the commit before it, author, date and message |
+
+A **ref** is a name for an id. The branch `main` is a ref that points to its newest commit, and each new commit moves it forward. `HEAD` usually points to the branch that you are on.
+
+This explains a lot. A branch costs almost nothing, because it is only a name. And a changed commit always gets a new id.
+
+<!-- example -->
+### Real-world example: from a commit to the file
+
+```bash Terminal
+git cat-file -p HEAD
+# tree 26fa17f1b4972697c72339693df6805b8ca9fff7
+# parent a78d83bd59099bef29fdb25620d465d1bcf69674
+# author Nusrat Jahan <nusrat@example.com> 1798283308 +0600
+# committer Nusrat Jahan <nusrat@example.com> 1798283308 +0600
+#
+# fix: raise delivery charge to 70 taka
+
+git cat-file -p "HEAD^{tree}"
+# 100644 blob 51b5181f9ca402b90e387db2fcea1eba733b7eb7	README.md
+# 040000 tree 11781e6d64231b3764acb8fa41da8c64750a8195	src
+
+git cat-file -p HEAD:src/delivery.js
+# export const DELIVERY_CHARGE = 70;
+```
+
+`-p` prints an object in a readable form. The commit leads to a tree, the tree to `src`, and that folder to the file. `README.md` didn't change in this commit, so it still has the blob from before. Git stored it only once.
+
+<!-- mistake -->
+### Common mistake: thinking that a commit holds only the changes
+
+Each commit leads to the complete project. `git show` compares it with the commit before and works out the changes. So if you delete a password from a file, the old blob is still there, and the old commit still leads to it.
+
+## Interactive Rebase
+<!-- id: interactive-rebase; level: advanced -->
+
+While you work, commits such as `typo` or `try again` pile up. With an **interactive rebase**, you tidy them up before the review. `git rebase -i main` opens the list of your commits in the editor, the oldest first. You change the word at the start of a line:
+
+| Word | What happens to the commit |
+|---|---|
+| `pick` | It stays as it is |
+| `reword` | It gets a new message |
+| `squash` | It joins the commit above, and you write one message for both |
+| `fixup` | It joins the commit above, and its message is dropped |
+| `drop` | It is removed |
+
+You can also move lines to change the order. When you save and close the list, Git writes the changed commits again, with new ids. So do this only on a branch that nobody else uses.
+
+<!-- example -->
+### Real-world example: a typo that the reviewer never sees
+
+```bash Terminal
+git log --oneline main..
+# 0064b2b typo
+# 913c622 test: cover free delivery
+# 128b940 feat: make delivery free from 3000 taka
+
+git rebase -i main
+# In the editor, move the last line up and change its first word:
+# pick 128b940 feat: make delivery free from 3000 taka
+# fixup 0064b2b typo
+# pick 913c622 test: cover free delivery
+
+git log --oneline main..
+# 71ab2ed test: cover free delivery
+# 6b23a68 feat: make delivery free from 3000 taka
+
+git push --force-with-lease
+```
+
+The typo is now corrected inside the first commit, and the reviewer sees two clean steps. There is a shortcut: commit the correction with `git commit --fixup 128b940`. Then `git rebase -i --autosquash main` puts it in the right place by itself.
+
+<!-- mistake -->
+### Common mistake: deleting a line to leave a commit alone
+
+A commit without a line is removed, the same as with `drop`. Leave `pick` in front of it. If you get lost during the rebase, `git rebase --abort` takes you back to the start.
+
+## Cherry-pick
+<!-- id: cherry-pick; level: advanced -->
+
+`git cherry-pick <id>` copies the change of one commit onto the branch that you are on. The copy is a new commit with its own id, and the original stays where it is.
+
+You need this when you want one commit, but not the rest of its branch:
+
+- A fix must go into the version that customers already use, without the unfinished features on `main`.
+- You made a commit on the wrong branch.
+
+If the change doesn't fit, you get a conflict. Solve it as in a merge, run `git add`, and then `git cherry-pick --continue`. `git cherry-pick --abort` takes you back. With `-x`, Git also writes the id of the original into the message.
+
+<!-- example -->
+### Real-world example: one fix for the version in use
+
+```bash Terminal
+git log --oneline main
+# 423a7e7 feat: add a ribbon
+# 5ceb553 fix: charge 120 taka outside Dhaka
+# 435888b feat: offer gift wrap
+# 82999d2 feat: add delivery charge
+
+git switch release/1.4
+git cherry-pick -x 5ceb553
+git log --oneline
+# 66801c1 fix: charge 120 taka outside Dhaka
+# 82999d2 feat: add delivery charge
+```
+
+Version 1.4 now has the right charge, but neither the gift wrap nor the ribbon. Run the tests before you push, because a fix may need something that exists only on `main`.
+
+<!-- mistake -->
+### Common mistake: picking many commits instead of merging
+
+For Git, the copies and the originals are different commits. The same changes then appear twice in the history, and later work on these lines can cause conflicts. If you want everything from a branch, merge it.
+
+## reflog and Recovery
+<!-- id: reflog-and-recovery; level: advanced -->
+
+A commit that no branch leads to any more isn't deleted at once. You only need its id, and the **reflog** has it. This is a diary in which Git writes down each move of `HEAD`: a commit, a switch, a reset or a rebase. `HEAD@{1}` is the place where `HEAD` was one move ago.
+
+| What went wrong | How you get back |
+|---|---|
+| `git reset --hard` went too far | `git reset --hard "HEAD@{1}"` |
+| A branch was deleted | `git branch <name> <id>` |
+| A rebase made a mess | `git reset --hard "<branch>@{1}"` |
+
+`--hard` also deletes changes that you haven't committed, so look at `git status` first. Git normally keeps lost commits for at least 30 days.
+
+<!-- example -->
+### Real-world example: a deleted branch comes back
+
+```bash Terminal
+git branch -D feat/discount
+# Deleted branch feat/discount (was 9fd788b).
+
+git reflog -4
+# 58fd49e HEAD@{0}: checkout: moving from feat/discount to main
+# 9fd788b HEAD@{1}: commit: feat: limit the discount to 500 taka
+# ce1a08e HEAD@{2}: commit: feat: add discount code
+# 58fd49e HEAD@{3}: checkout: moving from main to feat/discount
+
+git branch feat/discount 9fd788b
+git log --oneline feat/discount
+# 9fd788b feat: limit the discount to 500 taka
+# ce1a08e feat: add discount code
+# 58fd49e feat: add delivery charge
+```
+
+The newest commit is enough, because it leads to all the earlier ones. If the message with the id has disappeared from the terminal, the reflog still has it.
+
+<!-- mistake -->
+### Common mistake: looking on another computer
+
+The reflog belongs to one copy of the repository. Git doesn't push it, and in a new clone it begins with the clone. Look on the computer where the commit was made. Changes that were never committed aren't in the reflog either.
+
+## bisect
+<!-- id: bisect; level: advanced -->
+
+Something worked last month and is broken today, with 39 commits in between. `git bisect` finds the one that broke it. You name a bad and a good version. Git goes to a commit in the middle, and you say whether that one is good or bad. Each answer rules out about half of the rest, which is called a **binary search**. For 39 commits, you need about six tests, and for 1,000 about ten.
+
+- `git bisect good` and `git bisect bad` give the answer by hand.
+- `git bisect run <command>` lets a command answer. If the command succeeds, the commit is good.
+- `git bisect reset` takes you back to your branch.
+
+<!-- example -->
+### Real-world example: who broke free delivery?
+
+Delivery is free from ৳3,000, but a customer with an order of exactly ৳3,000 had to pay for it. First, write a test that shows the bug, and don't commit it. As a new file, it stays in the folder while Git moves from commit to commit:
+
+```bash Terminal
+git status --short
+# ?? tests/limit.test.js
+
+git bisect start
+git bisect bad
+git bisect good v1.3
+git bisect run npm test
+# 3491d47dd702da29d1605f17ba88ea6d5806192f is the first bad commit
+# ...
+#     refactor: tidy the delivery rules
+
+git bisect reset
+```
+
+Somebody had changed `>=` to `>` while tidying up. Small commits help you here, because there is little to read in the one that you find.
+
+<!-- mistake -->
+### Common mistake: counting a broken commit as bad
+
+If the program doesn't even start in an old commit, `npm test` fails there too, and bisect blames the wrong commit. By hand, answer with `git bisect skip`. With `run`, use a small script that ends with exit code 125 for such a commit. This code means "can't be tested".

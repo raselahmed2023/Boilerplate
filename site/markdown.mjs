@@ -34,7 +34,7 @@ export function parseDocument(source) {
         doc.parts.push(part);
         continue;
       }
-      const meta = part && line.match(/^<!--\s*id:\s*([\w-]+)\s*(?:;\s*level:\s*(beginner|intermediate)\s*)?-->$/);
+      const meta = part && line.match(/^<!--\s*id:\s*([\w-]+)\s*(?:;\s*level:\s*(beginner|intermediate|advanced)\s*)?-->$/);
       if (meta) {
         part.id = meta[1];
         part.level = meta[2] ?? null;

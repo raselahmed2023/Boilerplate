@@ -286,6 +286,7 @@
       theme: "Switch between light and dark theme",
       beginner: "Beginner",
       intermediate: "Intermediate",
+      advanced: "Advanced",
       copy: "Copy",
       copied: "Copied",
       copyFailed: "Selected. Press Ctrl+C",
@@ -308,6 +309,7 @@
       theme: "হালকা ও গাঢ় রঙের মধ্যে বদলান",
       beginner: "প্রাথমিক স্তর",
       intermediate: "মধ্যম স্তর",
+      advanced: "উচ্চতর স্তর",
       copy: "কপি করুন",
       copied: "কপি হয়েছে",
       copyFailed: "নির্বাচিত হয়েছে, Ctrl+C চাপুন",
@@ -370,7 +372,7 @@
           continue;
         }
 
-        const meta = concept && line.match(/^<!--\s*id:\s*([\w-]+)\s*(?:;\s*level:\s*(beginner|intermediate)\s*)?-->$/);
+        const meta = concept && line.match(/^<!--\s*id:\s*([\w-]+)\s*(?:;\s*level:\s*(beginner|intermediate|advanced)\s*)?-->$/);
         if (meta) {
           concept.id = meta[1];
           concept.level = meta[2] ?? null;

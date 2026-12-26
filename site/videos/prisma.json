@@ -1,41 +1,14 @@
 {
-  "what-is-an-orm": {
-    "en": {"id":"wIp3veR_9Ag","title":"What is ORM tool ?","channel":"Telusko"},
-    "bn": {"id":"QgREoATKO9s","title":"Prisma ORM Crash Course in Bangla | Next.js, MongoDB & PostgreSQL Magic!","channel":"Learn with Sumit - LWS - Bangladesh"}
-  },
-  "schema-and-datasource": {
-    "en": {"id":"CYH04BJzamo","title":"Prisma Crash Course","channel":"Traversy Media"}
-  },
-  "models": {
-    "en": {"id":"RebA5J-rlwg","title":"Learn Prisma In 60 Minutes","channel":"Web Dev Simplified"}
-  },
-  "migrations": {
-    "en": {"id":"PX881bVAPxM","title":"Prisma essentials: from development to production (Prisma Migrate workflow)","channel":"Neon Postgres"}
-  },
-  "client-crud": {
-    "en": {"id":"E37-33M6Ypk","title":"Prisma ORM Tutorial for Beginners | CRUD, CreateMany, Associations...","channel":"PedroTech"},
-    "bn": {"id":"QgREoATKO9s","title":"Prisma ORM Crash Course in Bangla | Next.js, MongoDB & PostgreSQL Magic!","channel":"Learn with Sumit - LWS - Bangladesh"}
-  },
-  "seeding": {
-    "en": {"id":"mulzjQ4pZaA","title":"How to Seed Your Database with Prisma ORM 7","channel":"Prisma"}
-  },
-  "relations": {
-    "en": {"id":"fpBYj55-zd8","title":"How to model relationships (1-1, 1-m, m-m)","channel":"Prisma"}
-  },
-  "filtering-sorting-pagination": {
-    "en": {"id":"RebA5J-rlwg","title":"Learn Prisma In 60 Minutes","channel":"Web Dev Simplified"}
-  },
-  "nested-writes": {
-    "en": {"id":"E37-33M6Ypk","title":"Prisma ORM Tutorial for Beginners | CRUD, CreateMany, Associations...","channel":"PedroTech"}
-  },
-  "include-and-select": {
-    "en": {"id":"CYH04BJzamo","title":"Prisma Crash Course","channel":"Traversy Media"}
-  },
-  "transactions": {
-    "en": {"id":"eEcmfYNVm5M","title":"Interactive Transactions in Prisma","channel":"Holodeck"},
-    "bn": {"id":"qJwOd-th7Cc","title":"ACID properties of DBMS in Bangla","channel":"Syeda Tanjila Atik"}
-  },
-  "type-safety": {
-    "en": {"id":"XBSXwUSZ0jM","title":"How to Generate Types for Prisma Relation Queries","channel":"Coding in Flow"}
-  }
+  "what-is-an-orm": {"id":"wIp3veR_9Ag","title":"What is ORM tool ?","channel":"Telusko"},
+  "schema-and-datasource": {"id":"CYH04BJzamo","title":"Prisma Crash Course","channel":"Traversy Media"},
+  "models": {"id":"RebA5J-rlwg","title":"Learn Prisma In 60 Minutes","channel":"Web Dev Simplified"},
+  "migrations": {"id":"PX881bVAPxM","title":"Prisma essentials: from development to production (Prisma Migrate workflow)","channel":"Neon Postgres"},
+  "client-crud": {"id":"E37-33M6Ypk","title":"Prisma ORM Tutorial for Beginners | CRUD, CreateMany, Associations...","channel":"PedroTech"},
+  "seeding": {"id":"mulzjQ4pZaA","title":"How to Seed Your Database with Prisma ORM 7","channel":"Prisma"},
+  "relations": {"id":"fpBYj55-zd8","title":"How to model relationships (1-1, 1-m, m-m)","channel":"Prisma"},
+  "filtering-sorting-pagination": {"id":"RebA5J-rlwg","title":"Learn Prisma In 60 Minutes","channel":"Web Dev Simplified"},
+  "nested-writes": {"id":"E37-33M6Ypk","title":"Prisma ORM Tutorial for Beginners | CRUD, CreateMany, Associations...","channel":"PedroTech"},
+  "include-and-select": {"id":"CYH04BJzamo","title":"Prisma Crash Course","channel":"Traversy Media"},
+  "transactions": {"id":"eEcmfYNVm5M","title":"Interactive Transactions in Prisma","channel":"Holodeck"},
+  "type-safety": {"id":"XBSXwUSZ0jM","title":"How to Generate Types for Prisma Relation Queries","channel":"Coding in Flow"}
 }

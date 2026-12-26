@@ -160,4 +160,84 @@ export default {
       ],
     },
   ],
+  "git-internals": [
+    {
+      q: ["Explain blob, tree and commit.", "Blob, Tree ও Commit কী, বুঝিয়ে বলুন।"],
+      a: [
+        "These are the objects in which Git stores a project. A blob holds the content of one file. A tree stands for a folder and connects names with blobs and other trees. A commit points to one tree and to the commit before it, and it also has an author, a date and a message. I can look at each of them with `git cat-file -p`.",
+        "Git একটি প্রকল্প জমা রাখে এই Object-গুলোতে। Blob-এ থাকে একটি ফাইলের ভেতরের লেখা। Tree হলো একটি ফোল্ডার, যা নামের সঙ্গে Blob ও অন্য Tree-কে যুক্ত করে। Commit দেখায় একটি Tree-কে ও তার আগের Commit-কে। সঙ্গে থাকে লেখক, তারিখ ও বার্তা। `git cat-file -p` দিয়ে এগুলোর প্রতিটিই দেখা যায়।",
+      ],
+    },
+    {
+      q: ["Does a commit store complete files or only the differences?", "Commit-এ কি পুরো ফাইল থাকে, নাকি শুধু পার্থক্যটুকু?"],
+      a: [
+        "A commit leads to the complete state of all files. Files that didn't change keep their id, so Git doesn't store them again. The differences that I see in `git show` are worked out at that moment. To save space, Git later packs similar objects together, but I don't notice this when I use it.",
+        "একটি Commit থেকে সব ফাইলের পুরো অবস্থাই পাওয়া যায়। যে ফাইল বদলায়নি তার id একই থাকে, তাই Git সেটি আবার জমা রাখে না। `git show`-তে যে পার্থক্য দেখি, তা তখনই হিসাব করে বের করা হয়। জায়গা বাঁচাতে Git পরে কাছাকাছি Object-গুলো একসঙ্গে গুছিয়ে রাখে, তবে ব্যবহার করার সময় তা টের পাওয়া যায় না।",
+      ],
+    },
+  ],
+  "interactive-rebase": [
+    {
+      q: ["What do you use an interactive rebase for?", "Interactive Rebase কী কাজে ব্যবহার করেন?"],
+      a: [
+        "I use it to tidy up my commits before I ask for a review. `git rebase -i main` shows them in a list. There I join small corrections with the commit they belong to, write better messages, change the order or remove a commit. The reviewer then sees a few clear steps, not each of my attempts.",
+        "যাচাই করতে দেওয়ার আগে নিজের Commit-গুলো গুছিয়ে নিতে এটি ব্যবহার করি। `git rebase -i main` সেগুলো একটি তালিকায় দেখায়। সেখানে ছোট সংশোধন তার আসল Commit-এর সঙ্গে মিশিয়ে দিই, বার্তা ভালো করে লিখি, ক্রম বদলাই বা কোনো Commit বাদ দিই। তখন যাচাইকারী আমার প্রতিটি চেষ্টা নয়, কয়েকটি পরিষ্কার ধাপ দেখতে পান।",
+      ],
+    },
+    {
+      q: ["What is the difference between `squash` and `fixup`?", "`squash` ও `fixup`-এর পার্থক্য কী?"],
+      a: [
+        "Both join a commit with the one above it in the list, so the changes of both stay. They differ in the message. With `squash`, Git opens the editor with both messages, and I write one from them. With `fixup`, the message of the lower commit is dropped. For a commit called `typo`, I choose `fixup`.",
+        "দুটিই একটি Commit-কে তালিকায় তার ওপরেরটির সঙ্গে মিশিয়ে দেয়, তাই দুটিরই পরিবর্তন থেকে যায়। পার্থক্য শুধু বার্তায়। `squash` দিলে Git দুটি বার্তাসহ এডিটর খোলে, আর আমি তা থেকে একটি বার্তা লিখি। `fixup` দিলে নিচের Commit-এর বার্তা বাদ পড়ে। `typo` নামের Commit-এর জন্য আমি `fixup` নিই।",
+      ],
+    },
+  ],
+  "cherry-pick": [
+    {
+      q: ["What does `git cherry-pick` do, and when do you need it?", "`git cherry-pick` কী করে, আর কখন দরকার হয়?"],
+      a: [
+        "It copies the change of one commit onto my current branch, as a new commit with a new id. I need it when a fix on `main` must also go into the version that customers use, but the other changes on `main` aren't ready. It also helps if I made a commit on the wrong branch.",
+        "এটি একটি Commit-এর পরিবর্তন আমার বর্তমান Branch-এ কপি করে আনে, নতুন id-সহ নতুন একটি Commit হিসেবে। `main`-এর একটি সংশোধন ক্রেতাদের চালু সংস্করণেও দিতে হবে, অথচ `main`-এর বাকি কাজ তৈরি নয়, এমন সময়ে এটি দরকার হয়। ভুল Branch-এ Commit করে ফেললেও এটি কাজে লাগে।",
+      ],
+    },
+    {
+      q: ["Why shouldn't you use cherry-pick in place of a merge?", "Merge-এর বদলে Cherry-pick ব্যবহার করা ঠিক নয় কেন?"],
+      a: [
+        "Because Git doesn't know that the copy and the original belong together. The same change is then in the history twice, and I have to remember myself which commits I have already copied. Later work on the same lines can lead to conflicts. A merge connects the two branches, so Git knows what is already there.",
+        "কারণ কপি ও মূল Commit যে একই কাজের, Git তা জানে না। ইতিহাসে একই পরিবর্তন দুবার থাকে, আর কোনগুলো কপি করা হয়ে গেছে তা আমাকেই মনে রাখতে হয়। পরে একই লাইনে কাজ করলে Conflict হতে পারে। Merge দুটি Branch-কে যুক্ত করে, তাই কী কী আগেই এসেছে Git তা জানে।",
+      ],
+    },
+  ],
+  "reflog-and-recovery": [
+    {
+      q: ["What is the difference between `git log` and `git reflog`?", "`git log` ও `git reflog`-এর পার্থক্য কী?"],
+      a: [
+        "`git log` shows the commits that my branch leads to. `git reflog` shows where `HEAD` has been on this computer, one line for each commit, switch, reset or rebase. So it also knows commits that no branch leads to any more. The log is the same for everybody who has the branch, but the reflog is only mine.",
+        "`git log` দেখায় সেই Commit-গুলো, যেগুলোতে আমার Branch থেকে পৌঁছানো যায়। `git reflog` দেখায় এই কম্পিউটারে `HEAD` কখন কোথায় ছিল। প্রতিটি Commit, Branch বদল, Reset বা Rebase-এর জন্য একটি লাইন থাকে। তাই যে Commit আর কোনো Branch-এ নেই, সেটিও এতে পাওয়া যায়। Branch-টি যাঁদের কাছে আছে তাঁদের সবার Log একই, কিন্তু Reflog শুধু আমার।",
+      ],
+    },
+    {
+      q: ["You ran `git reset --hard` and lost two commits. What do you do?", "`git reset --hard` চালিয়ে দুটি Commit হারিয়ে ফেলেছেন। কী করবেন?"],
+      a: [
+        "I stay calm, because the commits still exist. I run `git reflog` and look for the line before the reset. With `git switch -c rescue <id>`, I put a new branch on that commit and check that everything is there. Only changes that I had never committed are lost, because Git never stored them as a commit.",
+        "ঘাবড়াব না, কারণ Commit-গুলো এখনো আছে। `git reflog` চালিয়ে Reset-এর আগের লাইনটি খুঁজব। এরপর `git switch -c rescue <id>` দিয়ে সেই Commit-এ নতুন একটি Branch তৈরি করে দেখব সব ঠিক আছে কি না। হারাবে শুধু সেই পরিবর্তন, যা কখনো Commit করিনি, কারণ Git তা Commit হিসেবে জমাই রাখেনি।",
+      ],
+    },
+  ],
+  bisect: [
+    {
+      q: ["How does `git bisect` find a bad commit so quickly?", "`git bisect` এত তাড়াতাড়ি খারাপ Commit খুঁজে পায় কীভাবে?"],
+      a: [
+        "It uses a binary search. I name one good and one bad commit, and Git goes to the middle. If the bug is there, it must have come earlier, otherwise later. So each test rules out about half of the commits. For 1,000 commits, that makes about ten tests, not 1,000.",
+        "এটি Binary Search ব্যবহার করে। আমি একটি ভালো ও একটি খারাপ Commit বলে দিই, আর Git মাঝখানে যায়। সেখানে ভুলটি থাকলে তা এসেছে আরও আগে, না থাকলে পরে। তাই প্রতিটি পরীক্ষায় প্রায় অর্ধেক Commit বাদ পড়ে। ১০০০টি Commit-এর জন্য ১০০০টি নয়, প্রায় দশটি পরীক্ষাই যথেষ্ট।",
+      ],
+    },
+    {
+      q: ["How do you let Git do the whole search by itself?", "পুরো খোঁজার কাজটি Git-কে দিয়ে নিজে নিজে করাবেন কীভাবে?"],
+      a: [
+        "I write a test that fails because of the bug, and leave it uncommitted so that it stays in the folder. After naming a good and a bad commit, I run `git bisect run npm test`. Git tests one commit after another and names the first bad one. At the end, `git bisect reset` takes me back.",
+        "এমন একটি পরীক্ষা লিখি, যা ভুলটির কারণে ব্যর্থ হয়। সেটি Commit করি না, যাতে ফোল্ডারেই থেকে যায়। একটি ভালো ও একটি খারাপ Commit বলে দিয়ে `git bisect run npm test` চালাই। Git একটির পর একটি Commit পরীক্ষা করে প্রথম খারাপটির নাম জানায়। শেষে `git bisect reset` দিয়ে নিজের Branch-এ ফিরি।",
+      ],
+    },
+  ],
 };

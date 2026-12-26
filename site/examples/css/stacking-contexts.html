@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <style>
+    .header { position: sticky; top: 0; z-index: 1; padding: 0.75rem; background: darkgreen; color: white; }
+    .menu   { position: absolute; top: 2rem; left: 5rem; z-index: 9999; padding: 1rem; background: khaki; color: black; }
+
+    .cards { display: flex; gap: 1rem; margin-top: 1rem; }
+    .card  { position: relative; width: 110px; height: 110px; padding: 0.5rem; background: #e8f3ee; }
+    .badge { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 2; background: crimson; color: white; }
+
+    /* Each card becomes a group of its own, so its badge can't leave it */
+    .fixed .card { isolation: isolate; }
+  </style>
+</head>
+<body>
+  <div class="header">Shop <div class="menu">Open menu: bags, rugs, baskets</div></div>
+  <div class="cards">
+    <div class="card">Tote bag <span class="badge">Sale</span></div>
+    <div class="card">Floor rug <span class="badge">New</span></div>
+    <div class="card">Coasters <span class="badge">Sale</span></div>
+  </div>
+
+  <!-- The menu has 9999, but the badges still cover it until you tick this -->
+  <p><label><input type="checkbox"> Add isolation: isolate to the cards</label></p>
+
+  <script>
+    document.querySelector("input").addEventListener("change", ({ target }) => {
+      document.querySelector(".cards").classList.toggle("fixed", target.checked);
+    });
+  </script>
+</body>
+</html>

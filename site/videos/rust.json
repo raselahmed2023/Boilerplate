@@ -1,56 +1,26 @@
 {
-  "cargo-and-crates": {
-    "en": {"id":"u8s5gpN6GYs","title":"Cargo Basics: new, run, check, build --release and Cargo.toml — Rust Course Ep. 3","channel":"The Build Room Dev"}
-  },
-  "variables-and-mutability": {
-    "en": {"id":"AiXsIZkcB1c","title":"Variables, Mutability, Constants and Shadowing Intro to Rust #3","channel":"NL Tech"}
-  },
-  "data-types": {
-    "en": {"id":"t047Hseyj_k","title":"Rust Tutorial #4 - Data Types","channel":"Tech With Tim"}
-  },
-  "functions-and-expressions": {
-    "en": {"id":"APrANyLHCtQ","title":"Rust Tutorial #8 - Functions, Expressions & Statements","channel":"Tech With Tim"}
-  },
-  "ownership": {
-    "en": {"id":"VFIOSWy93H0","title":"Understanding Ownership in Rust","channel":"Let's Get Rusty"}
-  },
-  "borrowing": {
-    "en": {"id":"HiFx_yWFbeM","title":"Learn Rust: References, Borrowing, and Slices","channel":"Will Velida"}
-  },
-  "strings": {
-    "en": {"id":"CpvzeyzgQdw","title":"All Rust string types explained","channel":"Let's Get Rusty"}
-  },
-  "structs-and-methods": {
-    "en": {"id":"94iSHoKmPmY","title":"Methods for Structs - Full Crash Rust Tutorial for Beginners","channel":"Francesco Ciulla"}
-  },
-  "enums-and-match": {
-    "en": {"id":"bvuM3ZYixQc","title":"Learn Rust: Enums, Option, and Pattern Matching","channel":"Will Velida"}
-  },
-  "vectors-and-maps": {
-    "en": {"id":"tTUFl8c_Z0w","title":"Collections [31 of 35] | Rust for Beginners","channel":"Microsoft Developer"}
-  },
-  "option-and-result": {
-    "en": {"id":"f82wn-1DPas","title":"Rust's Most Important Containers 10 Useful Patterns","channel":"Code to the Moon"}
-  },
-  "error-handling": {
-    "en": {"id":"Z6wxawIPUaw","title":"Rust error handling made easier with the ?-operator","channel":"Flo Woelki"}
-  },
-  "traits-and-generics": {
-    "en": {"id":"R3DVdjHe1As","title":"Introduction To Generics & Traits In Rust","channel":"Syed Hussim Dev"}
-  },
-  "closures-and-iterators": {
-    "en": {"id":"4GcKrj4By8k","title":"Iterators in Rust","channel":"Let's Get Rusty"}
-  },
-  "lifetimes": {
-    "en": {"id":"1QoT9fmPYr8","title":"Rust Lifetimes","channel":"Doug Milford"}
-  },
-  "modules-and-visibility": {
-    "en": {"id":"8N_-d0idz3I","title":"Unboxing Rust Crates, Packages, Modules & Workspaces","channel":"Code to the Moon"}
-  },
-  "testing": {
-    "en": {"id":"FM2-ErJrVcE","title":"Learn Rust: Writing Tests in Rust","channel":"Will Velida"}
-  },
-  "threads-and-shared-data": {
-    "en": {"id":"PGEFy4sfmaQ","title":"Easy Rust 123: Using Arc and Mutex to modify concurrent threads safely","channel":"mithradates"}
-  }
+  "cargo-and-crates": {"id":"u8s5gpN6GYs","title":"Cargo Basics: new, run, check, build --release and Cargo.toml — Rust Course Ep. 3","channel":"The Build Room Dev"},
+  "variables-and-mutability": {"id":"AiXsIZkcB1c","title":"Variables, Mutability, Constants and Shadowing Intro to Rust #3","channel":"NL Tech"},
+  "data-types": {"id":"t047Hseyj_k","title":"Rust Tutorial #4 - Data Types","channel":"Tech With Tim"},
+  "functions-and-expressions": {"id":"APrANyLHCtQ","title":"Rust Tutorial #8 - Functions, Expressions & Statements","channel":"Tech With Tim"},
+  "ownership": {"id":"VFIOSWy93H0","title":"Understanding Ownership in Rust","channel":"Let's Get Rusty"},
+  "borrowing": {"id":"HiFx_yWFbeM","title":"Learn Rust: References, Borrowing, and Slices","channel":"Will Velida"},
+  "strings": {"id":"CpvzeyzgQdw","title":"All Rust string types explained","channel":"Let's Get Rusty"},
+  "structs-and-methods": {"id":"94iSHoKmPmY","title":"Methods for Structs - Full Crash Rust Tutorial for Beginners","channel":"Francesco Ciulla"},
+  "enums-and-match": {"id":"bvuM3ZYixQc","title":"Learn Rust: Enums, Option, and Pattern Matching","channel":"Will Velida"},
+  "vectors-and-maps": {"id":"tTUFl8c_Z0w","title":"Collections [31 of 35] | Rust for Beginners","channel":"Microsoft Developer"},
+  "option-and-result": {"id":"f82wn-1DPas","title":"Rust's Most Important Containers 10 Useful Patterns","channel":"Code to the Moon"},
+  "error-handling": {"id":"Z6wxawIPUaw","title":"Rust error handling made easier with the ?-operator","channel":"Flo Woelki"},
+  "traits-and-generics": {"id":"R3DVdjHe1As","title":"Introduction To Generics & Traits In Rust","channel":"Syed Hussim Dev"},
+  "closures-and-iterators": {"id":"4GcKrj4By8k","title":"Iterators in Rust","channel":"Let's Get Rusty"},
+  "lifetimes": {"id":"1QoT9fmPYr8","title":"Rust Lifetimes","channel":"Doug Milford"},
+  "modules-and-visibility": {"id":"C0_b9r1Wcpo","title":"Mastering Rust Modules: Keywords, Paths, and Visibility - Full Crash Rust Tutorial for Beginners","channel":"Francesco Ciulla"},
+  "testing": {"id":"FM2-ErJrVcE","title":"Learn Rust: Writing Tests in Rust","channel":"Will Velida"},
+  "threads-and-shared-data": {"id":"PGEFy4sfmaQ","title":"Easy Rust 123: Using Arc and Mutex to modify concurrent threads safely","channel":"mithradates"},
+  "smart-pointers": {"id":"wVR0iLb2xTg","title":"Learn Rust: Smart Pointers","channel":"Will Velida"},
+  "trait-objects": {"id":"ywskA8CoulM","title":"Rust Polymorphism: Generics and trait objects explained","channel":"timClicks"},
+  "channels": {"id":"0P6XfhM5PRA","title":"Message Passing With Rust MPSC Channels Rust Tutorial","channel":"Trevor Sullivan"},
+  "macros": {"id":"IsCBibC0PZE","title":"Ace Rust Macros the declarative kind","channel":"Code to the Moon"},
+  "async-and-futures": {"id":"45FzYwoOXRQ","title":"Unwrapping Async/await in Rust (incl. futures, executors and tokio)","channel":"timClicks"},
+  "unsafe-rust": {"id":"91uStPBLibc","title":"The unsafe Rust survival guide","channel":"Let's Get Rusty"}
 }

@@ -4,7 +4,7 @@
 
 Seventeen small, real projects that teach web development step by step: pages, servers, databases, logins, containers and teamwork. Every idea is explained in English and in Bangla, with code from a working project such as an online shop's cart or its order API.
 
-**Learn on the website: <https://boilerplate-tutorials.vercel.app>.** It has a page for every lesson, an editor that runs your code in the browser, quizzes, viva questions and direct links to videos. You don't need an account.
+**Learn on the website: <https://boilerplate-tutorials.vercel.app>.** It has a page for every lesson, from beginner to advanced, an editor that runs your code in the browser, quizzes and viva questions. Each lesson also has an English video that plays on the page. You don't need an account.
 
 ## Where to start
 
@@ -49,7 +49,7 @@ Every folder works the same way, so you always know where to look:
 
 1. **`README.md`** comes first. It tells you how to run the project, in which order to read the code, and what to try.
 2. **The code.** Most source files begin with a line that says what they are for.
-3. **`CONCEPTS.md`** explains every idea in the code: what it is, why it matters, a real example and a common mistake.
+3. **`CONCEPTS.md`** explains every idea, sorted into beginner, intermediate and advanced: what it is, why it matters, a real example and a common mistake.
 
 The Bangla versions end in `.bn.md`.
 
@@ -95,7 +95,7 @@ The website takes its lessons from the `CONCEPTS` files, so a changed explanatio
 |---|---|
 | `site/practice/` | Three quiz questions for each lesson. The first answer is the right one |
 | `site/viva/` | Two oral exam questions for each lesson, with answers |
-| `site/videos/` | YouTube videos for each lesson. Add the video's id, then run `npm run videos` |
+| `site/videos/` | One English YouTube video for each lesson. Add the video's id, then run `npm run videos` |
 | `site/examples/` | The examples for the editor |
 
 You need Node.js 24.
@@ -119,7 +119,7 @@ The website is a set of plain files. It needs no database and no secret settings
 npx vercel deploy --prod
 ```
 
-The editor runs code in the visitor's own browser. Only Rust is different: that code goes to the official [Rust Playground](https://play.rust-lang.org/), which runs it and sends back the output.
+The editor runs code in the visitor's own browser. Only Rust is different: that code goes to the official [Rust Playground](https://play.rust-lang.org/), which runs it and sends back the output. Videos load from YouTube only after a click.
 
 ### Publish the guide with GitHub Pages
 

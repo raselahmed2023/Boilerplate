@@ -2,12 +2,14 @@
 
 [English](CONCEPTS.md) | [বাংলা](CONCEPTS.bn.md)
 
-পৃষ্ঠা দেখতে কেমন হবে এবং কোন জিনিস কোথায় বসবে, তা ঠিক করে CSS। এখানকার ধারণাগুলো একটি অনলাইন দোকানের দুটি পৃষ্ঠা থেকে নেওয়া হয়েছে: পণ্যের তালিকা (`index.html`) এবং বিক্রেতার ড্যাশবোর্ড (`dashboard.html`)। কোডের নমুনাগুলো আছে `styles/` ফোল্ডারে।
+পৃষ্ঠা দেখতে কেমন হবে এবং কোন জিনিস কোথায় বসবে, তা ঠিক করে CSS। এখানকার ধারণাগুলো একটি অনলাইন দোকানের দুটি পৃষ্ঠা থেকে নেওয়া হয়েছে: পণ্যের তালিকা (`index.html`) এবং বিক্রেতার ড্যাশবোর্ড (`dashboard.html`)। কোডের বেশির ভাগ নমুনা `styles/` ফোল্ডার থেকে নেওয়া। `Extra example` লেখা নমুনাগুলো বাড়তি উদাহরণ।
 
 <!-- contents -->
 **প্রাথমিক স্তর:** [Selector](#selector) · [আধুনিক CSS Reset](#আধুনিক-css-reset) · [Box Model](#box-model) · [Specificity ও Cascade](#specificity-ও-cascade) · [মাপের একক (Unit)](#মাপের-একক-unit) · [অক্ষরবিন্যাস (Typography)](#অক্ষরবিন্যাস-typography) · [Positioning](#positioning)
 
 **মধ্যম স্তর:** [CSS Variable](#css-variable) · [Flexbox](#flexbox) · [CSS Grid](#css-grid) · [Mobile-First Media Query](#mobile-first-media-query) · [Pseudo-class ও Pseudo-element](#pseudo-class-ও-pseudo-element) · [Transition ও Animation](#transition-ও-animation) · [Dark Mode](#dark-mode)
+
+**উচ্চতর স্তর:** [Stacking Context](#stacking-context) · [Container Query](#container-query) · [Cascade Layer](#cascade-layer) · [:has() Selector ও Nesting](#has-selector-ও-nesting) · [Subgrid](#subgrid)
 <!-- /contents -->
 
 ## Selector
@@ -477,3 +479,198 @@ Media Query কোনো শর্ত পূরণ হলে তবেই নি
 ### সাধারণ ভুল: শুধু সাদা আর কালো অদলবদল করা
 
 সাদা পটভূমিতে যে রং স্পষ্ট, গাঢ় পটভূমিতে তা অস্পষ্ট হতে পারে। দুই থিমেই লেখা ও পটভূমির রঙের পার্থক্য যাচাই করুন। সাধারণ লেখার জন্য এই অনুপাত অন্তত ৪.৫:১ হওয়া দরকার, যা ব্রাউজারের ডেভেলপার টুলে দেখা যায়।
+
+## Stacking Context
+<!-- id: stacking-contexts; level: advanced -->
+
+`z-index` সব Element-কে সবার সঙ্গে তুলনা করে না। কিছু Element নিজের ভেতরের সবকিছু নিয়ে একটি দল তৈরি করে, যার নাম **Stacking Context**। দলের ভেতরে কে ওপরে থাকবে, তা ঠিক করে `z-index`। কিন্তু বাইরে থেকে পুরো দলটি একটিই স্তর। তাই কোনো কিছু দলটির ওপরে থাকলে ভেতরের একটি অংশ `z-index: 9999` দিয়েও তার ওপরে উঠতে পারে না।
+
+সাধারণত যেসব কারণে এমন দল তৈরি হয়:
+
+- অবস্থান-নির্ধারিত Element, যার `z-index`-এ একটি সংখ্যা আছে
+- `position: sticky` বা `position: fixed`
+- ১-এর কম `opacity`
+- `transform` বা `filter`
+- `isolation: isolate`, যা শুধু এই কাজটিই করে, আর কিছু বদলায় না
+
+`z-index` নিজে কাজ করে শুধু অবস্থান-নির্ধারিত Element-এ, আর Flexbox বা Grid-এর ভেতরের জিনিসে।
+
+<!-- example -->
+### বাস্তব উদাহরণ: খোলা মেনু ঢেকে দেয় এমন চিহ্ন
+
+```css Extra example
+.site-header { position: sticky; top: 0; z-index: 1; }
+.site-header .menu { position: absolute; z-index: 9999; }
+
+.card { position: relative; }
+.card__badge { position: absolute; z-index: 2; }
+
+/* The fix: each card becomes a group of its own */
+.card { isolation: isolate; }
+```
+
+৯৯৯৯ সংখ্যাটির দাম আছে শুধু দোকানের ওপরের অংশের ভেতরে। শেষ নিয়মটি না থাকলে কার্ডগুলো কোনো দল তৈরি করে না। তখন ব্রাউজার প্রতিটি চিহ্নকে সরাসরি ওপরের অংশের সঙ্গে তুলনা করে, আর ১-এর বিপরীতে ২ জিতে যায়। `isolation` দিলে ওই ২ শুধু কার্ডের ভেতরেই গোনা হয়, তাই খোলা মেনুটি সবার ওপরে থাকে।
+
+<!-- mistake -->
+### সাধারণ ভুল: সংখ্যা শুধু বাড়াতেই থাকা
+
+`z-index: 9999` দিয়ে কাজ না হলে `99999` দিয়েও হবে না। বাইরের কোন Element দলটি তৈরি করছে তা খুঁজে বের করুন, আর `z-index` বদলান সেখানেই। জানালা ও মেনুর জন্য `<dialog>` ও `popover` আরও সহজ, কারণ ব্রাউজার নিজেই এগুলোকে সবকিছুর ওপরে দেখায়।
+
+## Container Query
+<!-- id: container-queries; level: advanced -->
+
+Media Query জানতে চায় পর্দা কতটা চওড়া। **Container Query** জানতে চায়, পৃষ্ঠার ওই অংশটির জন্য কতটা জায়গা আছে। একই পর্দায় একই পণ্যের কার্ড থাকতে পারে চওড়া মূল কলামে, আবার পাশের সরু কলামেও।
+
+কাজটি দুই ধাপে হয়:
+
+1. `container-type: inline-size` দিলে বাইরের Element-টি একটি **Container** হয়ে যায়। ব্রাউজার তখন থেকে এর প্রস্থের দিকে নজর রাখে।
+2. `@container (min-width: 25rem)`-এর ভেতরে থাকে ভেতরের Element-গুলোর নিয়ম।
+
+কোন Container-এর কথা বলছেন, তা `container-name` দিয়ে জানানো যায়। নাম না দিলে সবচেয়ে কাছেরটি ধরা হয়। এর একটি নিজস্ব এককও আছে: `1cqi` মানে Container-এর প্রস্থের ১ শতাংশ।
+
+২০২৩ সাল থেকে বর্তমান সব ব্রাউজারে এটি চলে।
+
+<!-- example -->
+### বাস্তব উদাহরণ: দুই জায়গার জন্য একটিই কার্ড
+
+```css Extra example
+.card-place {
+  container: card / inline-size;
+}
+
+.card {
+  display: grid;
+  gap: var(--space-3);
+}
+
+@container card (min-width: 25rem) {
+  .card {
+    grid-template-columns: 10rem 1fr;
+  }
+}
+```
+
+নাম ও ধরন একসঙ্গে লেখার সংক্ষিপ্ত রূপ হলো `container`। জায়গা 25rem বা তার বেশি হলে ছবিটি লেখার পাশে বসে। 15rem চওড়া পাশের কলামে ছবি থাকে লেখার ওপরে। কার্ডটি কোন পৃষ্ঠায় আছে, তা তাকে জানতেই হয় না।
+
+<!-- mistake -->
+### সাধারণ ভুল: কার্ড যখন নিজের মাপ নিজেই জানতে চায়
+
+`@container`-এর নিয়ম পৌঁছায় শুধু Container-এর **ভেতরের** Element-এ। `.card`-এই `container-type` দিলে `.card`-এর নিয়মটি কোনো Container খুঁজে পায় না, অথবা আরও বাইরের ভুল একটি ধরে নেয়। কার্ডের বাইরে আরেকটি Element দিন এবং সেটিকেই Container বানান।
+
+## Cascade Layer
+<!-- id: cascade-layers; level: advanced -->
+
+Selector যত লম্বাই হোক, কোন দলের নিয়ম জিতবে তা `@layer` দিয়ে আপনিই ঠিক করেন। পরের স্তর আগেরটিকে হারায়, আর সব স্তরের বাইরে লেখা নিয়ম হারায় সব স্তরকে। তিনটি বিষয় অনেকের জানা থাকে না:
+
+- **`!important` ক্রমটি উল্টে দেয়।** আগের স্তরের `!important` নিয়ম পরের স্তরেরটিকে হারায়, আর দুটিই হারায় স্তরের বাইরের `!important` নিয়মকে।
+- **স্তরের ভেতরেও স্তর থাকতে পারে।** `@layer components.card` মানে `components`-এর ভেতরের `card` স্তর।
+- **`revert-layer` এক ধাপ পেছনে নিয়ে যায়।** ব্রাউজার তখন ধরে নেয়, বর্তমান স্তরে ওই Property-র কোনো নিয়ম নেই। ফলে আগের স্তরগুলোর মান ফিরে আসে।
+
+নিজের CSS-এর সঙ্গে অন্যদের লেখা CSS মেলাতে গেলে স্তর সবচেয়ে বেশি কাজে লাগে।
+
+<!-- example -->
+### বাস্তব উদাহরণ: লাইব্রেরি থেকে আনা একটি ক্যালেন্ডার
+
+```css Extra example
+@layer library, shop;
+
+@import url("calendar.css") layer(library);
+
+@layer shop {
+  button {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  .calendar button {
+    all: revert-layer;
+  }
+}
+```
+
+দোকানের ছোট্ট `button` নিয়মটি লাইব্রেরির সব Selector-কে হারায়, এমনকি `id` দেওয়া Selector-কেও। তবে ক্যালেন্ডারের ভেতরে দোকান চায় লাইব্রেরির নিজের চেহারাটিই থাকুক। `all` মানে সব Property, তাই সেখানে দোকানের কোনো নিয়মই আর ধরা হয় না।
+
+<!-- mistake -->
+### সাধারণ ভুল: সাধারণ `<link>` দিয়ে লাইব্রেরি লোড করা
+
+তখন লাইব্রেরির নিয়মগুলো থাকে সব স্তরের বাইরে, তাই আপনার সব স্তরকে হারিয়ে দেয়। `<link>`-এ স্তরের নাম লেখা যায় না। ফাইলটি আনুন `@import url("…") layer(library)` দিয়ে, আর সেটি লিখুন নিজের নিয়মগুলোর আগে।
+
+## :has() Selector ও Nesting
+<!-- id: has-and-nesting; level: advanced -->
+
+আগে Selector শুধু ভেতরের দিকে যেতে পারত, যেমন কার্ড থেকে তার বোতামে। `:has()` উল্টো দিকেও কাজ করে। কোনো Element-এর ভেতরে বা ঠিক পরে কী আছে, তা দেখে সেটি ওই Element-কে বেছে নেয়:
+
+- `.card:has(.card__badge)`: যে কার্ডের ভেতরে একটি চিহ্ন আছে
+- `form:has(:invalid)`: যে ফর্মে এখনো কোনো ভুল আছে
+- `h2:has(+ p)`: যে শিরোনামের ঠিক পরেই একটি অনুচ্ছেদ আছে
+
+**Nesting** মানে একটি নিয়মের ভেতরে আরেকটি নিয়ম লেখা। বাইরের Selector-টি বোঝাতে লেখা হয় `&`। `&:hover` মানে ওই একই Element, যখন তার ওপর মাউস থাকে। আর `&` ছাড়া শুধু `.price` মানে তার ভেতরের একটি Element। `@media`-ও এভাবে ভেতরে লেখা যায়।
+
+২০২৩ সালের ডিসেম্বর থেকে বর্তমান সব ব্রাউজারে দুটিই চলে।
+
+<!-- example -->
+### বাস্তব উদাহরণ: বেছে নেওয়া পেমেন্টের উপায়
+
+```css Extra example
+.payment {
+  padding: var(--space-3);
+  border: 2px solid var(--color-line);
+
+  &:has(:checked) {
+    border-color: var(--color-primary);
+  }
+
+  .payment__hint {
+    color: var(--color-muted);
+  }
+
+  @media (min-width: 48rem) {
+    display: inline-block;
+  }
+}
+```
+
+প্রতিটি `.payment` হলো একটি `<label>`, যার ভেতরে একটি রেডিও বোতাম আছে। ক্রেতা একটি বেছে নিলে পুরো বাক্সটির Border বদলে যায়। আগে এর জন্য JavaScript দিয়ে একটি Class যোগ করতে হতো।
+
+<!-- mistake -->
+### সাধারণ ভুল: Sass-এর মতো নাম জোড়া দেওয়া
+
+Sass নামের টুলে `.payment`-এর ভেতরে `&__hint` লিখলে তা হয়ে যায় `.payment__hint`। ব্রাউজার এভাবে নাম জোড়া দেয় না, নিয়মটি উপেক্ষা করে। উদাহরণের মতো পুরো Class-এর নাম লিখুন।
+
+## Subgrid
+<!-- id: subgrid; level: advanced -->
+
+Grid সাজায় শুধু তার সরাসরি ভেতরের Element-গুলোকে। পণ্যের তালিকায় সেগুলো হলো কার্ড। কার্ডের ভেতরের শিরোনাম, লেখা ও দাম পাশের কার্ড সম্পর্কে কিছুই জানে না। তাই একটি শিরোনাম দুই লাইনের হলে ওই সারির লেখাগুলো আর এক রেখায় থাকে না।
+
+`subgrid` দিলে কার্ড নিজের সারি না বানিয়ে বাইরের Grid-এর সারিগুলোই ব্যবহার করে। এর জন্য তিনটি জিনিস লাগে:
+
+1. কার্ড নিজেও একটি Grid: `display: grid`।
+2. যতগুলো অংশ, ততগুলো সারি জুড়ে কার্ডটি থাকে: `grid-row: span 3`।
+3. কার্ড ওই সারিগুলোই ব্যবহার করে: `grid-template-rows: subgrid`।
+
+কলামের বেলায়ও এটি চলে, যেমন ফর্মের লেবেলগুলো এক রেখায় আনতে। ২০২৩ সালের সেপ্টেম্বর থেকে বর্তমান সব ব্রাউজারে এটি কাজ করে।
+
+<!-- example -->
+### বাস্তব উদাহরণ: এক রেখায় শিরোনাম, লেখা ও দাম
+
+```css Extra example
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-4);
+}
+
+.card {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  gap: var(--space-2);
+}
+```
+
+প্রতিটি কার্ডে আছে একটি শিরোনাম, একটি লেখা ও একটি দাম। পাশাপাশি কার্ডগুলোর মধ্যে যার শিরোনাম সবচেয়ে লম্বা, সেটিই এখন সবার শিরোনামের সারির উচ্চতা ঠিক করে। কার্ড বাইরের Grid-এর বড় `gap`-ও পেয়ে যেত, তাই সে নিজের জন্য ছোট একটি মান দেয়।
+
+<!-- mistake -->
+### সাধারণ ভুল: `span` লিখতে ভুলে যাওয়া
+
+`grid-row: span 3` না থাকলে কার্ড পায় মাত্র একটি সারি। Subgrid নিজে থেকে নতুন সারি যোগ করতে পারে না। তাই শিরোনাম, লেখা ও দাম একই সারিতে একটির ওপর আরেকটি এসে পড়ে। কার্ডে চতুর্থ একটি অংশ যোগ করলে সংখ্যাটিও বদলান।

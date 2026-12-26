@@ -169,4 +169,89 @@ export default {
       why: ["For example, `uses: actions/checkout@v7` gets your code, and `run: npm test` tests it.", "যেমন `uses: actions/checkout@v7` আপনার কোড আনে, আর `run: npm test` তা পরীক্ষা করে।"],
     },
   ],
+  "git-internals": [
+    {
+      q: ["Which object contains the names of the files in a folder?", "একটি ফোল্ডারের ফাইলগুলোর নাম কোন Object-এ থাকে?"],
+      a: [["The tree", "Tree"], ["The blob", "Blob"], ["The commit", "Commit"]],
+      why: ["A blob holds only the content of a file. The tree connects a name with a blob.", "Blob-এ থাকে শুধু ফাইলের ভেতরের লেখা। নামের সঙ্গে Blob-কে যুক্ত করে Tree।"],
+    },
+    {
+      q: ["A project has 200 files. You change one of them and commit. What happens to the other 199 blobs?", "একটি প্রকল্পে ২০০টি ফাইল আছে। একটি বদলে Commit করলেন। বাকি ১৯৯টি Blob-এর কী হবে?"],
+      a: [["The new commit uses them again", "নতুন Commit সেগুলোই আবার ব্যবহার করবে"], ["Git copies them for the new commit", "নতুন Commit-এর জন্য Git সেগুলো কপি করবে"], ["The new commit leaves them out", "নতুন Commit-এ সেগুলো থাকবে না"]],
+      why: ["The same content has the same id, so Git stores it only once.", "একই লেখার id-ও একই, তাই Git তা একবারই জমা রাখে।"],
+    },
+    {
+      q: ["What is a branch inside Git?", "Git-এর ভেতরে Branch আসলে কী?"],
+      a: [["A name that points to a commit", "একটি Commit-কে দেখায় এমন একটি নাম"], ["A copy of all files in the project", "প্রকল্পের সব ফাইলের একটি কপি"], ["A list of changes since `main`", "`main`-এর পর থেকে সব পরিবর্তনের তালিকা"]],
+      why: ["Such a name is called a ref. That is why a new branch takes no time and almost no space.", "এমন নামকে বলে Ref। তাই নতুন Branch তৈরি করতে সময় লাগে না, জায়গাও প্রায় লাগে না।"],
+    },
+  ],
+  "interactive-rebase": [
+    {
+      q: ["The commit `typo` should disappear into the commit above it, together with its message. Which word do you write?", "`typo` নামের Commit-টি ওপরের Commit-এর সঙ্গে মিশে যাবে, তার বার্তাও থাকবে না। কোন শব্দটি লিখবেন?"],
+      a: ["`fixup`", "`reword`", "`drop`"],
+      why: ["`drop` would also remove the correction itself. `reword` changes only a message.", "`drop` দিলে সংশোধনটিও মুছে যেত। `reword` শুধু বার্তা বদলায়।"],
+    },
+    {
+      q: ["In the list, you delete the line of a commit and save. What happens to this commit?", "তালিকা থেকে একটি Commit-এর লাইন মুছে সংরক্ষণ করলেন। Commit-টির কী হবে?"],
+      a: [["It is removed from the branch", "Branch থেকে সরে যাবে"], ["It stays exactly as it is now", "যেমন ছিল তেমনই থাকবে"], ["It moves to the end", "সবার শেষে চলে যাবে"]],
+      why: ["No line means the same as `drop`. Write `pick` for commits that should stay.", "লাইন না থাকা আর `drop` লেখা একই কথা। যেগুলো রাখতে চান, সেগুলোর শুরুতে `pick` রাখুন।"],
+    },
+    {
+      q: ["You are in the middle of an interactive rebase and want to be back at the start. What do you run?", "Interactive Rebase-এর মাঝপথে আছেন, কিন্তু শুরুর অবস্থায় ফিরতে চান। কী চালাবেন?"],
+      a: ["`git rebase --abort`", "`git rebase --continue`", "`git rebase --skip`"],
+      why: ["`--continue` goes on to the next step, and `--skip` leaves out the current commit.", "`--continue` পরের ধাপে যায়, আর `--skip` বর্তমান Commit-টি বাদ দেয়।"],
+    },
+  ],
+  "cherry-pick": [
+    {
+      q: ["A fix is on `main`, together with unfinished features. Customers use `release/1.4`. How do they get only the fix?", "`main`-এ একটি সংশোধন আছে, সঙ্গে কিছু অসমাপ্ত সুবিধাও। ক্রেতারা ব্যবহার করেন `release/1.4`। শুধু সংশোধনটি সেখানে নেবেন কীভাবে?"],
+      a: [["Cherry-pick the fix onto `release/1.4`", "`release/1.4`-এ সংশোধনটি Cherry-pick করে"], ["Merge `main` into `release/1.4`", "`release/1.4`-এ `main` Merge করে"], ["Rebase `release/1.4` onto the newest `main`", "`main`-এর সবশেষ অবস্থার ওপর `release/1.4` Rebase করে"]],
+      why: ["A merge or a rebase would bring the unfinished features as well.", "Merge বা Rebase করলে অসমাপ্ত সুবিধাগুলোও চলে আসত।"],
+    },
+    {
+      q: ["Which id does the copied commit have?", "কপি করা Commit-টির id কী হয়?"],
+      a: [["A new one of its own", "নিজস্ব নতুন একটি"], ["The one of the original", "মূল Commit-এরটিই"], ["None until you push it", "Push না করা পর্যন্ত থাকে না"]],
+      why: ["It follows a different commit, so its content and its id are different. `-x` writes the old id into the message.", "এর আগের Commit আলাদা, তাই ভেতরের তথ্য ও id দুটিই আলাদা। `-x` দিলে পুরোনো id বার্তায় লেখা থাকে।"],
+    },
+    {
+      q: ["A cherry-pick stops with a conflict. You have corrected the file and run `git add`. What comes next?", "Cherry-pick করতে গিয়ে Conflict হলো। ফাইলটি ঠিক করে `git add` চালিয়েছেন। এরপর কী?"],
+      a: ["`git cherry-pick --continue`", "`git cherry-pick --abort`", "`git commit --amend --no-edit`"],
+      why: ["`--abort` would throw your solution away and take you back.", "`--abort` চালালে আপনার সমাধানটি বাদ দিয়ে আগের অবস্থায় ফিরে যেত।"],
+    },
+  ],
+  "reflog-and-recovery": [
+    {
+      q: ["What does `HEAD@{1}` mean?", "`HEAD@{1}` মানে কী?"],
+      a: [["Where `HEAD` was one move ago", "এক ধাপ আগে `HEAD` যেখানে ছিল"], ["The first commit of the branch", "এই Branch-এর একেবারে প্রথম Commit"], ["The newest commit on GitHub", "GitHub-এর সবশেষ Commit"]],
+      why: ["It is an entry of the reflog. After a wrong reset, it is the place where you were before.", "এটি Reflog-এর একটি লাইন। ভুল Reset-এর পর এটিই আপনার আগের জায়গা।"],
+    },
+    {
+      q: ["You see `Deleted branch feat/discount (was 9fd788b).` and want the branch back. What do you run?", "টার্মিনালে দেখলেন `Deleted branch feat/discount (was 9fd788b).`। Branch-টি ফেরত চান। কী চালাবেন?"],
+      a: ["`git branch feat/discount 9fd788b`", "`git revert 9fd788b`", "`git restore feat/discount 9fd788b`"],
+      why: ["The commits are still there. They only need a name again.", "Commit-গুলো এখনো আছে। শুধু আবার একটি নাম দরকার।"],
+    },
+    {
+      q: ["You lost a commit on your laptop. Why can't you find it with `git reflog` in a new clone?", "ল্যাপটপে একটি Commit হারিয়েছেন। নতুন Clone-এ `git reflog` চালিয়ে সেটি পাওয়া যায় না কেন?"],
+      a: [["The reflog isn't pushed", "Reflog Push করা হয় না"], ["The reflog shows only merges", "Reflog শুধু Merge দেখায়"], ["The reflog needs a tag first", "Reflog-এর জন্য আগে Tag লাগে"]],
+      why: ["Every copy of a repository has its own reflog. Look on the laptop.", "Repository-র প্রতিটি কপির Reflog আলাদা। ল্যাপটপেই খুঁজুন।"],
+    },
+  ],
+  bisect: [
+    {
+      q: ["About how many tests does `git bisect` need for 1,000 commits?", "১০০০টি Commit-এর জন্য `git bisect`-এর প্রায় কয়টি পরীক্ষা লাগে?"],
+      a: [["10", "১০টি"], ["100", "১০০টি"], ["500", "৫০০টি"]],
+      why: ["Each answer rules out half of the rest, and after ten steps only one commit is left.", "প্রতিটি উত্তরে বাকিগুলোর অর্ধেক বাদ পড়ে। দশ ধাপ পরে থাকে একটিমাত্র Commit।"],
+    },
+    {
+      q: ["When does `git bisect run npm test` count a commit as good?", "`git bisect run npm test` কখন একটি Commit-কে ভালো ধরে?"],
+      a: [["When the command succeeds", "কমান্ডটি সফল হলে"], ["When the command prints `good`", "কমান্ডটি `good` লিখলে"], ["When the command fails", "কমান্ডটি ব্যর্থ হলে"]],
+      why: ["Success means exit code 0. Code 125 means that the commit can't be tested.", "সফল মানে কমান্ডটি 0 কোড দিয়ে শেষ হয়েছে। 125 মানে Commit-টি পরীক্ষা করা যায় না।"],
+    },
+    {
+      q: ["Bisect has found the commit. `git status` says that `HEAD` is detached. How do you get back to your branch?", "bisect Commit-টি খুঁজে পেয়েছে। `git status` বলছে, `HEAD` কোনো Branch-এ নেই। নিজের Branch-এ ফিরবেন কীভাবে?"],
+      a: ["`git bisect reset`", "`git bisect good`", "`git reset --hard`"],
+      why: ["During the search, Git moves you to old commits. `git bisect reset` ends the search.", "খোঁজার সময় Git আপনাকে পুরোনো Commit-এ নিয়ে যায়। `git bisect reset` সেই খোঁজা শেষ করে।"],
+    },
+  ],
 };

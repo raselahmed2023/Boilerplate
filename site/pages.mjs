@@ -6,7 +6,7 @@
  */
 import { escapeHtml as esc, highlight } from "./assets/highlight.js";
 import { LANGS, TEXT, number } from "./text.mjs";
-import { LANGUAGES, REPOSITORY, STEPS, TUTORIALS } from "./tutorials.mjs";
+import { LANGUAGES, LEVELS, REPOSITORY, STEPS, TUTORIALS } from "./tutorials.mjs";
 
 const other = { en: "bn", bn: "en" };
 export const address = (lang, path) => (lang === "bn" ? `/bn${path === "/" ? "" : path}` : path);
@@ -115,8 +115,7 @@ function lessonMenu(tutorial, lang, path) {
   };
   return `<nav class="lesson-menu" aria-label="${t.lessons}">
     <ul>${item(`/${tutorial.slug}`, t.tutorial(tutorial.name[lang]))}</ul>
-    ${group("beginner")}
-    ${group("intermediate")}
+    ${LEVELS.map(group).join("\n    ")}
     <h2>${t.practice}</h2>
     <ul>${item(`/${tutorial.slug}/quiz`, t.quiz(tutorial.name[lang]))}${item(`/${tutorial.slug}/viva`, t.vivaOf(tutorial.name[lang]))}${item(`/${tutorial.slug}/project`, t.project)}</ul>
   </nav>`;
@@ -182,13 +181,19 @@ const vivaQuestion = ({ q, a }, lang, render) => `<details class="viva-question"
   <p>${render.inline(pick(a, lang))}</p>
 </details>`;
 
-// Direct links to YouTube. A video in the reader's language comes first.
-function videoLinks(videos, lang) {
+// The video loads from YouTube only after a click (see site.js). Without JavaScript, the click opens YouTube.
+function videoPlayer({ id, start, title, channel }, lang) {
   const t = TEXT[lang];
-  const languages = [lang, other[lang]].filter((name) => videos[name]);
+  const watch = `https://www.youtube.com/watch?v=${id}${start ? `&amp;t=${start}s` : ""}`;
   return `<section class="videos">
 <h2>${t.video}</h2>
-${languages.map((name) => `<a class="video" href="https://www.youtube.com/watch?v=${videos[name].id}" target="_blank" rel="noopener">${icon("play")}<span><strong translate="no">${esc(videos[name].title)}</strong><span class="video-note"><span translate="no">${esc(videos[name].channel)}</span> · ${t.videoIn[name]} · ${t.watch}<span class="visually-hidden"> (${t.newTab})</span></span></span></a>`).join("\n")}
+<a class="player" href="${watch}" target="_blank" rel="noopener" data-video="${id}"${start ? ` data-start="${start}"` : ""} data-title="${esc(title)}">
+  <span class="player-play">${icon("play")}</span>
+  <span class="visually-hidden">${t.playVideo}</span>
+  <strong lang="en" translate="no">${esc(title)}</strong>
+  <span lang="en" translate="no">${esc(channel)}</span>
+</a>
+<p class="video-link"><a href="${watch}" target="_blank" rel="noopener">${t.watch}<span class="visually-hidden"> (${t.newTab})</span></a></p>
 </section>`;
 }
 
@@ -262,7 +267,7 @@ ${pager(tutorial, lang, path)}
 <div class="lead">${render.blocks(tutorial[lang].intro)}</div>
 <p><a class="button" href="${address(lang, `${path}/${tutorial.lessons[0].id}`)}">${t.startLearning}</a></p>
 <div class="notice"><strong>${t.progress}</strong>${progress(tutorial, lang)}<p>${t.progressHint}</p></div>
-<div class="levels">${list("beginner")}${list("intermediate")}</div>
+<div class="levels">${LEVELS.map(list).join("")}</div>
 <div class="after">
   <a class="after-link" href="${address(lang, `${path}/quiz`)}"><strong>${esc(t.quiz(tutorial.name[lang]))}</strong><span>${t.quizLead(number(tutorial.lessons.length, lang))}</span></a>
   <a class="after-link" href="${address(lang, `${path}/viva`)}"><strong>${esc(t.vivaOf(tutorial.name[lang]))}</strong><span>${t.vivaListLead}</span></a>
@@ -286,7 +291,7 @@ ${pager(tutorial, lang, `/${id}`)}
 ${render.wrap(main)}
 ${example ?? ""}
 ${rest.map(render.wrap).join("\n")}
-${videoLinks(lesson.videos, lang)}
+${videoPlayer(lesson.video, lang)}
 <form class="exercise" novalidate>
   <h2>${t.lessonQuiz}</h2>
   ${lesson.quiz.map((item, index) => question(item, { id, round: index, name: `answer-${index + 1}`, lang, render, legend: `${t.question} ${number(index + 1, lang)} ${t.of} ${number(lesson.quiz.length, lang)}` })).join("\n  ")}
@@ -345,8 +350,7 @@ ${pager(tutorial, lang, path)}
   <button class="button next-question" type="button" data-next="${t.askNext}">${t.askMe}</button>
   <button class="button quiet show-all" type="button" data-hide="${t.hideAll}">${t.showAll}</button>
 </div>
-${list("beginner")}
-${list("intermediate")}
+${LEVELS.map(list).join("\n")}
 ${pager(tutorial, lang, path, "div")}`;
 }
 

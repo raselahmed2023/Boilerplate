@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <style>[aria-selected="true"] { background: darkgreen; color: white; }</style>
+</head>
+<body>
+  <!-- Click a tab, then use the left and right arrow keys -->
+  <div role="tablist" aria-label="About the bag">
+    <button type="button" role="tab" id="size-tab" aria-controls="size" aria-selected="true">Size</button>
+    <button type="button" role="tab" id="care-tab" aria-controls="care" aria-selected="false" tabindex="-1">Care</button>
+    <button type="button" role="tab" id="cost-tab" aria-controls="cost" aria-selected="false" tabindex="-1">Delivery</button>
+  </div>
+  <div role="tabpanel" id="size" aria-labelledby="size-tab" tabindex="0">38 × 42 cm, carries up to 12 kg</div>
+  <div role="tabpanel" id="care" aria-labelledby="care-tab" tabindex="0" hidden>Wipe it with a damp cloth.</div>
+  <div role="tabpanel" id="cost" aria-labelledby="cost-tab" tabindex="0" hidden>৳60 inside Dhaka, ৳120 outside</div>
+  <!-- A live region: a screen reader reads each new text aloud -->
+  <p><button type="button" id="add">Add to cart</button> <span role="status"></span></p>
+
+  <script>
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+
+    function choose(chosen) {
+      for (const tab of tabs) {
+        tab.setAttribute("aria-selected", tab === chosen);
+        tab.tabIndex = tab === chosen ? 0 : -1;
+        document.getElementById(tab.getAttribute("aria-controls")).hidden = tab !== chosen;
+      }
+      chosen.focus();
+    }
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => choose(tab));
+      tab.addEventListener("keydown", ({ key }) => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[key];
+        if (step) choose(tabs.at((index + step) % tabs.length));
+      });
+    });
+
+    let count = 0;
+    document.querySelector("#add").addEventListener("click", () => {
+      count += 1;
+      document.querySelector('[role="status"]').textContent = `Bags in the cart: ${count}`;
+    });
+  </script>
+</body>
+</html>

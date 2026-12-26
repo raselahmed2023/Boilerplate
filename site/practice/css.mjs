@@ -237,4 +237,89 @@ export default {
       why: ["The contrast is too low. A lighter blue stands out clearly from the dark background.", "লেখা ও পটভূমির রঙের পার্থক্য খুব কম হয়ে যায়। হালকা নীল গাঢ় পটভূমিতে স্পষ্ট দেখা যায়।"],
     },
   ],
+  "stacking-contexts": [
+    {
+      q: ["A menu has `z-index: 9999`, but it's inside a header with `z-index: 1`. A banner next to the header has `z-index: 2`. Which one is on top?", "একটি মেনুতে `z-index: 9999`, কিন্তু সেটি আছে `z-index: 1` দেওয়া Header-এর ভেতরে। পাশের একটি ব্যানারে আছে `z-index: 2`। কোনটি ওপরে থাকবে?"],
+      a: [["The banner", "ব্যানারটি"], ["The menu", "মেনুটি"], ["The one written later", "যেটি পরে লেখা"]],
+      why: ["The menu counts only inside the header. From outside, the header with everything in it is layer 1, and 2 is higher.", "মেনুর সংখ্যাটি শুধু Header-এর ভেতরেই গোনা হয়। বাইরে থেকে সবকিছু মিলিয়ে Header-টি ১ নম্বর স্তর, আর ২ তার চেয়ে বড়।"],
+    },
+    {
+      q: ["What does `isolation: isolate` do to a card?", "কার্ডে `isolation: isolate` দিলে কী হয়?"],
+      a: [["The card forms a stacking context", "কার্ডটি একটি Stacking Context তৈরি করে"], ["The card moves above all others", "কার্ডটি সবার ওপরে উঠে যায়"], ["The card ignores inherited colors", "কার্ডটি বাইরে থেকে আসা রং নেয় না"]],
+      why: ["The `z-index` values inside then count only inside the card. Nothing else about the card changes.", "তখন ভেতরের `z-index`-গুলো শুধু কার্ডের ভেতরেই গোনা হয়। কার্ডের আর কিছুই বদলায় না।"],
+    },
+    {
+      q: ["Which of these rules creates a stacking context?", "এর মধ্যে কোন নিয়মটি Stacking Context তৈরি করে?"],
+      a: ["`opacity: 0.9`", "`color: gray`", "`position: relative`"],
+      why: ["`opacity` below 1 always does. `position: relative` does so only together with a number as `z-index`.", "`opacity` ১-এর কম হলেই তৈরি হয়। `position: relative`-এর সঙ্গে `z-index`-এ একটি সংখ্যাও থাকলে তবেই হয়।"],
+    },
+  ],
+  "container-queries": [
+    {
+      q: ["The same card should look different in a wide column and in a narrow sidebar. What do you use?", "একই কার্ড চওড়া কলামে একরকম, আর পাশের সরু কলামে আরেকরকম দেখাতে হবে। কী ব্যবহার করবেন?"],
+      a: ["`@container (min-width: 25rem)`", "`@media (min-width: 25rem)`", "`@supports (min-width: 25rem)`"],
+      why: ["Both places are on the same screen, so a media query gives the same answer for both.", "দুটি জায়গাই একই পর্দায়, তাই Media Query দুটির জন্য একই উত্তর দেয়।"],
+    },
+    {
+      q: ["`.card { container-type: inline-size; }` and `@container (min-width: 25rem) { .card { display: flex; } }`. Why doesn't the card change?", "`.card { container-type: inline-size; }` ও `@container (min-width: 25rem) { .card { display: flex; } }` লেখা আছে। কার্ডটি বদলায় না কেন?"],
+      a: [["A container can't style itself", "Container নিজেকে সাজাতে পারে না"], ["`display` isn't allowed there", "সেখানে `display` লেখা যায় না"], ["`25rem` has to be in pixels", "`25rem` পিক্সেলে লিখতে হয়"]],
+      why: ["The rules reach only elements inside the container. Put an element around the card and make that the container.", "নিয়মগুলো শুধু Container-এর ভেতরের Element-এ পৌঁছায়। কার্ডের বাইরে আরেকটি Element দিয়ে সেটিকে Container বানান।"],
+    },
+    {
+      q: ["The container is 400px wide, and the screen 1200px. How much is `10cqi` inside it?", "Container-টি ৪০০ পিক্সেল চওড়া, আর পর্দা ১২০০ পিক্সেল। এর ভেতরে `10cqi` কত?"],
+      a: [["40 pixels", "৪০ পিক্সেল"], ["120 pixels", "১২০ পিক্সেল"], ["10 pixels", "১০ পিক্সেল"]],
+      why: ["`1cqi` is 1% of the container's width. The unit for the screen is `vw`.", "`1cqi` মানে Container-এর প্রস্থের ১ শতাংশ। পর্দার জন্য একক হলো `vw`।"],
+    },
+  ],
+  "cascade-layers": [
+    {
+      q: ["`@layer library, shop;` A rule in `library` uses `#buy`, a rule in `shop` uses `button`. Both style the same button. Which one wins?", "`@layer library, shop;` লেখা আছে। `library`-র নিয়মে `#buy`, আর `shop`-এর নিয়মে `button`। দুটিই একই বোতামের জন্য। কোনটি জিতবে?"],
+      a: [["The rule in `shop`", "`shop`-এর নিয়মটি"], ["The rule in `library`", "`library`-র নিয়মটি"], ["The rule that loads later", "যেটি পরে লোড হয়"]],
+      why: ["The browser compares the layers first. The selectors matter only inside the same layer.", "ব্রাউজার আগে স্তর তুলনা করে। একই স্তরের ভেতরে হলে তবেই Selector দেখা হয়।"],
+    },
+    {
+      q: ["Now both rules have `!important`. Which layer of `@layer library, shop;` wins?", "এবার দুটি নিয়মেই `!important` আছে। `@layer library, shop;`-এর কোন স্তর জিতবে?"],
+      a: ["`library`", "`shop`", ["Neither of them", "কোনোটিই না"]],
+      why: ["`!important` reverses the order of the layers. So a basic layer can protect a rule that nobody should change.", "`!important` স্তরের ক্রম উল্টে দেয়। তাই যে নিয়ম কারও বদলানো উচিত নয়, নিচের একটি স্তর থেকেই সেটি রক্ষা করা যায়।"],
+    },
+    {
+      q: ["What does `color: revert-layer` do inside the layer `shop`?", "`shop` স্তরের ভেতরে `color: revert-layer` লিখলে কী হয়?"],
+      a: [["The color from the earlier layers applies", "আগের স্তরগুলোর রং কার্যকর হয়"], ["The whole layer `shop` is switched off", "পুরো `shop` স্তরটি বন্ধ হয়ে যায়"], ["The color of the later layers applies", "পরের স্তরগুলোর রং কার্যকর হয়"]],
+      why: ["For this property and this element, the browser acts as if `shop` had no rule.", "এই Element-এর এই Property-র বেলায় ব্রাউজার ধরে নেয়, `shop`-এ কোনো নিয়মই নেই।"],
+    },
+  ],
+  "has-and-nesting": [
+    {
+      q: ["Which selector picks a card that contains a picture?", "যে কার্ডের ভেতরে ছবি আছে, সেটি বেছে নেয় কোন Selector?"],
+      a: ["`.card:has(img)`", "`.card img`", "`img:has(.card)`"],
+      why: ["`.card img` picks the picture. With `:has()`, the card itself is chosen.", "`.card img` বেছে নেয় ছবিটি। `:has()` দিলে বেছে নেওয়া হয় কার্ডটিকেই।"],
+    },
+    {
+      q: ["`.card { &.sale { color: red; } }` Which element turns red?", "`.card { &.sale { color: red; } }` নিয়মে কোন Element লাল হবে?"],
+      a: ["`<div class=\"card sale\">`", ["A `.sale` inside a `.card`", "`.card`-এর ভেতরের `.sale`"], ["A `.card` inside a `.sale`", "`.sale`-এর ভেতরের `.card`"]],
+      why: ["`&.sale` means the same element with both classes. Without `&`, it would be a `.sale` inside the card.", "`&.sale` মানে দুটি Class-ই আছে এমন একই Element। `&` না থাকলে তা হতো কার্ডের ভেতরের `.sale`।"],
+    },
+    {
+      q: ["Inside `.card` you write `&__title { color: green; }`. What does the browser make of it?", "`.card`-এর ভেতরে `&__title { color: green; }` লিখলেন। ব্রাউজার এটি দিয়ে কী করে?"],
+      a: [["It ignores the rule", "নিয়মটি উপেক্ষা করে"], ["It styles `.card__title`", "`.card__title` সাজায়"], ["It styles every title", "সব শিরোনাম সাজায়"]],
+      why: ["Only tools such as Sass glue names together. In plain CSS, write `.card__title`.", "নাম জোড়া দেয় শুধু Sass-এর মতো টুল। সাধারণ CSS-এ পুরো `.card__title` লিখুন।"],
+    },
+  ],
+  subgrid: [
+    {
+      q: ["The cards in a product grid have titles of different length. Why don't their prices line up?", "পণ্যের তালিকার কার্ডগুলোতে শিরোনাম ছোট-বড়। দামগুলো এক রেখায় থাকে না কেন?"],
+      a: [["Each card arranges its own rows", "প্রতিটি কার্ড নিজের সারি নিজে সাজায়"], ["A Grid can't hold any text", "Grid-এর ভেতরে লেখা রাখা যায় না"], ["The `gap` is too small for the text", "লেখার তুলনায় `gap` খুব ছোট রাখা হয়েছে"]],
+      why: ["The outer Grid only arranges the cards. With `subgrid`, the parts inside share its rows.", "বাইরের Grid শুধু কার্ডগুলো সাজায়। `subgrid` দিলে ভেতরের অংশগুলোও তার সারি ভাগ করে নেয়।"],
+    },
+    {
+      q: ["A card has a picture, a title, a text and a price. What goes with `grid-template-rows: subgrid`?", "একটি কার্ডে আছে ছবি, শিরোনাম, লেখা ও দাম। `grid-template-rows: subgrid`-এর সঙ্গে কী লাগবে?"],
+      a: ["`grid-row: span 4`", "`grid-column: span 4`", "`grid-row: 4`"],
+      why: ["The card must cover one row of the outer Grid for each of its four parts.", "চারটি অংশের প্রতিটির জন্য কার্ডকে বাইরের Grid-এর একটি করে সারি জুড়ে থাকতে হয়।"],
+    },
+    {
+      q: ["The title, text and price of each card suddenly lie on top of each other. What is the likely reason?", "হঠাৎ প্রতিটি কার্ডের শিরোনাম, লেখা ও দাম একটির ওপর আরেকটি এসে পড়েছে। সম্ভাব্য কারণ কী?"],
+      a: [["The card with `subgrid` covers only one row", "`subgrid` দেওয়া কার্ড একটি মাত্র সারি পেয়েছে"], ["The outer Grid has more than one column", "বাইরের Grid-এ একটির বেশি কলাম রাখা হয়েছে"], ["The card has a smaller `gap` than the Grid", "কার্ডের `gap` বাইরের Grid-এর `gap`-এর চেয়ে ছোট"]],
+      why: ["A subgrid can't add rows, so all parts share the only one. `grid-row: span 3` fixes it.", "Subgrid নতুন সারি যোগ করতে পারে না, তাই সব অংশ ওই একটিতেই জমা হয়। `grid-row: span 3` দিলে ঠিক হয়ে যায়।"],
+    },
+  ],
 };

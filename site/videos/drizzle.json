@@ -1,34 +1,12 @@
 {
-  "sql-first": {
-    "en": {"id":"i_mAHOhpBSA","title":"Drizzle ORM in 100 Seconds","channel":"Fireship"}
-  },
-  "drizzle-vs-prisma": {
-    "en": {"id":"cTu9-C2rd-0","title":"Is Drizzle Really Better Than Prisma?","channel":"Web Dev Simplified"}
-  },
-  "schema-definition": {
-    "en": {"id":"vyU5mJGCJMw","title":"Drizzle ORM Tutorial - Full Drizzle Course for Beginners","channel":"Code Genix"}
-  },
-  "migrations": {
-    "en": {"id":"fDjZOZ1Hgf8","title":"Drizzle ORM #1- Setup - Schema - Migrations","channel":"Sakura Dev"}
-  },
-  "type-safe-queries": {
-    "en": {"id":"bJmD6Owk_xM","title":"Drizzle ORM #3- Write Your First Query","channel":"Sakura Dev"}
-  },
-  "defining-relations": {
-    "en": {"id":"lNm0Pgbse3c","title":"Prisma vs Drizzle: Handling Relations with Drizzle","channel":"Holodeck"}
-  },
-  "joins-aggregations": {
-    "en": {"id":"7-NZ0MlPpJA","title":"Learn Drizzle In 60 Minutes","channel":"Web Dev Simplified"},
-    "bn": {"id":"Wb_Si1q8t7w","title":"Lec: 77 | LEFT JOIN | SQL | DBMS | Bangla Tutorial","channel":"Farhan Hossan"}
-  },
-  "relational-queries": {
-    "en": {"id":"7-NZ0MlPpJA","title":"Learn Drizzle In 60 Minutes","channel":"Web Dev Simplified"}
-  },
-  "prepared-statements": {
-    "en": {"id":"O9zxsSl9zgE","title":"This Drizzle ORM feature is a game changer!","channel":"Marius Espejo"}
-  },
-  "transactions": {
-    "en": {"id":"pomxJOFVcQs","title":"Relational Database ACID Transactions (Explained by Example)","channel":"Hussein Nasser"},
-    "bn": {"id":"qJwOd-th7Cc","title":"ACID properties of DBMS in Bangla","channel":"Syeda Tanjila Atik"}
-  }
+  "sql-first": {"id":"i_mAHOhpBSA","title":"Drizzle ORM in 100 Seconds","channel":"Fireship"},
+  "drizzle-vs-prisma": {"id":"cTu9-C2rd-0","title":"Is Drizzle Really Better Than Prisma?","channel":"Web Dev Simplified"},
+  "schema-definition": {"id":"vyU5mJGCJMw","title":"Drizzle ORM Tutorial - Full Drizzle Course for Beginners","channel":"Code Genix"},
+  "migrations": {"id":"fDjZOZ1Hgf8","title":"Drizzle ORM #1- Setup - Schema - Migrations","channel":"Sakura Dev"},
+  "type-safe-queries": {"id":"bJmD6Owk_xM","title":"Drizzle ORM #3- Write Your First Query","channel":"Sakura Dev"},
+  "defining-relations": {"id":"lNm0Pgbse3c","title":"Prisma vs Drizzle: Handling Relations with Drizzle","channel":"Holodeck"},
+  "joins-aggregations": {"id":"7-NZ0MlPpJA","title":"Learn Drizzle In 60 Minutes","channel":"Web Dev Simplified"},
+  "relational-queries": {"id":"7-NZ0MlPpJA","title":"Learn Drizzle In 60 Minutes","channel":"Web Dev Simplified"},
+  "prepared-statements": {"id":"O9zxsSl9zgE","title":"This Drizzle ORM feature is a game changer!","channel":"Marius Espejo"},
+  "transactions": {"id":"pomxJOFVcQs","title":"Relational Database ACID Transactions (Explained by Example)","channel":"Hussein Nasser"}
 }

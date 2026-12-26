@@ -288,4 +288,100 @@ export default {
       ],
     },
   ],
+  "this-and-bind": [
+    {
+      q: ["How does JavaScript decide what `this` is?", "`this`-এর মান JavaScript কীভাবে ঠিক করে?"],
+      a: [
+        "It looks at how the function is called. With `offer.tick()`, `this` is `offer`. If I call the function alone, it is `undefined` in a module. With `new`, it is the new object, and `call`, `apply` and `bind` let me choose it. Arrow functions are different: they use the `this` of the code around them.",
+        "Function-টি কীভাবে চালানো হচ্ছে, তা দেখে। `offer.tick()` লিখলে `this` হয় `offer`। Function-টি একা চালালে Module-এ সেটি `undefined`। `new` দিলে নতুন Object, আর `call`, `apply` ও `bind` দিয়ে আমি নিজে ঠিক করে দিতে পারি। Arrow Function আলাদা: সেটি আশপাশের কোডের `this` ব্যবহার করে।",
+      ],
+    },
+    {
+      q: ["What is the difference between `call`, `apply` and `bind`?", "`call`, `apply` ও `bind`-এর পার্থক্য কী?"],
+      a: [
+        "All three set `this`. `call` runs the function at once and takes the values one by one. `apply` also runs it at once, but takes the values as an array. `bind` doesn't run anything. It returns a new function with a fixed `this`, which I can hand to a timer or a listener.",
+        "তিনটিই `this` ঠিক করে দেয়। `call` Function-টি তখনই চালায় এবং মানগুলো নেয় একটি একটি করে। `apply`-ও তখনই চালায়, তবে মানগুলো নেয় একটি Array হিসেবে। `bind` কিছু চালায় না। সেটি নির্দিষ্ট `this`-সহ নতুন একটি Function ফেরত দেয়, যা টাইমার বা Listener-কে দেওয়া যায়।",
+      ],
+    },
+  ],
+  "prototypes-and-classes": [
+    {
+      q: ["What is the prototype chain?", "Prototype Chain কী?"],
+      a: [
+        "Every object is linked to another object, its prototype. When I read a property that the object doesn't have, JavaScript looks in the prototype, then in that object's prototype, until the chain ends with `null`. That is how an array finds `map`: the method is on `Array.prototype`, not in the array.",
+        "প্রতিটি Object আরেকটি Object-এর সঙ্গে যুক্ত, যাকে বলে তার Prototype। Object-এ নেই এমন Property পড়তে গেলে JavaScript প্রথমে Prototype-এ খোঁজে, তারপর তার Prototype-এ, যতক্ষণ না `null`-এ গিয়ে শেষ হয়। Array এভাবেই `map` খুঁজে পায়: Method-টি থাকে `Array.prototype`-এ, Array-এর ভেতরে নয়।",
+      ],
+    },
+    {
+      q: ["Is a JavaScript class something new, or only another way to write prototypes?", "JavaScript-এর Class কি নতুন কিছু, নাকি Prototype লেখারই আরেক উপায়?"],
+      a: [
+        "Mostly another way to write them. The methods still end up on the prototype, and `extends` links two prototypes. But a class adds some things of its own: private fields with `#`, `super`, and an error if I forget `new`.",
+        "মূলত Prototype লেখারই আরেক উপায়। Method-গুলো শেষ পর্যন্ত Prototype-এই থাকে, আর `extends` দুটি Prototype-কে জুড়ে দেয়। তবে Class-এর নিজের কিছু সুবিধাও আছে: `#` দিয়ে গোপন Field, `super`, আর `new` লিখতে ভুলে গেলে ত্রুটি।",
+      ],
+    },
+  ],
+  "iterators-and-generators": [
+    {
+      q: ["What does it mean that an object is iterable?", "একটি Object Iterable, এর মানে কী?"],
+      a: [
+        "It means that `for...of`, the spread operator and destructuring can read it. Technically, it has a method with the name `Symbol.iterator`. This returns an iterator, whose `next()` gives an object with `value` and `done`. Arrays, strings, Maps and Sets have it, but plain objects don't.",
+        "এর মানে `for...of`, Spread ও Destructuring দিয়ে সেটি পড়া যায়। ভেতরের কথা হলো, তার `Symbol.iterator` নামে একটি Method আছে। সেটি একটি Iterator ফেরত দেয়, যার `next()` থেকে আসে `value` ও `done`-সহ একটি Object। Array, String, Map ও Set-এ এটি আছে, সাধারণ Object-এ নেই।",
+      ],
+    },
+    {
+      q: ["When would you use a generator instead of returning an array?", "Array ফেরত না দিয়ে কখন Generator ব্যবহার করবেন?"],
+      a: [
+        "When I may not need all the values, or when there are too many for memory. A generator makes one value at a time. For example, an async generator can load orders page by page. If I find the right order on page two, I stop the loop, and the other pages are never requested.",
+        "যখন সব মান না-ও লাগতে পারে, অথবা মান এত বেশি যে মেমোরিতে রাখা কঠিন। Generator একবারে একটি মান তৈরি করে। যেমন একটি async Generator পাতায় পাতায় অর্ডার আনতে পারে। দ্বিতীয় পাতায় দরকারি অর্ডারটি পেয়ে গেলে লুপ থামিয়ে দিই, বাকি পাতাগুলোর জন্য আর অনুরোধ যায় না।",
+      ],
+    },
+  ],
+  "cancelling-requests": [
+    {
+      q: ["What is a race condition in a search field, and how do you prevent it?", "খোঁজার ঘরে Race Condition কীভাবে হয়, আর সেটি ঠেকাবেন কীভাবে?"],
+      a: [
+        "Each key press may send a request, and the answers can arrive in another order. Then an old answer replaces the newer one. I keep one `AbortController`, call `abort()` before each new request and pass the new `signal` to `fetch`. Debounce helps too, but it only makes the problem rarer.",
+        "প্রতিবার লেখার সঙ্গে একটি অনুরোধ যেতে পারে, আর উত্তরগুলো আসতে পারে অন্য ক্রমে। তখন পুরোনো উত্তর নতুনটির জায়গা নিয়ে নেয়। আমি একটি `AbortController` রাখি, নতুন অনুরোধের আগে `abort()` চালাই, আর নতুন `signal` দিই `fetch`-কে। Debounce-ও সাহায্য করে, তবে তাতে সমস্যাটি শুধু কমে, পুরোপুরি যায় না।",
+      ],
+    },
+    {
+      q: ["Does `abort()` also stop the work on the server?", "`abort()` চালালে কি সার্ভারের কাজও থেমে যায়?"],
+      a: [
+        "Not necessarily. The browser closes the connection and ignores the answer, but the server may already have done the work. So I use it for reading data. If a customer cancels an order, I send a separate request for that instead of relying on `abort()`.",
+        "সব সময় নয়। ব্রাউজার সংযোগ বন্ধ করে এবং উত্তরটি আর নেয় না, কিন্তু সার্ভার হয়তো কাজটি ততক্ষণে করে ফেলেছে। তাই তথ্য আনার কাজেই এটি ব্যবহার করি। ক্রেতা অর্ডার বাতিল করলে `abort()`-এর ওপর ভরসা না করে তার জন্য আলাদা অনুরোধ পাঠাই।",
+      ],
+    },
+  ],
+  "proxy-and-reflect": [
+    {
+      q: ["What is a Proxy, and where is it used in practice?", "Proxy কী, আর বাস্তবে এটি কোথায় ব্যবহৃত হয়?"],
+      a: [
+        "A Proxy wraps an object and lets my own functions, the traps, run when a property is read, changed or deleted. Vue uses it to notice that data has changed, so that it can update the page. Other uses are checking values before they are saved, or writing down who reads what.",
+        "Proxy একটি Object-কে মুড়ে রাখে। কোনো Property পড়া, বদলানো বা মোছার সময় তখন আমার লেখা Function, অর্থাৎ Trap চলে। তথ্য বদলেছে কি না তা বুঝতে Vue এটি ব্যবহার করে, যাতে পৃষ্ঠাটি হালনাগাদ করা যায়। জমা রাখার আগে মান যাচাই করা বা কে কী পড়ছে তা টুকে রাখার কাজেও এটি লাগে।",
+      ],
+    },
+    {
+      q: ["Why use `Reflect` inside a trap, and not just `object[key] = value`?", "Trap-এর ভেতরে শুধু `object[key] = value` না লিখে `Reflect` কেন?"],
+      a: [
+        "`Reflect.set` returns `true` or `false`, which is exactly what the trap must return. It also passes on the `receiver`, so that setters see the Proxy as `this` and not the object behind it. With the simple version, a frozen object would throw an error inside my trap.",
+        "`Reflect.set` ফেরত দেয় `true` বা `false`, আর Trap-কে ঠিক সেটিই ফেরত দিতে হয়। এটি `receiver`-ও পাঠিয়ে দেয়, ফলে Setter-এর ভেতরে `this` হয় Proxy, পেছনের Object নয়। সরাসরি মান বসালে Freeze করা Object-এর বেলায় আমার Trap-এর ভেতরেই ত্রুটি হতো।",
+      ],
+    },
+  ],
+  "memory-and-weakmap": [
+    {
+      q: ["JavaScript has a garbage collector. How can memory leaks still happen?", "JavaScript-এ Garbage Collector আছে। তবু Memory Leak হয় কীভাবে?"],
+      a: [
+        "The collector removes only what the program can't reach. If I forget to stop a timer, or keep adding to a global list, those objects can still be reached, so they stay. The page then becomes slower the longer it is open. I look for this in the Memory panel of the browser's developer tools.",
+        "প্রোগ্রাম যার কাছে আর পৌঁছাতে পারে না, Garbage Collector শুধু সেটিই মোছে। টাইমার থামাতে ভুলে গেলে বা একটি Global তালিকায় শুধু যোগ করতে থাকলে ওই Object-গুলোর কাছে পৌঁছানো যায়, তাই সেগুলো থেকে যায়। তখন পৃষ্ঠা যত বেশি সময় খোলা থাকে, তত ধীর হয়। ব্রাউজারের Developer Tools-এর Memory অংশে আমি এমন সমস্যা খুঁজি।",
+      ],
+    },
+    {
+      q: ["What is the difference between a Map and a WeakMap?", "Map ও WeakMap-এর পার্থক্য কী?"],
+      a: [
+        "A Map keeps its keys alive, accepts any value as a key, has a size and can be looped over. A WeakMap holds its keys weakly, so an entry can disappear when nothing else uses the key. For that reason, it has no size and no loop, and texts and numbers can't be keys. I use it for extra data about objects that I don't own.",
+        "Map তার Key-গুলোকে ধরে রাখে, যেকোনো মান Key হতে পারে, `size` আছে এবং লুপ চালানো যায়। WeakMap Key-কে শক্ত করে ধরে না, তাই অন্য কেউ Key-টি ব্যবহার না করলে তথ্যটি মুছে যেতে পারে। সে কারণেই এর `size` নেই, লুপও চলে না, আর লেখা বা সংখ্যা Key হতে পারে না। যে Object আমার নিজের নয়, তার বাড়তি তথ্য রাখতে এটি ব্যবহার করি।",
+      ],
+    },
+  ],
 };

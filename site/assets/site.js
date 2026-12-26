@@ -133,6 +133,23 @@ for (const button of $$(".copy")) {
   });
 }
 
+/* Video: YouTube is asked for nothing until somebody presses play ------------------- */
+
+const player = $("a.player");
+player?.addEventListener("click", (event) => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey) return; // Open it on YouTube instead.
+  event.preventDefault();
+  const { video, start, title } = player.dataset;
+  const frame = document.createElement("iframe");
+  frame.className = "player";
+  frame.src = `https://www.youtube-nocookie.com/embed/${video}?autoplay=1&rel=0${start ? `&start=${start}` : ""}`;
+  frame.title = title;
+  frame.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+  frame.referrerPolicy = "strict-origin-when-cross-origin"; // YouTube refuses to play without it.
+  player.replaceWith(frame);
+  frame.focus();
+});
+
 /* Exercises and quizzes ------------------------------------------------------------ */
 
 // Shows whether the chosen answer is right, and says so.

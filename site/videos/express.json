@@ -1,47 +1,15 @@
 {
-  "rest-basics": {
-    "en": {"id":"-mN3VyJuCjM","title":"What Is REST API? Examples And How To Use It: Crash Course System Design #3","channel":"ByteByteGo"},
-    "bn": {"id":"ayaxkQP5pbw","title":"REST API 101 | A Beginner Friendly Course to Learn REST API in Bangla","channel":"Stack Learner"}
-  },
-  "app-and-router": {
-    "en": {"id":"SccSCuHhOw0","title":"Learn Express JS In 35 Minutes","channel":"Web Dev Simplified"},
-    "bn": {"id":"SAZU6-Ucrno","title":"#21 - Router Concept - Express JS in Bangla ( বাংলা ) - Node.js Bangla Tutorial","channel":"Learn with Sumit - LWS - Bangladesh"}
-  },
-  "params-query-body": {
-    "en": {"id":"IGFdJxkJRC0","title":"Handling HTTP Requests with Express JS","channel":"Steve Griffith - Prof3ssorSt3v3"},
-    "bn": {"id":"141Q7XhGGS8","title":"express js bangla tutorial 6 : http request with query parameter","channel":"Anisul Islam"}
-  },
-  "http-status-codes": {
-    "en": {"id":"wJa5CTIFj7U","title":"Learn HTTP Status Codes In 10 Minutes","channel":"Web Dev Simplified"}
-  },
-  "environment-variables": {
-    "en": {"id":"hZUNMYU4Kzo","title":"How to Use Environment Files (.env) in Node.js - Tutorial (dotenv)","channel":"dcode"}
-  },
-  "custom-middleware": {
-    "en": {"id":"lY6icfhap2o","title":"Learn Express Middleware In 14 Minutes","channel":"Web Dev Simplified"},
-    "bn": {"id":"JC8pvR7ZOiE","title":"#20 - Middleware Concept - Express JS in Bangla ( বাংলা ) - Node.js Bangla Tutorial","channel":"Learn with Sumit - LWS - Bangladesh"}
-  },
-  "service-layer": {
-    "en": {"id":"hyc-7w3pee8","title":"10. What are controllers, services, repositories, middlewares and request context?","channel":"Sriniously"},
-    "bn": {"id":"BDeBB9b2L9I","title":"express js bangla tutorial 15 : MVC architecture","channel":"Anisul Islam"}
-  },
-  "error-handling-middleware": {
-    "en": {"id":"EUYnERcOGpA","title":"The ABSOLUTE BEST Way to Handle Errors in EXPRESS JS","channel":"Alex Rusin"}
-  },
-  "async-error-wrapper": {
-    "en": {"id":"xnedbgDoRkA","title":"#93 Error Handling in async function | Error Handling in Express | A Complete NODE JS Course","channel":"procademy"}
-  },
-  "input-validation": {
-    "en": {"id":"O0OkcpfkflQ","title":"Zod Input Validation in Node.js (Beginner Tutorial)","channel":"Ben Swordfire"}
-  },
-  "cors": {
-    "en": {"id":"PNtFSVU-YTI","title":"Learn CORS In 6 Minutes","channel":"Web Dev Simplified"},
-    "bn": {"id":"Ry_r8DCj3hw","title":"CORS কি - What is CORS policy - বাংলা CORS টিউটোরিয়াল","channel":"Learn with Sumit - LWS - Bangladesh"}
-  },
-  "pagination": {
-    "en": {"id":"ZX3qt0UWifc","title":"Create A Paginated API With Node.js - Complete Tutorial","channel":"Web Dev Simplified"}
-  },
-  "api-testing": {
-    "en": {"id":"FKnzS_icp20","title":"Testing Node Server with Jest and Supertest","channel":"Sam Meech-Ward"}
-  }
+  "rest-basics": {"id":"-mN3VyJuCjM","title":"What Is REST API? Examples And How To Use It: Crash Course System Design #3","channel":"ByteByteGo"},
+  "app-and-router": {"id":"SccSCuHhOw0","title":"Learn Express JS In 35 Minutes","channel":"Web Dev Simplified"},
+  "params-query-body": {"id":"IGFdJxkJRC0","title":"Handling HTTP Requests with Express JS","channel":"Steve Griffith - Prof3ssorSt3v3"},
+  "http-status-codes": {"id":"wJa5CTIFj7U","title":"Learn HTTP Status Codes In 10 Minutes","channel":"Web Dev Simplified"},
+  "environment-variables": {"id":"hZUNMYU4Kzo","title":"How to Use Environment Files (.env) in Node.js - Tutorial (dotenv)","channel":"dcode"},
+  "custom-middleware": {"id":"lY6icfhap2o","title":"Learn Express Middleware In 14 Minutes","channel":"Web Dev Simplified"},
+  "service-layer": {"id":"hyc-7w3pee8","title":"10. What are controllers, services, repositories, middlewares and request context?","channel":"Sriniously"},
+  "error-handling-middleware": {"id":"EUYnERcOGpA","title":"The ABSOLUTE BEST Way to Handle Errors in EXPRESS JS","channel":"Alex Rusin"},
+  "async-error-wrapper": {"id":"xnedbgDoRkA","title":"#93 Error Handling in async function | Error Handling in Express | A Complete NODE JS Course","channel":"procademy"},
+  "input-validation": {"id":"O0OkcpfkflQ","title":"Zod Input Validation in Node.js (Beginner Tutorial)","channel":"Ben Swordfire"},
+  "cors": {"id":"PNtFSVU-YTI","title":"Learn CORS In 6 Minutes","channel":"Web Dev Simplified"},
+  "pagination": {"id":"ZX3qt0UWifc","title":"Create A Paginated API With Node.js - Complete Tutorial","channel":"Web Dev Simplified"},
+  "api-testing": {"id":"FKnzS_icp20","title":"Testing Node Server with Jest and Supertest","channel":"Sam Meech-Ward"}
 }
