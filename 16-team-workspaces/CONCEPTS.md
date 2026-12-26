@@ -8,6 +8,8 @@ Many products are sold to companies, and each company brings a team. These conce
 **Beginner:** [SaaS, Tenants and Workspaces](#saas-tenants-and-workspaces) · [From Requirements to Tables](#from-requirements-to-tables) · [Three Ways to Separate Data](#three-ways-to-separate-data) · [Membership](#membership) · [Creating a Workspace](#creating-a-workspace) · [Switching Workspaces](#switching-workspaces)
 
 **Intermediate:** [The Workspace Guard](#the-workspace-guard) · [Roles Inside a Workspace](#roles-inside-a-workspace) · [The Scoping Rule](#the-scoping-rule) · [Keys That Include the Workspace](#keys-that-include-the-workspace) · [Row-Level Security](#row-level-security) · [Inviting People](#inviting-people) · [Accepting an Invitation](#accepting-an-invitation) · [Removing a Member](#removing-a-member) · [Handing Over Ownership](#handing-over-ownership) · [Deleting a Workspace](#deleting-a-workspace) · [Fast Queries for Many Workspaces](#fast-queries-for-many-workspaces) · [Testing the Walls](#testing-the-walls)
+
+**Advanced:** [The Limits of a Plan](#the-limits-of-a-plan) · [Fair Use for Every Workspace](#fair-use-for-every-workspace) · [The Audit Log](#the-audit-log) · [The Transactional Outbox](#the-transactional-outbox) · [Exporting a Workspace](#exporting-a-workspace)
 <!-- /contents -->
 
 ## SaaS, Tenants and Workspaces
@@ -498,3 +500,195 @@ Each wall also has a test of its own. Otherwise a broken wall would hide behind 
 ### Common mistake: testing with only one company
 
 With one workspace in the database, a query without `WHERE` gives the right answer. Always create two, with the same names and different owners.
+
+## The Limits of a Plan
+<!-- id: plan-limits; level: advanced -->
+
+Many products have a free **plan** with limits, for example three people for each workspace. The check looks easy: count the members, and add the new one if there is room.
+
+But two people may accept their invitations at the same moment. Both requests count two members, both see a free seat, and in the end there are four people. This is a [race condition](../15-express-auth-api/CONCEPTS.md#two-requests-at-once). A unique index can't prevent it, because it can't count to three.
+
+So the requests have to queue. The first one **locks** the row of the workspace with `FOR UPDATE`. The second one waits there until the first has finished, and only then does it count. Other companies don't wait, because each workspace has a row of its own.
+
+<!-- example -->
+### Real-world example: claiming a seat
+
+```ts advanced/plan-limits.ts
+// Call it in the same transaction that adds the person.
+export async function claimSeat(tx: Database, workspaceId: string, seats = FREE_SEATS): Promise<void> {
+  // Locks the workspace: a second request waits here until this transaction ends.
+  const [workspace] = await tx.select().from(workspaces).where(eq(workspaces.id, workspaceId)).for("update");
+  if (!workspace) throw notFound("This workspace");
+
+  const taken = await tx.$count(members, eq(members.workspaceId, workspaceId));
+  if (taken >= seats) throw conflict("plan_full", `This plan has room for ${seats} people.`);
+}
+```
+
+If the plan is full, the error ends the transaction and nothing is saved. So the invitation still works after the company has moved to a bigger plan.
+
+<!-- mistake -->
+### Common mistake: checking only when somebody is invited
+
+One seat is free, and three invitations are open. If the program checks only while inviting, all three people get in. Check the limit where the number really changes: when a person joins. A check during the invitation is only a friendly hint.
+
+## Fair Use for Every Workspace
+<!-- id: noisy-neighbors; level: advanced -->
+
+All companies share one server. If a courier service sends thousands of requests with a script, the printing shop has to wait. This is the noisy neighbor problem.
+
+A [limit for each IP address](../15-express-auth-api/CONCEPTS.md#rate-limits-and-security-headers) protects the login, but it doesn't solve this:
+
+| Situation | Limit for each IP address | Limit for each workspace |
+|---|---|---|
+| Two companies share one internet connection | They use up each other's limit | Each has its own |
+| One company sends from ten computers | It gets ten limits | It gets one |
+
+So count the requests of each workspace too. Above the limit, the answer is `429`, and the header `Retry-After` says how many seconds to wait.
+
+<!-- example -->
+### Real-world example: 300 requests per minute
+
+```ts advanced/fair-use.ts
+export function fairUse({ limit = 300, seconds = 60 } = {}): RequestHandler {
+  const windows = new Map<string, { used: number; endsAt: number }>();
+
+  return (req, res, next) => {
+    const { workspaceId } = currentMembership(res);
+    const now = Date.now();
+    let window = windows.get(workspaceId);
+    if (!window || window.endsAt <= now) {
+      window = { used: 0, endsAt: now + seconds * 1000 };
+      windows.set(workspaceId, window);
+    }
+
+    window.used += 1;
+    if (window.used > limit) {
+      res.set("Retry-After", String(Math.ceil((window.endsAt - now) / 1000)));
+      throw new AppError(429, "too_many_requests", "This workspace has sent too many requests. Please wait a moment.");
+    }
+    next();
+  };
+}
+```
+
+This code stands behind [the guard](#the-workspace-guard). In front of it, strangers could use up a company's limit, because the id of a workspace isn't a secret.
+
+<!-- mistake -->
+### Common mistake: a separate counter on every server
+
+These numbers are kept in the memory of one server. With three servers, each one counts for itself, and a company gets three times as much. As soon as you run several servers, keep the numbers in one place that all of them reach, such as Redis.
+
+## The Audit Log
+<!-- id: audit-log; level: advanced -->
+
+"Who marked this order as done?" Sooner or later, a customer asks such a question. An **audit log** has the answer: one line for each important action, with the person, the action and the time.
+
+Three rules make it reliable:
+
+- **The same transaction.** The change and its line are saved together, so neither exists without the other.
+- **Only adding.** Inside a workspace, the program gets `GRANT SELECT, INSERT` on this table. PostgreSQL refuses `UPDATE` and `DELETE`.
+- **Only your own.** [Row-level security](#row-level-security) hides the lines of other companies.
+
+<!-- example -->
+### Real-world example: changing a task leaves a line
+
+```ts advanced/audit-log.ts
+export async function changeTask(db: Database, me: Membership, id: number, changes: tasks.TaskChanges): Promise<Task> {
+  return inWorkspace(db, me.workspaceId, async (scope) => {
+    const task = await tasks.change(scope, id, changes);
+    if (!task) throw notFound("This task");
+    // The same transaction: if this line can't be saved, the task doesn't change either.
+    await record(scope, me.userId, "task.changed", { id, ...changes });
+    return task;
+  });
+}
+```
+
+`me` comes from the login and not from the request. Otherwise somebody could act in the name of a colleague.
+
+<!-- mistake -->
+### Common mistake: a program that owns its log
+
+The owner of a table can always change it, whatever you have granted. This practice project uses one database user for everything. On a real server, let a second user create the tables, and give the program only the rights it needs. Then somebody who takes over the program can't wipe out the traces.
+
+## The Transactional Outbox
+<!-- id: outbox; level: advanced -->
+
+When a print job is done, the courier's system should hear about it through a **webhook**, a request to an address of theirs. But a transaction can't include the network. If you save first and the server stops, the message is lost. If you send first and saving fails, you have reported something that never happened.
+
+The **transactional outbox** solves this in two parts:
+
+1. The change and its message are saved in one transaction. The message waits as a row in the table `outbox`.
+2. A **worker**, a small program in the background, takes the waiting rows, sends them and marks them as sent.
+
+Emails can go the same way.
+
+<!-- example -->
+### Real-world example: the worker sends one message
+
+```ts advanced/outbox.ts
+    const [message] = await tx
+      .select()
+      .from(outbox)
+      .where(and(isNull(outbox.sentAt), lte(outbox.tryAt, sql`now()`)))
+      .orderBy(asc(outbox.id))
+      .limit(1)
+      // A second worker skips this message and takes the next one.
+      .for("update", { skipLocked: true });
+    if (!message) return false;
+
+    const sent = await send(message).then(() => true, () => false);
+    const later = sql`now() + interval '1 minute' * ${2 ** message.attempts}`;
+    await tx
+      .update(outbox)
+      .set(sent ? { sentAt: sql`now()` } : { attempts: message.attempts + 1, tryAt: later })
+      .where(eq(outbox.id, message.id));
+    return true;
+```
+
+If sending fails, the message stays and is due again after one minute, then after two, then after four.
+
+<!-- mistake -->
+### Common mistake: expecting each message exactly once
+
+Sometimes a message arrives, but the answer gets lost. The worker can't know that, so it sends the message again. This is called **at-least-once delivery**. Send the `id` along, and let the receiver ignore an `id` that it has already handled.
+
+## Exporting a Workspace
+<!-- id: exporting-a-workspace; level: advanced -->
+
+The data belongs to the customer. A company may want a copy for its own files, or take everything along when it leaves. Laws such as the European GDPR also give people a right to a copy of their data.
+
+At the same time, one mistake here hands out a whole company. So only the owner may export, and you decide what goes in:
+
+| In the export | Never in it |
+|---|---|
+| Members with name, email and role | Password hashes and sessions |
+| Open invitations with address and role | Their tokens, not even as a hash |
+| Projects and tasks | Other workspaces of the same people |
+
+<!-- example -->
+### Real-world example: one moment, one company
+
+```ts advanced/export-workspace.ts
+      const people = {
+        members: await members.list(tx, workspaceId),
+        invitations: await invitations.list(tx, workspaceId),
+      };
+      // From here on, row-level security hides the rows of every other company.
+      const work = await inWorkspace(tx, workspaceId, async (scope) => ({
+        projects: await projects.list(scope),
+        tasks: await tasks.list(scope, {}),
+      }));
+      return { exportedAt: new Date(), workspace, ...people, ...work };
+    },
+    // All parts show the same moment, although other people keep working.
+    { isolationLevel: "repeatable read", accessMode: "read only" },
+```
+
+With `repeatable read`, all queries see the database as it was at the start. Otherwise the file could contain a task whose project is missing.
+
+<!-- mistake -->
+### Common mistake: taking all columns and removing the secrets
+
+Code that selects everything and then deletes `passwordHash` is right today. Next month somebody adds another secret column, and it's in the next export. Name the columns that may leave, as `PUBLIC` in `invitations.service.ts` does.

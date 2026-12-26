@@ -4,11 +4,16 @@
   "dockerignore": {"id":"UHWCkDbN0yM","title":"Docker Crash Course #6 - dockerignore","channel":"Net Ninja"},
   "port-mapping": {"id":"uYpeaN9sYVw","title":"Docker Tutorial for Beginners - Port Mapping | -p option | Docker EXPOSE Ports","channel":"ProgrammingKnowledge"},
   "environment-variables": {"id":"JEbOSf0diD4","title":"Environment Variables in Docker Compose: Secure Your Secrets!","channel":"Oluwaseun Alausa"},
-  "logs": {"id":"Sy2SlraB6Ls","title":"Part 15 : View Docker Container Logs | Tail Docker Logs | Docker for Beginners","channel":"CodeWithRajRanjan"},
+  "logs": {"id":"tLK9nNFHWH8","title":"Debugging Docker Containers with docker exec and docker logs || Docker Tutorial 5","channel":"TechWorld with Nana"},
   "layer-caching": {"id":"_nMpndIyaBU","title":"Docker Crash Course #8 - Layer Caching","channel":"Net Ninja"},
   "multi-stage-builds": {"id":"yU81mLc94kw","title":"Shrink Your Docker Images by ~50% with Multi-Stage Builds","channel":"Nick Janetakis"},
   "volumes": {"id":"p2PH_YPCsis","title":"Docker Volumes explained in 6 minutes","channel":"TechWorld with Nana"},
   "networks": {"id":"itZ_x_nDBxU","title":"Docker Networking Made Simple: Connecting Containers Like a Pro","channel":"Matt Williams"},
-  "docker-compose": {"id":"SXwC9fSwct8","title":"Ultimate Docker Compose Tutorial","channel":"TechWorld with Nana"},
-  "healthchecks": {"id":"yBJ2baG-ULY","title":"Docker Health Checks","channel":"Emad Zaamout"}
+  "docker-compose": {"id":"TSySwrQcevM","title":"Docker Crash Course #11 - Docker Compose","channel":"Net Ninja"},
+  "healthchecks": {"id":"yBJ2baG-ULY","title":"Docker Health Checks","channel":"Emad Zaamout"},
+  "signals-and-pid-1": {"id":"0pQxONR73f8","title":"why don't signals work in docker?","channel":"anthonywritescode"},
+  "container-security": {"id":"CQLtT_qeB40","title":"How To Secure & Harden Docker Containers","channel":"HackerSploit"},
+  "resource-limits": {"id":"EjheIfFD7Dc","title":"Be Careful Setting Memory Limits for Docker Containers","channel":"WittCode"},
+  "build-secrets-and-cache": {"id":"nKkqGia_B1A","title":"Mount Secure Build-Time Secrets with Docker and Docker Compose","channel":"Nick Janetakis"},
+  "multi-platform-images": {"id":"jtc28pCkN0k","title":"Build Multi-CPU Architecture Docker Images with Buildx","channel":"Nick Janetakis"}
 }

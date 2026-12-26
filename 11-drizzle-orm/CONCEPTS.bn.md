@@ -8,6 +8,8 @@ Drizzle দিয়ে TypeScript-এই SQL Query লেখা যায়, �
 **প্রাথমিক স্তর:** [SQL-কে প্রাধান্য দেওয়া](#sql-কে-প্রাধান্য-দেওয়া) · [Drizzle বনাম Prisma](#drizzle-বনাম-prisma) · [Schema তৈরি করা](#schema-তৈরি-করা) · [Drizzle Kit ও Migration](#drizzle-kit-ও-migration) · [Type-সহ Query](#type-সহ-query)
 
 **মধ্যম স্তর:** [Relation তৈরি করা](#relation-তৈরি-করা) · [Join ও Aggregation](#join-ও-aggregation) · [Relational Query API](#relational-query-api) · [Prepared Statement](#prepared-statement) · [Transaction](#transaction)
+
+**উচ্চতর স্তর:** [নিজের লেখা SQL ও Dynamic Query](#নিজের-লেখা-sql-ও-dynamic-query) · [Upsert](#upsert) · [CTE ও Window Function](#cte-ও-window-function) · [Cursor দিয়ে পাতা ভাগ করা](#cursor-দিয়ে-পাতা-ভাগ-করা) · [সারিতে Lock দেওয়া](#সারিতে-lock-দেওয়া)
 <!-- /contents -->
 
 ## SQL-কে প্রাধান্য দেওয়া
@@ -307,3 +309,183 @@ Join থেকে পাওয়া যায় সমতল সারি, ত
 ### সাধারণ ভুল: Transaction-এর ভেতরে `db` ব্যবহার করা
 
 `db` দিয়ে চালানো Query Transaction-এর বাইরে থাকে, তাই বাকি সব বাতিল হলেও সেটি থেকে যায়। এমনকি Transaction শেষ হওয়ার অপেক্ষায় সেটি চিরকাল আটকেও থাকতে পারে। ভেতরে সব সময় `tx` ব্যবহার করুন।
+
+## নিজের লেখা SQL ও Dynamic Query
+<!-- id: raw-sql-and-dynamic-queries; level: advanced -->
+
+PostgreSQL এমন অনেক কিছু পারে, যার জন্য Drizzle-এ আলাদা Function নেই। `sql` Template দিয়ে সেই অংশটুকু সাধারণ Query-র মাঝখানেই নিজে লিখে নেওয়া যায়। `${}`-এর ভেতরে কী আছে, তার ওপর নির্ভর করে সেটি কীভাবে পাঠানো হবে:
+
+| Template-এ যা লেখা | PostgreSQL যা পায় |
+|---|---|
+| `${courses.price}` | উদ্ধৃতিচিহ্নের ভেতরে কলামের নাম |
+| `${minLessons}` | `$1`, আর মানটি আলাদা করে |
+| `${sql.raw(text)}` | হুবহু লেখাটি, কোনো যাচাই ছাড়াই |
+
+**Dynamic Query**-র অংশগুলো ঠিক হয় প্রোগ্রাম চলার সময়, কারণ কোন শর্তে খোঁজা হবে তা বেছে নেন ব্যবহারকারী। সাধারণত `where` বা `having` একবার লিখলে TypeScript সেটি আর লিখতে দেয় না। `.$dynamic()` দিলে সব Method থেকে যায়, তাই পরে `if`-এর ভেতরেও নতুন অংশ যোগ করা যায়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: কোন ক্রমে সাজানো হবে তা ব্যবহারকারী ঠিক করেন
+
+```ts advanced/dynamic-search.ts
+  const order = Object.hasOwn(SORTS, sort) ? SORTS[sort as keyof typeof SORTS] : SORTS.price;
+  let query = db
+    .select({ title: courses.title, price: courses.price, lessons: count(lessons.id) })
+    .from(courses)
+    .leftJoin(lessons, eq(lessons.courseId, courses.id))
+    .where(and(...words.map((word) => ilike(courses.title, `%${word}%`))))
+    .groupBy(courses.id)
+    .orderBy(order, courses.id)
+    .$dynamic();
+
+  if (minLessons) query = query.having(sql`count(${lessons.id}) >= ${minLessons}`);
+  return query;
+```
+
+`sort` আসে পৃষ্ঠার ঠিকানা থেকে, তাই এতে যেকোনো কিছু থাকতে পারে। প্রোগ্রাম শুধু নির্দিষ্ট একটি তালিকায়, অর্থাৎ `SORTS`-এ সেটি খোঁজে। ব্যবহারকারীর লেখা কখনো SQL-এর অংশ হয় না।
+
+<!-- mistake -->
+### সাধারণ ভুল: `sql<number>`-এর Type বিশ্বাস করা
+
+`sql<number>` হলো TypeScript-কে দেওয়া একটি কথা মাত্র, তা ঠিক কি না কেউ যাচাই করে না। সত্যিকারের সার্ভার থেকে `` sql<number>`count(*)` `` আসে `"3"` লেখা হিসেবে, তখন `total + 1`-এর ফল হয় `"31"`। ভেতরের PGlite কিন্তু সংখ্যাই দেয়, তাই পরীক্ষায় ভুলটি ধরা পড়ে না। সঙ্গে `.mapWith(Number)` যোগ করুন।
+
+## Upsert
+<!-- id: upserts; level: advanced -->
+
+**Upsert** নতুন সারি যোগ করে, আর সারিটি আগে থেকে থাকলে সেটিই বদলায়। প্রোগ্রাম আগে খুঁজে দেখে পরে লিখলে মাঝখানে অন্য কোনো অনুরোধ একই সারি যোগ করে ফেলতে পারে। PostgreSQL দুটি কাজ একটি নির্দেশেই করে। Drizzle-এ এর নাম `onConflictDoUpdate`:
+
+- `target` হলো সেই কলাম, যার মান একবারের বেশি থাকতে পারে না। ডেটাবেসে তার জন্য `UNIQUE` নিয়ম বা Primary Key থাকতে হবে।
+- আগে থেকে থাকা সারিতে কী কী বদলাবে, তা লেখা হয় `set`-এ।
+- `setWhere` একটি শর্ত। যে সারি শর্তটি পূরণ করে না, সেটি আগের মতোই থাকে।
+
+যে সারিটি যোগ করা যায়নি, SQL-এ তার নাম `excluded`। পুরোনো সারিটি যেমন আছে তেমনই রাখতে চাইলে `onConflictDoNothing()` ব্যবহার করুন।
+
+<!-- example -->
+### বাস্তব উদাহরণ: দামের তালিকা থেকে তথ্য নেওয়া
+
+```ts advanced/upserts.ts
+    .insert(courses)
+    .values(list)
+    .onConflictDoUpdate({
+      target: courses.slug,
+      // "excluded" is the row that couldn't be added. The seats aren't here, because students have taken some.
+      set: { title: sql`excluded.title`, price: sql`excluded.price` },
+      setWhere: sql`(${courses.title}, ${courses.price}) is distinct from (excluded.title, excluded.price)`,
+    })
+    .returning({ slug: courses.slug, price: courses.price, seats: courses.seats });
+```
+
+পুরো তালিকার জন্য একটি নির্দেশই যথেষ্ট। `returning` শুধু নতুন বা বদলে যাওয়া কোর্সগুলো ফেরত দেয়, তাই প্রতিষ্ঠান সেগুলো মিলিয়ে দেখতে পারে। `is distinct from` কাজ করে `<>`-এর মতোই, তবে `NULL` থাকলেও ঠিক ফল দেয়।
+
+<!-- mistake -->
+### সাধারণ ভুল: সব সারির জন্য একই মান দেওয়া
+
+`set: { price: list[0].price }` লিখলে আগে থেকে থাকা প্রতিটি কোর্সের দাম হয়ে যায় তালিকার প্রথম কোর্সের দাম। `excluded.price` লিখুন, সেটি প্রতিটি সারির নিজের মান। আরেকটি কথা: তালিকায় একটি কোর্স একবারই থাকতে পারে। দুবার থাকলে PostgreSQL পুরো তালিকাই ফিরিয়ে দেয়, আর বার্তা আসে `cannot affect row a second time`।
+
+## CTE ও Window Function
+<!-- id: ctes-and-window-functions; level: advanced -->
+
+কিছু প্রশ্নের উত্তর পেতে দুটি ধাপ লাগে: আগে প্রতিটি কোর্সের মোট আয়, তারপর সেই যোগফলগুলোর তুলনা। এর জন্য SQL-এ আছে [`WITH`](../14-postgresql/CONCEPTS.bn.md#subquery-ও-with) ও [Window Function](../14-postgresql/CONCEPTS.bn.md#window-function)। Drizzle-এ এগুলো লিখতে হয় এভাবে:
+
+1. `db.$with("sales").as(…)` প্রথম Query-টির একটি নাম দেয়। তখনো সেটি চলে না।
+2. `db.with(sales)` সেটিকে দ্বিতীয় Query-র সামনে বসায়।
+3. সেখানে `sales` ব্যবহার করা যায় টেবিলের মতো, আর `sales.revenue`-এর মতো কলামগুলোর Type-ও জানা থাকে।
+
+Window-এর জন্য Drizzle-এ কোনো Function নেই, তাই `rank() over (…)` লিখতে হয় `sql` দিয়ে। সবকিছু মিলে একটি নির্দেশই পাঠানো হয়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: প্রতিটি কোর্সের স্থান ও আয়ের অংশ
+
+```ts advanced/sales-ranking.ts
+  return db
+    .with(sales)
+    .select({
+      place: sql<number>`rank() over (order by ${sales.revenue} desc)`.mapWith(Number),
+      title: sales.title,
+      revenue: sales.revenue,
+      percent: sql<number>`round(100.0 * ${sales.revenue} / sum(${sales.revenue}) over ())`.mapWith(Number),
+    })
+    .from(sales)
+    .orderBy(desc(sales.revenue), sales.title);
+```
+
+বিক্রি হওয়া প্রতিটি কোর্সের জন্য `sales`-এ একটি করে সারি আছে। `sum(…) over ()` সবগুলোর আয় যোগ করে, তবু প্রতিটি সারিতে তার নিজের আয় থেকে যায়। মোট ৳৫,৫০০ আয়ের মধ্যে ওয়েব কোর্সটি থেকে ৳৩,০০০ এলে তার সারিতে থাকে প্রথম স্থান ও ৫৫ শতাংশ।
+
+<!-- mistake -->
+### সাধারণ ভুল: হিসাব করা কলামের নাম না দেওয়া
+
+`$with`-এর ভেতরে `sum(orderItems.price)`-এর এমন কোনো নাম নেই, যা দ্বিতীয় Query ব্যবহার করতে পারে। তাই Drizzle ত্রুটি দিয়ে থেমে যায়। এর পরে `.as("revenue")` লিখুন। `courses.title`-এর মতো সাধারণ কলামের নাম আগে থেকেই থাকে।
+
+## Cursor দিয়ে পাতা ভাগ করা
+<!-- id: cursor-pagination; level: advanced -->
+
+`limit` ও `offset` ব্যবহার করলে আপনার পাতায় পৌঁছানোর আগে PostgreSQL-কে প্রতিবার আগের সব পাতার সারি গুনে আসতে হয়। আবার আপনি পড়ার সময় কেউ নতুন কোর্স যোগ করলে সবকিছু এক ঘর সরে যায়, ফলে একই কোর্স দুবার দেখা যায়।
+
+**Cursor** মানে সবশেষে দেখা সারিটির অবস্থান। পরের পাতা শুরু হয় ঠিক তার পর থেকে।
+
+| | `offset` | Cursor |
+|---|---|---|
+| সরাসরি ৭ নম্বর পাতায় যাওয়া | যায় | যায় না, শুধু পরের পাতায় যাওয়া যায় |
+| পেছনের দিকের পাতা | ক্রমেই ধীর হয় | প্রথম পাতার মতোই দ্রুত, যদি সাজানোর কলামগুলোতে Index থাকে |
+| নতুন সারি এলে | পাতাগুলো সরে যায় | সরে না |
+
+তাই পাতার নম্বর দেখাতে চাইলে `offset` লাগবে, আর "আরও দেখুন" বোতামের জন্য Cursor বেশি ভালো।
+
+<!-- example -->
+### বাস্তব উদাহরণ: দামের ক্রমে আরও কোর্স
+
+```ts advanced/cursor-pages.ts
+  const rows = await db
+    .select()
+    .from(courses)
+    .where(cursor && sql`(${courses.price}, ${courses.id}) > (${cursor.price}, ${cursor.id})`)
+    .orderBy(asc(courses.price), asc(courses.id))
+    .limit(limit + 1);
+
+  const page = rows.slice(0, limit);
+  const last = page.at(-1);
+  const next: Cursor | undefined = last && rows.length > limit ? { price: last.price, id: last.id } : undefined;
+```
+
+PostgreSQL আগে দাম মেলায়, আর দাম সমান হলে তবেই `id` দেখে। পরের পাতা আছে কি না জানার জন্য Query-টি একটি সারি বেশি চায়। ব্যবহারকারী আরও দেখতে চাইলে ব্রাউজার `next` আবার পাঠিয়ে দেয়।
+
+<!-- mistake -->
+### সাধারণ ভুল: এমন Cursor, যা একাধিক সারিতে মেলে
+
+Cursor-এ শুধু দাম থাকলে পরের পাতা শুরু হয় `price > 2500` দিয়ে। তখন ৳২,৫০০ দামের বাকি সব কোর্স বাদ পড়ে যায়। `orderBy` ও Cursor দুটিরই শেষে `id`-এর মতো একটি Unique কলাম রাখুন।
+
+## সারিতে Lock দেওয়া
+<!-- id: row-locks; level: advanced -->
+
+**Row Lock** থাকলে আপনার Transaction শেষ না হওয়া পর্যন্ত অন্য কোনো Transaction সারিটি বদলাতে পারে না। `update` তার সারিগুলোতে নিজেই Lock দেয়। কিন্তু আগে সারিটি পড়ে তারপর প্রোগ্রামে সিদ্ধান্ত নিলে `.for("update")` দিয়ে Lock চেয়ে নিতে হয়:
+
+| Drizzle-এ যা লিখবেন | Lock অন্য কোনো Transaction-এর হাতে থাকলে |
+|---|---|
+| `.for("update")` | অপেক্ষা করে |
+| `.for("update", { noWait: true })` | তখনই ত্রুটি দিয়ে থেমে যায় |
+| `.for("update", { skipLocked: true })` | সারিটি বাদ দিয়ে পরেরটি নেয় |
+
+সাধারণ `select` কোনো Lock চায় না, তাই তাকে অপেক্ষাও করতে হয় না। ভেতরের PGlite-এর সংযোগ মাত্র একটি। তাই অপেক্ষার ব্যাপারটি দেখা যায় শুধু সত্যিকারের সার্ভারে।
+
+<!-- example -->
+### বাস্তব উদাহরণ: কয়েকজন Worker-এর জন্য একটি কাজের সারি
+
+```ts advanced/row-locks.ts
+    const [lesson] = await tx
+      .select({ id: lessons.id, title: lessons.title })
+      .from(lessons)
+      .where(eq(lessons.minutes, 0))
+      .orderBy(asc(lessons.id))
+      .limit(1)
+      .for("update", { skipLocked: true });
+    if (!lesson) return undefined;
+
+    const minutes = await measure(lesson.title);
+    await tx.update(lessons).set({ minutes }).where(eq(lessons.id, lesson.id));
+```
+
+যে পাঠের সময় ০ মিনিট লেখা, তার ভিডিওর দৈর্ঘ্য এখনো মাপা বাকি। একজন Worker প্রথম পাঠটি মাপার সময় দ্বিতীয় জন পেয়ে যায় পরেরটি। মাপতে গিয়ে ত্রুটি হলে Transaction বাতিল হয়, আর পাঠটি আবার কাজের তালিকায় ফিরে আসে। একই ফাইলের `reserveForTeam` ব্যবহার করে অপেক্ষা করার Lock, একটি কোর্সের শেষ আসনগুলোর জন্য।
+
+<!-- mistake -->
+### সাধারণ ভুল: Transaction-এর বাইরে Lock দেওয়া
+
+Transaction শেষ হলে Lock-ও শেষ। শুধু `db.select()…for("update")` লিখলে Query-টি শেষ হওয়ামাত্রই Lock চলে যায়, তাই কিছুই রক্ষা হয় না। একই `tx` দিয়ে পড়ুন ও লিখুন। Transaction ছোটও রাখুন, কারণ অন্যরা তার জন্য অপেক্ষা করে, আর একটি সংযোগও ততক্ষণ আটকে থাকে।

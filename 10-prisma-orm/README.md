@@ -57,7 +57,8 @@ If you have just cloned the project and only want to run the tests, run `npm run
 | `src/products.ts` | Search, add, change and delete products |
 | `src/orders.ts` | Placing and cancelling orders in a transaction |
 | `src/main.ts` | The example program |
-| `tests/` | 9 tests |
+| `advanced/` | The code of the advanced lessons: extensions, raw SQL, the N+1 problem, sales at the same moment, safe migrations |
+| `tests/` | 17 tests |
 | `CONCEPTS.md` | Every Prisma concept used here, explained |
 
 ## Try it

@@ -8,6 +8,8 @@
 **প্রাথমিক স্তর:** [ফোল্ডার ও স্তর](#ফোল্ডার-ও-স্তর) · [Zod দিয়ে অনুরোধ যাচাই](#zod-দিয়ে-অনুরোধ-যাচাই) · [সব উত্তরের একই গঠন](#সব-উত্তরের-একই-গঠন) · [Authentication বনাম Authorization](#authentication-বনাম-authorization) · [পাসওয়ার্ড রাখা](#পাসওয়ার্ড-রাখা) · [নিবন্ধন ও লগইন](#নিবন্ধন-ও-লগইন) · [API-এর নথি](#api-এর-নথি)
 
 **মধ্যম স্তর:** [JSON Web Token (JWT)](#json-web-token-jwt) · [Token কোথায় রাখবেন](#token-কোথায়-রাখবেন) · [সুরক্ষিত Route](#সুরক্ষিত-route) · [ভূমিকা অনুযায়ী অধিকার](#ভূমিকা-অনুযায়ী-অধিকার) · [তথ্যটি কার?](#তথ্যটি-কার) · [Refresh Token বদলানো](#refresh-token-বদলানো) · [লগআউট ও অ্যাকাউন্ট বন্ধ করা](#লগআউট-ও-অ্যাকাউন্ট-বন্ধ-করা) · [ভুলে যাওয়া পাসওয়ার্ড](#ভুলে-যাওয়া-পাসওয়ার্ড) · [অনুরোধের সীমা ও নিরাপত্তার Header](#অনুরোধের-সীমা-ও-নিরাপত্তার-header) · [SOLID ও Dependency Injection](#solid-ও-dependency-injection) · [একই মুহূর্তে দুটি অনুরোধ](#একই-মুহূর্তে-দুটি-অনুরোধ) · [Log, অবস্থা যাচাই ও ঠিকভাবে থামা](#log-অবস্থা-যাচাই-ও-ঠিকভাবে-থামা) · [লগইনের পরীক্ষা](#লগইনের-পরীক্ষা)
+
+**উচ্চতর স্তর:** [অন্য সেবার মাধ্যমে লগইন (OAuth)](#অন্য-সেবার-মাধ্যমে-লগইন-oauth) · [দ্বিতীয় ধাপের কোড (2FA)](#দ্বিতীয়-ধাপের-কোড-2fa) · [CSRF ও XSS](#csrf-ও-xss) · [স্বাক্ষরের Key বদলানো](#স্বাক্ষরের-key-বদলানো) · [কার অ্যাকাউন্ট আছে?](#কার-অ্যাকাউন্ট-আছে)
 <!-- /contents -->
 
 ## ফোল্ডার ও স্তর
@@ -544,3 +546,199 @@ Log অনেকেই পড়তে পারেন, আর তা অনে�
 ### সাধারণ ভুল: যে পরীক্ষা কখনো ব্যর্থ হয় না
 
 Route-টি সবার জন্যই অচল হয়ে গেলেও `401` আশা করা একটি পরীক্ষা সফল হয়। তাই যে অনুরোধ সফল হওয়ার কথা, সেটিও পরীক্ষা করুন। এরপর সুরক্ষার কোডটি অল্প সময়ের জন্য সরিয়ে দেখুন, পরীক্ষাটি তা ধরতে পারে কি না।
+
+## অন্য সেবার মাধ্যমে লগইন (OAuth)
+<!-- id: oauth-and-pkce; level: advanced -->
+
+"Google দিয়ে লগইন" করলে রোগীর Google পাসওয়ার্ড আপনি কখনো দেখতে পান না। একটি সেবা আরেকটিকে কীভাবে সীমিত অনুমতি দেবে, সেই নিয়মের নাম **OAuth 2.0**। মানুষটি কে, তা জানায় **OpenID Connect**।
+
+1. আপনার ওয়েবসাইট ব্রাউজারকে Google-এ পাঠায়, রোগী সেখানে লগইন করেন।
+2. Google ব্রাউজারকে অল্প সময়ের একটি **Code** দিয়ে ফেরত পাঠায়।
+3. আপনার সার্ভার Code-এর বদলে একটি Token নেয় এবং জেনে নেয় মানুষটি কে।
+
+এই পথ সুরক্ষিত রাখে দুটি এলোমেলো মান:
+
+- **`state`** ফিরে আসে Code-এর সঙ্গে। এতে বোঝা যায় লগইনটি এই ব্রাউজার থেকেই শুরু হয়েছিল। না হলে অচেনা কারও পাঠানো লিংক খুলে আপনি তাঁর অ্যাকাউন্টে ঢুকে পড়তে পারতেন।
+- **PKCE** Code-টিকে আপনার সার্ভারের সঙ্গে বেঁধে দেয়। শুরুতে পাঠানো হয় একটি গোপন মানের শুধু Hash, আর Code বদলানোর সময় মানটি নিজে। সেটি ছাড়া চুরি করা Code কোনো কাজে আসে না।
+
+<!-- example -->
+### বাস্তব উদাহরণ: প্রথম ধাপ
+
+```ts advanced/oauth-and-pkce.ts
+export function startLogin(provider: Provider) {
+  const attempt = { state: createRandom(), verifier: createRandom() };
+  const query = new URLSearchParams({
+    response_type: "code",
+    client_id: provider.clientId,
+    redirect_uri: provider.callbackUrl,
+    scope: "openid email",
+    state: attempt.state,
+    code_challenge: toChallenge(attempt.verifier),
+    code_challenge_method: "S256",
+  });
+  return { url: `${provider.authorizeUrl}?${query}`, attempt };
+}
+```
+
+ব্রাউজার ফিরে না আসা পর্যন্ত `attempt` থাকে একটি `HttpOnly` Cookie-তে। এই Cookie-র জন্য লাগে `sameSite: "lax"`। `strict` দিলে ব্রাউজার সেটি পাঠাত না, কারণ সে ফিরছে অন্য একটি ওয়েবসাইট থেকে। পরের ধাপ `finishLogin` একই ফাইলে।
+
+<!-- mistake -->
+### সাধারণ ভুল: ইমেইল ঠিকানা দেখে অ্যাকাউন্ট খুঁজে নেওয়া
+
+নিবন্ধনের সময় ঠিকানাটি সত্যিই আপনার কি না, এই API তা যাচাই করে না। তাই অচেনা কেউ আপনার ঠিকানা দিয়ে নিবন্ধন করে নিজের মতো পাসওয়ার্ড দিতে পারেন। পরে আপনি Google দিয়ে লগইন করলে প্রোগ্রাম যদি ঠিকানা মিলিয়ে দুটিকে জুড়ে দেয়, তাহলে তিনি আপনার অ্যাকাউন্টে ঢুকে যাবেন। Google প্রত্যেককে যে স্থায়ী পরিচয়-নম্বর দেয়, সেই `sub` জমা রাখুন। পুরোনো অ্যাকাউন্টের সঙ্গে জুড়ুন শুধু তখনই, যখন মালিক নিজে সেখানে লগইন করেছেন।
+
+## দ্বিতীয় ধাপের কোড (2FA)
+<!-- id: two-factor-codes; level: advanced -->
+
+শুধু চুরি করা পাসওয়ার্ড দিয়ে অ্যাকাউন্ট খুলে যাওয়া উচিত নয়। **দ্বিতীয় ধাপে** লাগে এমন কিছু, যা মানুষটির হাতে আছে, যেমন ফোন।
+
+Authenticator App ও আপনার সার্ভারের কাছে একই গোপন মান থাকে। App সেটি একবার QR Code থেকে পড়ে নেয়। এই মান আর সময় থেকে দুজনেই একই ছয়টি অঙ্ক হিসাব করে, প্রতি ৩০ সেকেন্ডে নতুন করে। এর নাম **TOTP**। এ জন্য ফোনে ইন্টারনেট লাগে না।
+
+সার্ভারকে কয়েকটি নিয়ম মানতে হয়:
+
+- ঠিক আগের ও পরের কোডটিও গ্রহণ করুন, কারণ সব ঘড়ি হুবহু এক সময় দেখায় না।
+- প্রতিটি কোড একবারই গ্রহণ করুন।
+- চেষ্টার সীমা রাখুন, কারণ কোড হতে পারে মাত্র দশ লাখ রকমের।
+- গোপন মানটি Encrypt করে রাখুন। Hash রাখলে চলবে না, কারণ সার্ভারকে এটি দিয়ে হিসাব করতে হয়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: যে কোড একবারই কাজ করে
+
+```ts advanced/two-factor-codes.ts
+  // The clock of a phone may be a little wrong, so the step before and the step after count too.
+  const current = Math.floor(now / 1000 / STEP_SECONDS);
+  const step = [current - 1, current, current + 1].find((each) => sameSecret(codeFor(row.secret, each), code));
+  if (step === undefined) return false;
+
+  // Works only if the step is newer than the last one, so nobody can use the same code again.
+  const used = await db.query(
+    "UPDATE two_factor SET last_step = $2 WHERE user_id = $1 AND last_step < $2 RETURNING user_id",
+    [userId, step],
+  );
+  return used.length === 1;
+```
+
+`step` এমন একটি সংখ্যা, যা প্রতি ৩০ সেকেন্ডে এক করে বাড়ে। আগেরটির চেয়ে নতুন হলে তবেই ডেটাবেস সেটি জমা রাখে। তাই একই মুহূর্তে একই কোড পাঁচবার এলেও লগইন হয় একবারই। অঙ্কগুলো হিসাব করে `codeFor`, আর একটি পরীক্ষা সেগুলো RFC 6238 নামের মূল নিয়মের উদাহরণের সঙ্গে মিলিয়ে দেখে।
+
+<!-- mistake -->
+### সাধারণ ভুল: কোড নেওয়ার আগেই Token দিয়ে দেওয়া
+
+পাসওয়ার্ড ঠিক হলেই API যদি Access Token পাঠিয়ে দেয় আর কোড চায় শুধু ওয়েবসাইট, তাহলে সরাসরি API-তে অনুরোধ পাঠিয়ে যে কেউ দ্বিতীয় ধাপ এড়িয়ে যেতে পারেন। পাসওয়ার্ডের পর শুধু অল্প সময়ের এমন একটি Token দিন, যা দিয়ে কোড দেওয়া ছাড়া আর কিছু করা যায় না।
+
+## CSRF ও XSS
+<!-- id: csrf-and-xss; level: advanced -->
+
+নাম দুটি শুনতে কাছাকাছি, কিন্তু আক্রমণ দুটি আলাদা:
+
+| | CSRF | XSS |
+|---|---|---|
+| যা ঘটে | অন্য ওয়েবসাইট আপনার নামে অনুরোধ পাঠায় | আপনার পৃষ্ঠার ভেতরে বাইরের Script চলে |
+| ঝুঁকিতে থাকে | Cookie, কারণ ব্রাউজার তা নিজে থেকেই পাঠায় | JavaScript-এ রাখা Token, কারণ Script তা পড়তে পারে |
+| সুরক্ষা | `SameSite`, সঙ্গে নিজস্ব Header বা Token | লেখা Escape করা, `HttpOnly` ও CSP |
+
+[`SameSite`](#token-কোথায়-রাখবেন) সব Subdomain-কে একই ওয়েবসাইট ধরে নেয়। তাই `blog.clinic.example` হ্যাক হলে সেখান থেকেও আক্রমণ আসতে পারে। এ কারণে এমন কিছুও চাইতে হয়, যা শুধু আপনার পৃষ্ঠাই পাঠাতে পারে: নিজস্ব একটি Header, অথবা **CSRF Token**, অর্থাৎ সার্ভার থেকে পৃষ্ঠাকে দেওয়া একটি এলোমেলো মান।
+
+**Escape** করা মানে `<`-এর মতো চিহ্নকে নিরীহ লেখায় বদলে দেওয়া। এর পরের দেয়াল হলো **Content-Security-Policy** (CSP), যা ব্রাউজারকে জানায় কোন Script চলতে পারবে। `helmet()` আগে থেকেই সাধারণ একটি CSP পাঠায়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: দুই আক্রমণের দুটি সুরক্ষা
+
+```ts advanced/csrf-and-xss.ts
+// Stands in front of every route that trusts a cookie.
+export const ownWebsiteOnly: RequestHandler = (req, res, next) => {
+  // A form on another website can't add this header, and a script there needs the permission of CORS first.
+  if (!READING.includes(req.method) && req.get("X-Clinic-Website") !== "1") {
+    throw forbidden("This request did not come from our website.");
+  }
+  next();
+};
+
+// Allows only scripts that carry this secret word. It is new for every answer, so nobody can write it in advance.
+export const onlyOurScripts: RequestHandler = (req, res, next) => {
+  const nonce = randomBytes(16).toString("base64");
+  res.locals["nonce"] = nonce;
+  res.set("Content-Security-Policy", `default-src 'self'; script-src 'nonce-${nonce}'; object-src 'none'; base-uri 'none'`);
+  next();
+};
+```
+
+ফর্ম কোনো Header যোগ করতে পারে না। অন্য ওয়েবসাইটের Script-এর লাগে CORS-এর অনুমতি, যা শুধু আমাদের ওয়েবসাইটের আছে। **Nonce** হলো এলোমেলো একটি শব্দ। কেউ লেখার ভেতরে Script লুকিয়ে দিলেও তাতে এই শব্দটি থাকে না, তাই ব্রাউজার সেটি চালায় না।
+
+<!-- mistake -->
+### সাধারণ ভুল: CSRF Token দিয়ে XSS ঠেকাতে চাওয়া
+
+পৃষ্ঠার ভেতরে চলা Script পৃষ্ঠাটির মতোই সবকিছু করতে পারে। সে CSRF Token পড়ে, যেকোনো Header-ও যোগ করে। তাই XSS এই সুরক্ষাও ভেঙে দেয়। আগে বাইরের Script আটকান: মানুষের পাঠানো লেখা দেখান `textContent` দিয়ে, কখনো `innerHTML` দিয়ে নয়।
+
+## স্বাক্ষরের Key বদলানো
+<!-- id: signing-key-rotation; level: advanced -->
+
+এই API একটিমাত্র `JWT_SECRET` দিয়ে Token-এ স্বাক্ষর করে এবং তা যাচাইও করে। একটি প্রোগ্রামের জন্য এটি ঠিক আছে। কিন্তু প্রতিবেদন তৈরির মতো দ্বিতীয় কোনো প্রোগ্রাম Token যাচাই করতে চাইলে তাকেও এই গোপন মান দিতে হয়। তখন সে নিজেও Token বানাতে পারে।
+
+`ES256`-এর মতো **Asymmetric** পদ্ধতিতে Key থাকে দুটি। **Private Key** স্বাক্ষর করে, আর **Public Key** শুধু যাচাই করতে পারে। সব Public Key থাকে একটি তালিকায়, যা সবাই পড়তে পারে। এর নাম **JWKS**, আর ঠিকানা সাধারণত `/.well-known/jwks.json`।
+
+প্রতিটি Key-এর একটি পরিচয় আছে। Token তার Header-এ `kid` নামে সেটি লিখে রাখে, তাই যে পড়ে সে জানে কোন Key নিতে হবে। এভাবে কাউকে লগআউট না করেই নিয়মিত Key বদলানো যায়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: পালা করে তিনটি Key
+
+```ts advanced/signing-key-rotation.ts
+  // The next key is public before it signs anything, and the last one stays until its tokens have expired.
+  let next = createKey();
+  let current = createKey();
+  let previous: typeof current | undefined;
+
+  return {
+    // Run this once a month, for example. Tokens and copies of the list must be younger than that.
+    rotate() {
+      [previous, current, next] = [current, next, createKey()];
+    },
+    sign: (userId: string) =>
+      jwt.sign({}, current.privateKey, {
+        algorithm: ALGORITHM,
+        keyid: current.id,
+        subject: userId,
+        issuer: ISSUER,
+        expiresIn: "15m",
+      }),
+```
+
+সবার জন্য খোলা তালিকায় তিনটি Key-ই থাকে। যে প্রোগ্রাম গতকাল তালিকাটি নিয়েছে, সে আগামীকালের Key-ও চেনে। বদলানোর আগের Token-ও কাজ করে, কারণ তার Key এখনো তালিকায় আছে। সত্যিকারের প্রকল্পে সব সার্ভারকে একই Private Key ব্যবহার করতে হয়। তাই সেগুলো শুধু মেমোরিতে নয়, গোপন তথ্য রাখার নিরাপদ জায়গায় রাখুন।
+
+<!-- mistake -->
+### সাধারণ ভুল: পুরোনো Key সঙ্গে সঙ্গে মুছে ফেলা
+
+যেদিন Key বদলালেন সেদিনই পুরোনোটি মুছে ফেললে চালু থাকা সব Token অকেজো হয়ে যায়, আর প্রতিটি অনুরোধে `401` আসে। শেষ Token-টির মেয়াদ ফুরানো পর্যন্ত পুরোনো Public Key তালিকায় রাখুন। শুধু চুরি হওয়া Key সঙ্গে সঙ্গে সরাতে হয়।
+
+## কার অ্যাকাউন্ট আছে?
+<!-- id: account-enumeration; level: advanced -->
+
+কেউ যে একটি ক্লিনিকের রোগী, সেটিও ব্যক্তিগত তথ্য। কোন কোন ঠিকানার অ্যাকাউন্ট আছে তা অচেনা কেউ বের করতে পারলে তাকে বলে **Account Enumeration**। আক্রমণকারী তখন এটাও জেনে যান, কোথায় পাসওয়ার্ড আন্দাজ করে লাভ আছে।
+
+API তিনভাবে কথাটি ফাঁস করতে পারে:
+
+- **লেখা দিয়ে**: "এই ঠিকানা আমাদের কাছে নেই"
+- **Status Code দিয়ে**: এক ঠিকানায় `409`, আরেকটিতে `201`
+- **সময় দিয়ে**: চেনা ঠিকানায় বেশি সময় লাগে, কারণ শুধু তখনই ধীর Hash মিলিয়ে দেখা হয়
+
+এই প্রকল্পে [লগইন](#নিবন্ধন-ও-লগইন) ও [ভুলে যাওয়া পাসওয়ার্ড](#ভুলে-যাওয়া-পাসওয়ার্ড) দুই ক্ষেত্রেই আগে থেকে একই উত্তর দেয়। নিবন্ধনে তা এখনো হয় না। নিচের সংস্করণটি সেই ফাঁক বন্ধ করে।
+
+<!-- example -->
+### বাস্তব উদাহরণ: যে নিবন্ধন কিছু ফাঁস করে না
+
+```ts advanced/account-enumeration.ts
+    const { name, email } = parse(quietRegisterBody, req.body);
+    res.status(202).json({ data: { message: "Check your mail to go on." } });
+
+    // Nobody knows this password. If the address is taken, `add` changes nothing.
+    const passwordHash = await passwords.hash(createSecret());
+    await users.add(db, { name, email, passwordHash });
+    // New or not, the owner of the address gets a link to choose a password.
+    await auth.forgotPassword(email);
+```
+
+প্রোগ্রাম ডেটাবেস দেখার আগেই উত্তর চলে যায়। তাই লেখা বা সময় কোনোটিই ফলাফলের ওপর নির্ভর করতে পারে না। ইমেইলের লিংকটি এটাও প্রমাণ করে যে ঠিকানাটি সত্যিই ওই মানুষের। এই Route-এর আগে `limitAll` বসান, কারণ প্রতিটি অনুরোধেই একটি ইমেইল যায়।
+
+<!-- mistake -->
+### সাধারণ ভুল: `===` দিয়ে গোপন মান মেলানো
+
+`===` প্রথম ভুল অক্ষরেই থেমে যেতে পারে। তাই সময় মেপে বোঝা যায় গোপন মানের কতটুকু ঠিক ছিল। `node:crypto`-র `timingSafeEqual` সব সময় একই সময় নেয়। তবে দুটির দৈর্ঘ্য আলাদা হলে এটি ত্রুটি দেয়। এ কারণে একই ফাইলের `sameSecret` দুটি Hash মিলিয়ে দেখে।

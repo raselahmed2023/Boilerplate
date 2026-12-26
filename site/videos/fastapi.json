@@ -10,5 +10,10 @@
   "async-def-vs-def": {"id":"2JPDt-Jp6fM","title":"Python FastAPI Tutorial (Part 7): Sync vs Async - Converting Your App to Asynchronous","channel":"Corey Schafer"},
   "exception-handlers": {"id":"jYbNq6QAQNI","title":"Error Handling (How to create Custom Error Handlers and Exceptions) - FastAPI Beyond CRUD (Part 16)","channel":"Ssali Jonathan"},
   "middleware-and-cors": {"id":"7ndnHhxcL-Q","title":"Middleware, Setting Up Custom Logging And CORS - FastAPI Beyond CRUD (Part 17)","channel":"Ssali Jonathan"},
-  "api-testing": {"id":"SO7m7nod0ts","title":"Python FastAPI Tutorial (Part 17): Testing the API - Pytest, Fixtures, and Mocking External Services","channel":"Corey Schafer"}
+  "api-testing": {"id":"9gC3Ot0LoUQ","title":"Mastering API Testing with FastAPI: Databases, Dependencies, and More!","channel":"ArjanCodes"},
+  "lifespan": {"id":"NYY6JeqS5h0","title":"FastAPI Lifespan Events: The Right Way to Handle Startup & Shutdown","channel":"niklasdev"},
+  "dependencies-with-yield": {"id":"MnndJE4iGlo","title":"Stop Memory Leaks | FastAPI Yield for Database Sessions","channel":"Analytics Vidhya"},
+  "background-tasks": {"id":"eAHAKowv6hk","title":"Background Tasks with FastAPI Background Tasks and Celery + Redis - FastAPI Beyond CRUD (Part 20)","channel":"Ssali Jonathan"},
+  "websockets": {"id":"ADVsjLHevtY","title":"Real Time Chat Room Made Easy! | FastAPI Tutorial","channel":"Eric Roby"},
+  "streaming-responses": {"id":"Nbaok5Zrw1k","title":"Build Streaming Response API using Python | #python #fastapi #streaming #coding #programming","channel":"WafaStudies"}
 }

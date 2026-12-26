@@ -1,12 +1,17 @@
 {
   "sql-first": {"id":"i_mAHOhpBSA","title":"Drizzle ORM in 100 Seconds","channel":"Fireship"},
   "drizzle-vs-prisma": {"id":"cTu9-C2rd-0","title":"Is Drizzle Really Better Than Prisma?","channel":"Web Dev Simplified"},
-  "schema-definition": {"id":"vyU5mJGCJMw","title":"Drizzle ORM Tutorial - Full Drizzle Course for Beginners","channel":"Code Genix"},
+  "schema-definition": {"id":"vLze97zZKsU","title":"Complex Schema Design with Drizzle ORM | Common Patterns","channel":"Syntax"},
   "migrations": {"id":"fDjZOZ1Hgf8","title":"Drizzle ORM #1- Setup - Schema - Migrations","channel":"Sakura Dev"},
   "type-safe-queries": {"id":"bJmD6Owk_xM","title":"Drizzle ORM #3- Write Your First Query","channel":"Sakura Dev"},
   "defining-relations": {"id":"lNm0Pgbse3c","title":"Prisma vs Drizzle: Handling Relations with Drizzle","channel":"Holodeck"},
-  "joins-aggregations": {"id":"7-NZ0MlPpJA","title":"Learn Drizzle In 60 Minutes","channel":"Web Dev Simplified"},
-  "relational-queries": {"id":"7-NZ0MlPpJA","title":"Learn Drizzle In 60 Minutes","channel":"Web Dev Simplified"},
+  "joins-aggregations": {"id":"7-NZ0MlPpJA","start":2970,"title":"Learn Drizzle In 60 Minutes","channel":"Web Dev Simplified"},
+  "relational-queries": {"id":"7-NZ0MlPpJA","start":2147,"title":"Learn Drizzle In 60 Minutes","channel":"Web Dev Simplified"},
   "prepared-statements": {"id":"O9zxsSl9zgE","title":"This Drizzle ORM feature is a game changer!","channel":"Marius Espejo"},
-  "transactions": {"id":"pomxJOFVcQs","title":"Relational Database ACID Transactions (Explained by Example)","channel":"Hussein Nasser"}
+  "transactions": {"id":"pomxJOFVcQs","title":"Relational Database ACID Transactions (Explained by Example)","channel":"Hussein Nasser"},
+  "raw-sql-and-dynamic-queries": {"id":"dgDFPRol0cw","title":"Search in Next.js with Drizzle ORM | Nextjs Full Stack Project","channel":"Dave Gray"},
+  "upserts": {"id":"QPoD0OrPC10","title":"How to Perform Upserts in Postgres","channel":"PG Casts by Hashrocket"},
+  "ctes-and-window-functions": {"id":"vjnghhHzlko","title":"PostgreSQL Window Functions Explained EASY","channel":"JaneExplainsIT"},
+  "cursor-pagination": {"id":"zwDIN04lIpc","title":"Pagination in MySQL - offset vs. cursor","channel":"PlanetScale"},
+  "row-locks": {"id":"m6-63kpttQk","title":"The Skip Locked feature in Postgres 9.5","channel":"PG Casts by Hashrocket"}
 }

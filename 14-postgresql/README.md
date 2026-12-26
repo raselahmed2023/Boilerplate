@@ -2,7 +2,7 @@
 
 [English](README.md) | [বাংলা](README.bn.md)
 
-The database of a small library, written in plain SQL. It knows the books, who borrowed them and what a late member has to pay. Ten practice files ask it questions, from a first `SELECT` to indexes and roles.
+The database of a small library, written in plain SQL. It knows the books, who borrowed them and what a late member has to pay. Sixteen practice files ask it questions, from a first `SELECT` to full-text search and partitions.
 
 **Step 3 of the [learning path](../LEARNING-PATH.md#step-3-databases).** You don't need to know anything about databases. Only the TypeScript files at the end use [Basic Types](../04-typescript/CONCEPTS.md#basic-types) and [async/await with fetch](../03-javascript/CONCEPTS.md#asyncawait-with-fetch).
 
@@ -95,6 +95,7 @@ erDiagram
 4. [`queries/07-normalization.sql`](queries/07-normalization.sql): how a messy spreadsheet becomes tidy tables.
 5. [`queries/08-indexes.sql`](queries/08-indexes.sql) to [`10-roles.sql`](queries/10-roles.sql): speed, changes to a table, and who may do what.
 6. [`src/library.ts`](src/library.ts): the same SQL, used safely from a program.
+7. [`queries/11-window-functions.sql`](queries/11-window-functions.sql) to [`16-partitioning.sql`](queries/16-partitioning.sql): the advanced topics. You can read these files in any order.
 
 ## Files
 
@@ -104,12 +105,13 @@ erDiagram
 | `schema/02-views-and-functions.sql` | Two views, two functions, a procedure and a trigger |
 | `schema/03-roles.sql` | What the desk and the reports may do |
 | `schema/04-sample-data.sql` | Sample books, members and loans |
-| `queries/` | Ten practice files, from easy to hard |
+| `queries/` | Sixteen practice files, from easy to hard |
 | `src/db.ts` | Opens the built-in PostgreSQL or a real server |
 | `src/library.ts` | Search, borrow and return |
+| `src/retry.ts` | Runs a strict transaction again after a conflict |
 | `src/sql-files.ts`, `src/setup.ts`, `src/query.ts` | The programs behind `setup` and `query` |
 | `src/main.ts` | The example program |
-| `tests/` | 23 tests |
+| `tests/` | 31 tests |
 | `CONCEPTS.md` | Every PostgreSQL concept used here, explained |
 
 ## Try it

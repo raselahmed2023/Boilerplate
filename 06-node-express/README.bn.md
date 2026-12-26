@@ -80,6 +80,7 @@ curl http://localhost:4000/api/orders -H "Authorization: Bearer change-this-to-a
 | `src/middlewares/` | Log, API Key, তথ্য যাচাই ও ত্রুটি সামলানো |
 | `src/utils/` | ত্রুটির ধরন, যাচাইয়ের কোড ও Async Wrapper |
 | `src/data/products.js` | পণ্যের তালিকা |
+| `advanced/` | উচ্চতর প্রতিটি বিষয়ের জন্য ছোট একটি কার্যকর উদাহরণ। মূল API এগুলো ব্যবহার করে না |
 | `tests/` | সত্যিকারের অনুরোধ পাঠিয়ে পরীক্ষা |
 | `CONCEPTS.bn.md` | এখানে ব্যবহৃত Express-এর প্রতিটি ধারণার ব্যাখ্যা |
 

@@ -2,7 +2,7 @@
 
 [English](README.md) | [বাংলা](README.bn.md)
 
-এটি একটি ছোট গ্রন্থাগারের ডেটাবেস, পুরোটাই সাধারণ SQL-এ লেখা। কোন কোন বই আছে, কে কোনটি নিয়েছেন এবং দেরিতে ফেরত দিলে কত টাকা দিতে হবে, সবই এখানে রাখা আছে। সঙ্গে আছে অনুশীলনের দশটি ফাইল। প্রথম `SELECT` থেকে শুরু করে Index ও Role পর্যন্ত নানা প্রশ্নের উত্তর সেগুলোতে পাবেন।
+এটি একটি ছোট গ্রন্থাগারের ডেটাবেস, পুরোটাই সাধারণ SQL-এ লেখা। কোন কোন বই আছে, কে কোনটি নিয়েছেন এবং দেরিতে ফেরত দিলে কত টাকা দিতে হবে, সবই এখানে রাখা আছে। সঙ্গে আছে অনুশীলনের ষোলটি ফাইল। প্রথম `SELECT` থেকে শুরু করে Full-Text Search ও Partition পর্যন্ত নানা প্রশ্নের উত্তর সেগুলোতে পাবেন।
 
 **[শেখার পথের](../LEARNING-PATH.bn.md#ধাপ-৩-ডেটাবেস) তৃতীয় ধাপ।** ডেটাবেস সম্পর্কে আগে থেকে কিছু জানতে হবে না। শুধু শেষের TypeScript ফাইলগুলোতে [মৌলিক Type](../04-typescript/CONCEPTS.bn.md#মৌলিক-type) ও [fetch-এর সঙ্গে async/await](../03-javascript/CONCEPTS.bn.md#fetch-এর-সঙ্গে-asyncawait) কাজে লাগবে।
 
@@ -95,6 +95,7 @@ erDiagram
 4. [`queries/07-normalization.sql`](queries/07-normalization.sql): এলোমেলো একটি তালিকা কীভাবে গোছানো টেবিল হয়ে ওঠে।
 5. [`queries/08-indexes.sql`](queries/08-indexes.sql) থেকে [`10-roles.sql`](queries/10-roles.sql): গতি, টেবিলে পরিবর্তন এবং কে কী করতে পারবে।
 6. [`src/library.ts`](src/library.ts): একই SQL একটি প্রোগ্রাম থেকে নিরাপদে ব্যবহার করা।
+7. [`queries/11-window-functions.sql`](queries/11-window-functions.sql) থেকে [`16-partitioning.sql`](queries/16-partitioning.sql): উচ্চতর স্তরের বিষয়গুলো। এই ফাইলগুলো যেকোনো ক্রমে পড়তে পারেন।
 
 ## ফাইলের তালিকা
 
@@ -104,12 +105,13 @@ erDiagram
 | `schema/02-views-and-functions.sql` | দুটি View, দুটি Function, একটি Procedure ও একটি Trigger |
 | `schema/03-roles.sql` | গ্রন্থাগারের কর্মী ও প্রতিবেদনের প্রোগ্রাম কী কী করতে পারবে |
 | `schema/04-sample-data.sql` | নমুনা বই, সদস্য ও ধার দেওয়ার হিসাব |
-| `queries/` | সহজ থেকে কঠিন ক্রমে সাজানো অনুশীলনের দশটি ফাইল |
+| `queries/` | সহজ থেকে কঠিন ক্রমে সাজানো অনুশীলনের ষোলটি ফাইল |
 | `src/db.ts` | ভেতরের PostgreSQL বা সত্যিকারের সার্ভারের সঙ্গে সংযোগ করে |
 | `src/library.ts` | বই খোঁজা, ধার দেওয়া ও ফেরত নেওয়া |
+| `src/retry.ts` | দ্বন্দ্বের কারণে থেমে যাওয়া Transaction আবার চালায় |
 | `src/sql-files.ts`, `src/setup.ts`, `src/query.ts` | `setup` ও `query` কমান্ডের প্রোগ্রাম |
 | `src/main.ts` | উদাহরণের প্রোগ্রাম |
-| `tests/` | ২৩টি পরীক্ষা |
+| `tests/` | ৩১টি পরীক্ষা |
 | `CONCEPTS.bn.md` | এখানে ব্যবহৃত PostgreSQL-এর প্রতিটি ধারণার ব্যাখ্যা |
 
 ## নিজে পরীক্ষা করুন

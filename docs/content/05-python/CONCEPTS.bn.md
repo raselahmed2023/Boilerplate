@@ -8,6 +8,8 @@ Python-এর কোড পড়তে প্রায় সাধারণ �
 **প্রাথমিক স্তর:** [Virtual Environment](#virtual-environment) · [Module ও Package](#module-ও-package) · [Type Hint](#type-hint) · [f-string](#f-string) · [Collection](#collection) · [List ও Dict Comprehension](#list-ও-dict-comprehension) · [Exception Handling](#exception-handling) · [JSON ও CSV ফাইল](#json-ও-csv-ফাইল)
 
 **মধ্যম স্তর:** [\*args ও \*\*kwargs](#args-ও-kwargs) · [OOP ও @dataclass](#oop-ও-dataclass) · [Context Manager](#context-manager) · [নিজস্ব Exception](#নিজস্ব-exception) · [Decorator](#decorator) · [Generator](#generator) · [টাকার হিসাবে Decimal](#টাকার-হিসাবে-decimal) · [Logging](#logging)
+
+**উচ্চতর স্তর:** [asyncio](#asyncio) · [Protocol ও Generic](#protocol-ও-generic) · [functools দিয়ে Cache](#functools-দিয়ে-cache) · [Property ও Descriptor](#property-ও-descriptor) · [Metaclass](#metaclass)
 <!-- /contents -->
 
 ## Virtual Environment
@@ -446,3 +448,223 @@ logging.basicConfig(
 ### সাধারণ ভুল: Log-এ গোপন তথ্য লেখা
 
 Log অনেক দিন জমা থাকে এবং একাধিক মানুষ তা পড়েন। তাই সেখানে কখনো পাসওয়ার্ড, কার্ডের নম্বর বা গোপন Key লিখবেন না।
+
+## asyncio
+<!-- id: asyncio; level: advanced -->
+
+তিনটি কুরিয়ারের কাছে খরচ জানতে চাইলে প্রোগ্রামের বেশির ভাগ সময় যায় শুধু অপেক্ষায়। **asyncio** থাকলে একটি Thread-ই একসঙ্গে অনেক কিছুর জন্য অপেক্ষা করতে পারে।
+
+- `async def` দিয়ে তৈরি হয় **Coroutine**, অর্থাৎ এমন Function, যা মাঝপথে থামতে পারে।
+- `await` ফলাফল না আসা পর্যন্ত সেটিকে থামিয়ে রাখে। সেই ফাঁকে অন্য Coroutine চলে।
+- `TaskGroup` কয়েকটি Coroutine চালু করে এবং সবগুলো শেষ হওয়ার অপেক্ষা করে। একটি ব্যর্থ হলে বাকিগুলো বাতিল করে দেয়।
+- `asyncio.gather` প্রায় একই রকম, তবে একটিতে ত্রুটি হলে বাকিগুলো চলতে থাকে।
+
+| আপনার প্রোগ্রাম | যা মানায় |
+|---|---|
+| অনেক সার্ভারের উত্তরের জন্য অপেক্ষা করে | `asyncio` |
+| অপেক্ষা করে, কিন্তু Library-তে `await` নেই | Thread, যেমন `asyncio.to_thread` |
+| লম্বা সময় ধরে হিসাব করে | একাধিক Process |
+
+Thread দিয়ে হিসাব দ্রুত হয় না। Python-এর প্রচলিত সংস্করণে **GIL** নামে একটি তালা থাকে, যা একবারে শুধু একটি Thread-কে Python কোড চালাতে দেয়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: তিনটি কুরিয়ারকে একসঙ্গে জিজ্ঞেস করা
+
+```python Three couriers at once
+import asyncio
+
+async def ask_courier(name: str, seconds: float, charge: int) -> tuple[str, int]:
+    await asyncio.sleep(seconds)  # Stands in for a request over the internet
+    return name, charge
+
+async def main() -> None:
+    async with asyncio.TaskGroup() as group:
+        tasks = [
+            group.create_task(ask_courier("Padma", 1.0, 70)),
+            group.create_task(ask_courier("Meghna", 0.5, 60)),
+            group.create_task(ask_courier("Jamuna", 0.8, 85)),
+        ]
+
+    offers = [task.result() for task in tasks]
+    name, charge = min(offers, key=lambda offer: offer[1])
+    print(f"{name} is cheapest: ৳{charge}")  # Meghna is cheapest: ৳60
+
+asyncio.run(main())
+```
+
+তিনটি অনুরোধ একই সময়ে অপেক্ষা করে। তাই মোট লাগে এক সেকেন্ডের মতো, অথচ একটির পর একটি করলে লাগত ২.৩ সেকেন্ড। `async with`-এর অংশটি শেষ হলে প্রতিটি কাজের ফলাফল হাতে থাকে।
+
+<!-- mistake -->
+### সাধারণ ভুল: `await` ছাড়া Coroutine ডাকা
+
+শুধু `ask_courier("Padma", 1.0, 70)` লিখলে কাউকেই জিজ্ঞেস করা হয় না। এতে কেবল একটি Coroutine Object তৈরি হয়, আর Python সতর্ক করে যে সেটি "was never awaited"। সামনে `await` লিখুন, অথবা `create_task` দিয়ে সেটি চালু করুন।
+
+## Protocol ও Generic
+<!-- id: protocols-and-generics; level: advanced -->
+
+কোনো Object কোন Class থেকে এসেছে, Python তা দেখে না। যে Method ডাকা হচ্ছে সেটি থাকলেই হলো। একে বলে **Duck Typing**। একটি Object-এ কী কী থাকতে হবে, তা লেখা থাকে **Protocol**-এ, যাতে `mypy` ও Editor মিলিয়ে দেখতে পারে। Class-এর ভেতরে Protocol-এর নাম লেখার দরকার নেই।
+
+**Generic** Function নানা Type নিয়ে কাজ করে এবং কোনটি পেয়েছে তা মনে রাখে। এটি লিখতে লাগে `TypeVar`, যা কোনো একটি Type-এর জায়গা ধরে রাখে। সেই Type-এ কী থাকতেই হবে, তা বলে দেয় `bound`।
+
+Python 3.12 থেকে আরও ছোট করে লেখা যায়: `def most_valuable[Item: HasValue](items: Iterable[Item]) -> Item`। এই প্রকল্প 3.11 সংস্করণেও চলে, তাই এখানে `TypeVar` ব্যবহার করা হয়েছে, যেমন `decorators.py` ফাইলে।
+
+<!-- example -->
+### বাস্তব উদাহরণ: মজুতে সবচেয়ে বেশি টাকার পণ্য
+
+```python Anything that has a value
+from collections.abc import Iterable
+from decimal import Decimal
+from typing import Protocol, TypeVar
+
+from shop_manager.models import StockItem
+
+class HasValue(Protocol):
+    @property
+    def value(self) -> Decimal: ...
+
+Item = TypeVar("Item", bound=HasValue)
+
+def most_valuable(items: Iterable[Item]) -> Item:
+    return max(items, key=lambda item: item.value)
+
+stock = [StockItem("Lamp", Decimal(900), 4), StockItem("Rug", Decimal(2400), 2)]
+best = most_valuable(stock)
+print(best.name, best.quantity)  # Rug 2
+```
+
+`StockItem`-এর একটি `value` আছে, তাই সেটি এখানে মানিয়ে যায়। ফলাফলও একটি `StockItem`, ফলে Editor জানে যে তার `quantity`-ও আছে। `-> HasValue` লিখলে এই তথ্যটুকু হারিয়ে যেত।
+
+<!-- mistake -->
+### সাধারণ ভুল: প্রোগ্রাম চলার সময় যাচাই হবে ভাবা
+
+`isinstance(best, HasValue)` লিখলে `TypeError` হয়। Protocol-এর ওপরে `@runtime_checkable` লিখলে এটি চলে, তবে Python তখন শুধু দেখে নামগুলো আছে কি না। `value`-তে সংখ্যার বদলে লেখা থাকলেও তা ধরা পড়ে না।
+
+## functools দিয়ে Cache
+<!-- id: caching-with-functools; level: advanced -->
+
+একই হিসাব যাতে আবার করতে না হয়, সে জন্য **Cache** ফলাফল জমিয়ে রাখে। `functools` ব্যবহার করলে Function-এর ওপরে এক লাইন লেখাই যথেষ্ট:
+
+| যা লিখবেন | যা করে |
+|---|---|
+| `@cache` | সব ফলাফল জমিয়ে রাখে |
+| `@lru_cache(maxsize=500)` | ৫০০টি ফলাফল রাখে, তারপর যেটি সবচেয়ে বেশি সময় ব্যবহার হয়নি সেটি মুছে দেয় |
+| `partial(function, "Dhaka")` | প্রথম Argument আগে থেকে বসানো একটি নতুন Function বানায় |
+
+Python ফলাফল খুঁজে নেয় Argument দেখে, তাই সেগুলো **Hashable** হতে হবে: লেখা, সংখ্যা ও Tuple চলে, List চলে না। Cache কতবার কাজে লেগেছে তা দেখায় `cache_info()`, আর `cache_clear()` সেটি খালি করে।
+
+একই Argument দিলে সব সময় একই ফলাফল এলে তবেই Cache মানায়। Function-টি অন্য কোনো কাজ করলেও চলবে না, যেমন কাউকে বার্তা পাঠানো।
+
+<!-- example -->
+### বাস্তব উদাহরণ: ডেলিভারির খরচ
+
+```python One charge, worked out once
+from functools import lru_cache, partial
+
+@lru_cache(maxsize=500)
+def delivery_charge(area: str, weight: int) -> int:
+    print(f"Working out {area}, {weight} kg")
+    base = 60 if area == "Dhaka" else 120
+    return base + 20 * (weight - 1)
+
+to_dhaka = partial(delivery_charge, "Dhaka")
+
+print(to_dhaka(2))  # Working out Dhaka, 2 kg, then 80
+print(to_dhaka(2))  # 80
+print(delivery_charge.cache_info().hits)  # 1
+```
+
+দ্বিতীয়বার ডাকলে "Working out" লেখাটি আর আসে না, কারণ ফলাফল আগে থেকেই জমা আছে। `to_dhaka` একই Function ডাকে, তাই Cache-ও একই।
+
+<!-- mistake -->
+### সাধারণ ভুল: যা বদলায় তা জমিয়ে রাখা
+
+`stock_of(name)`-এর ওপরে `@cache` থাকলে শেষ বাতিটি বিক্রি হওয়ার পরও ক্রেতারা চারটি বাতি দেখবেন। Cache বাদ দিন, অথবা প্রতিটি পরিবর্তনের পর `stock_of.cache_clear()` চালান। List ফেরত দিলেও ঝুঁকি আছে: সবাই একই List পায়, তাই একজন সেটি বদলালে সবার জন্যই বদলে যায়।
+
+## Property ও Descriptor
+<!-- id: descriptors-and-properties; level: advanced -->
+
+`@property` হলো এমন Method, যা সাধারণ মানের মতো পড়া যায়। `@price.setter` দিয়ে নতুন মান রাখার আগে যাচাইও করা যায়।
+
+এর পেছনে কাজ করে **Descriptor**। এটি Class-এর ভেতরের একটি Object, যা ঠিক করে দেয় ডটের পরে নাম লিখলে কী ঘটবে। `lamp.price` পড়তে গেলে Python Class-এর ভেতরে Descriptor-টি পায় এবং তার `__get__` চালায়। `lamp.price = 900` লিখলে চলে `__set__`। আর Class তৈরি হওয়ার সময় `__set_name__` চলে, যা Descriptor-কে তার নাম জানিয়ে দেয়।
+
+Method-ও এভাবেই কাজ করে। Function-এর `__get__` তাকে Object-এর সঙ্গে বেঁধে দেয়, আর `self` আসে সেখান থেকেই।
+
+একটি মানের জন্য `@property` যথেষ্ট। একই নিয়ম কয়েকটি মানে লাগলে Descriptor লিখুন।
+
+<!-- example -->
+### বাস্তব উদাহরণ: দুটি দামের জন্য একটিই নিয়ম
+
+```python A rule for prices
+class Positive:
+    def __set_name__(self, owner, name):
+        self.name = name
+
+    def __get__(self, item, owner=None):
+        return self if item is None else item.__dict__[self.name]
+
+    def __set__(self, item, value):
+        if value <= 0:
+            raise ValueError(f"{self.name} must be more than zero")
+        item.__dict__[self.name] = value
+
+class Product:
+    cost = Positive()
+    price = Positive()
+
+    def __init__(self, cost, price):
+        self.cost = cost
+        self.price = price
+
+Product(600, 0)  # ValueError: price must be more than zero
+```
+
+নিয়মটি লেখা হয়েছে একবার, কিন্তু পাহারা দিচ্ছে দুটি দামকেই, `__init__`-এর সময় এবং পরের প্রতিটি পরিবর্তনে। আসল সংখ্যাটি থাকে পণ্যের নিজের কাছে, তার `__dict__`-এ।
+
+<!-- mistake -->
+### সাধারণ ভুল: মানটি Descriptor-এর ভেতরে রাখা
+
+`__set__`-এর ভেতরে `self.value = value` লিখলে দামটি জমা হয় Descriptor-এ। কিন্তু `price`-এর জন্য পুরো Class-এ Descriptor একটিই, তাই সব পণ্যে শেষ দামটিই দেখা যাবে। ওপরের মতো করে মানটি Object-এর ভেতরে রাখুন।
+
+## Metaclass
+<!-- id: metaclasses; level: advanced -->
+
+Python-এ Class নিজেও একটি Object। `class Cash:` পেলে Python আগে ভেতরের লাইনগুলো চালায়, তারপর `type(name, parents, attributes)` ডেকে Class-টি তৈরি করে। একটি Class-এর Type-কে বলে তার **Metaclass**, আর সাধারণত সেটি হলো `type`।
+
+নিজের Metaclass লেখা যায়, তবে বেশির ভাগ সময় আরও সহজ উপায় থাকে:
+
+| যা করতে চান | যা ব্যবহার করবেন |
+|---|---|
+| একটি Class বদলানো | Class-এর Decorator, যেমন `@dataclass` |
+| প্রতিটি নতুন Subclass-এর জন্য কিছু করা | `__init_subclass__` |
+| Class নিজে কেমন আচরণ করবে তা বদলানো | Metaclass |
+
+`Enum`-এর লাগে শেষেরটি। `Category` একটি Class, তবু `cli.py` ফাইলে `for category in Category` চলে। কাজটি করে তার Metaclass।
+
+<!-- example -->
+### বাস্তব উদাহরণ: নিজে থেকেই তালিকায় ঢোকা পেমেন্টের উপায়
+
+```python A list of payment methods
+class Payment:
+    methods = {}
+
+    def __init_subclass__(cls, name, **options):
+        super().__init_subclass__(**options)
+        Payment.methods[name] = cls
+
+class Cash(Payment, name="cash"):
+    def pay(self, amount):
+        return f"৳{amount} in cash"
+
+class MobileWallet(Payment, name="wallet"):
+    def pay(self, amount):
+        return f"৳{amount} from a mobile wallet"
+
+print(Payment.methods["wallet"]().pay(850))  # ৳850 from a mobile wallet
+```
+
+প্রতিটি নতুন Subclass তৈরি হলে Python `__init_subclass__` চালায় এবং `name` মানটি পাঠিয়ে দেয়। পেমেন্টের নতুন কোনো উপায় যোগ করতে শুধু তার Class লিখলেই হয়, আলাদা করে তালিকায় তোলার কথা কাউকে মনে রাখতে হয় না।
+
+<!-- mistake -->
+### সাধারণ ভুল: শুরুতেই Metaclass লেখা
+
+একটি Class-এর Metaclass থাকতে পারে একটিই। দুটি মূল Class-এর Metaclass আলাদা হলে Python `TypeError` দেয়, যেখানে "metaclass conflict" লেখা থাকে। কোনো Library নিজের Metaclass নিয়ে এলে এমনটি সহজেই ঘটে। `__init_subclass__`-এ এই সমস্যা নেই।

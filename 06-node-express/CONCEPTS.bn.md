@@ -8,6 +8,8 @@ Node.js দিয়ে সার্ভারে JavaScript চালানো �
 **প্রাথমিক স্তর:** [REST-এর মূল কথা](#rest-এর-মূল-কথা) · [Express App ও Router](#express-app-ও-router) · [Route Params, Query ও Body](#route-params-query-ও-body) · [HTTP Status Code](#http-status-code) · [Environment Variable](#environment-variable)
 
 **মধ্যম স্তর:** [নিজস্ব Middleware](#নিজস্ব-middleware) · [Service Layer](#service-layer) · [এক জায়গায় ত্রুটি সামলানোর Middleware](#এক-জায়গায়-ত্রুটি-সামলানোর-middleware) · [Async ত্রুটির Wrapper](#async-ত্রুটির-wrapper) · [তথ্য যাচাই (Input Validation)](#তথ্য-যাচাই-input-validation) · [CORS](#cors) · [Pagination](#pagination) · [API পরীক্ষা](#api-পরীক্ষা)
+
+**উচ্চতর স্তর:** [Stream ও বড় উত্তর](#stream-ও-বড়-উত্তর) · [HTTP Caching](#http-caching) · [Idempotency Key](#idempotency-key) · [Request Context](#request-context) · [Worker Thread](#worker-thread)
 <!-- /contents -->
 
 ## REST-এর মূল কথা
@@ -362,3 +364,170 @@ assert.equal(await stockOf("tote-bag"), 24);
 ### সাধারণ ভুল: এক পরীক্ষা আরেকটির ওপর নির্ভর করা
 
 একটি পরীক্ষা সব পণ্য শেষ করে ফেললে পরেরটি ব্যর্থ হয়, অথচ কারণ বোঝা যায় না। তাই প্রতিটি পরীক্ষার আগে নতুন App তৈরি করুন। `createApp` চালু না করেই App তৈরি করে দেয়, ফলে কাজটি সহজ।
+
+## Stream ও বড় উত্তর
+<!-- id: streams; level: advanced -->
+
+API যদি আগে সব অর্ডার জড়ো করে তারপর পাঠায়, তাহলে বড় তালিকার জন্য অনেক মেমোরি লাগে, আর প্রথম লাইনটি পৌঁছাতেও দেরি হয়। **Stream** তথ্য পাঠায় ছোট ছোট অংশে, বাকি অংশ পড়া চলতে থাকা অবস্থাতেই।
+
+যিনি নিচ্ছেন, তাঁর গতি ডেটাবেসের চেয়ে কম হতে পারে, যেমন ফোনের নেটওয়ার্ক দুর্বল হলে। তখন যে পাঠাচ্ছে তাকে থামতে হয়। একে বলে **Backpressure**। জমা রাখার জায়গা ভরে গেলে `res.write()` ফেরত দেয় `false`, আর আবার কখন পাঠানো যাবে তা জানায় `drain` Event।
+
+এই কাজ সাধারণত নিজের হাতে করতে হয় না। `pipeline()` উৎসকে গন্তব্যের সঙ্গে জুড়ে দেয়, গন্তব্য ভরে গেলে অপেক্ষা করে, আর এক পাশে সমস্যা হলে বা কেউ চলে গেলে দুই পাশই বন্ধ করে।
+
+<!-- example -->
+### বাস্তব উদাহরণ: সব অর্ডার একটি ফাইলে
+
+```js advanced/order-export.js
+export const exportOrders = (readOrders) => async (req, res) => {
+  res.attachment("orders.csv"); // The browser saves the answer as a file.
+  try {
+    await pipeline(toCsv(readOrders()), res);
+  } catch (error) {
+    // Somebody closed the page in the middle of the download. That is not our mistake.
+    if (error.code !== "ERR_STREAM_PREMATURE_CLOSE") throw error;
+  }
+};
+```
+
+একই ফাইলের `toCsv` একটির পর একটি অর্ডারকে এক লাইন লেখায় বদলে দেয়। ইন্টারনেট ধীর হলে মেমোরি না ভরে কয়েক হাজার অর্ডারের পরেই কাজটি অপেক্ষা করে। কর্মী পৃষ্ঠাটি বন্ধ করে দিলে অর্ডার পড়াও থেমে যায়।
+
+<!-- mistake -->
+### সাধারণ ভুল: অপেক্ষা না করে লুপে লিখতে থাকা
+
+`for await (const order of orders) res.write(toLine(order))` দেখতে একই রকম, কিন্তু এটি `false`-এর দিকে তাকায় না। যিনি নিচ্ছেন তিনি ধীর হলে সব লাইন মেমোরিতে জমতে থাকে। ৩,০০,০০০ অর্ডার দিয়ে চালিয়ে দেখা গেছে, একটিমাত্র ডাউনলোডেই লেগেছে প্রায় ১৫০ MB।
+
+## HTTP Caching
+<!-- id: http-caching; level: advanced -->
+
+যে উত্তর ব্রাউজারের কাছে আগে থেকেই আছে, তার চেয়ে দ্রুত আর কিছু নেই। কে উত্তরটি রেখে দিতে পারবে এবং কতক্ষণ, তা বলে দেয় `Cache-Control` Header:
+
+| `Cache-Control` | অর্থ | যেখানে ব্যবহার করবেন |
+|---|---|---|
+| `public, max-age=60` | যে কেউ ৬০ সেকেন্ড রাখতে পারে | পণ্যের তালিকায় |
+| `private, no-cache` | শুধু এই ব্রাউজার রাখতে পারে, তবে প্রতিবার ব্যবহারের আগে জিজ্ঞেস করতে হবে | ক্রেতার নিজের অর্ডারে |
+| `no-store` | কেউ রাখতে পারবে না | Token ও অন্যান্য গোপন তথ্যে |
+
+"যে কেউ"-এর মধ্যে **CDN**-ও পড়ে। CDN হলো অনেকগুলো সার্ভারের একটি নেটওয়ার্ক, যা ব্যবহারকারীর কাছাকাছি জায়গায় কপি রেখে দেয়।
+
+আবার জিজ্ঞেস করার খরচ কমায় **ETag**। এটি উত্তরের এই সংস্করণের ছোট একটি নাম। ব্রাউজার পরেরবার `If-None-Match`-এ সেটি ফেরত পাঠায়। কিছু না বদলালে সার্ভার কোনো তথ্য না দিয়ে শুধু জানায় `304 Not Modified`।
+
+<!-- example -->
+### বাস্তব উদাহরণ: পণ্যের তালিকা
+
+```js advanced/http-caching.js
+export const cachedList = (version, load) => async (req, res) => {
+  // Ask for the version first. If a product changes in between, the browser only asks once more.
+  res.set("ETag", `"${version.get()}"`);
+  const data = req.fresh ? null : await load();
+
+  res.set("Cache-Control", "public, max-age=60");
+  if (data) res.json({ data });
+  else res.status(304).end();
+};
+```
+
+`req.fresh` দুটি ETag মিলিয়ে দেখে। দাম বদলানোর পর `version.change()` নতুন একটি তৈরি করে। Express নিজেও প্রতিটি `res.json()`-এর জন্য ETag বানায়। তাতে তালিকাটি পাঠাতে হয় না ঠিকই, কিন্তু সার্ভারকে আগে পুরো তালিকা লোড করতেই হয়।
+
+<!-- mistake -->
+### সাধারণ ভুল: ব্যক্তিগত উত্তরে `public` লেখা
+
+ক্রেতার অর্ডারের তালিকা `public` দিয়ে পাঠালে CDN সেটি রেখে দিতে পারে এবং পরের জনকে দেখিয়ে দিতে পারে। যে উত্তর লগইনের ওপর নির্ভর করে, সেখানে `private` বা `no-store` লিখুন। `no-cache` নামটি নিয়েও সাবধান: এর অর্থ "আগে জিজ্ঞেস করো", "রেখো না" নয়।
+
+## Idempotency Key
+<!-- id: idempotency-keys; level: advanced -->
+
+দুর্বল ইন্টারনেটে একজন ক্রেতা অর্ডারের বোতাম চাপলেন। অর্ডারটি পৌঁছাল, কিন্তু উত্তরটি পথে হারিয়ে গেল। ওয়েবসাইট আবার পাঠাল, আর অর্ডার হয়ে গেল দুটি।
+
+কোনো কাজ দুবার করলেও যদি ফল একবার করার মতোই হয়, তাহলে কাজটি **Idempotent**। `GET`, `PUT` ও `DELETE`-এর এমনই হওয়ার কথা, কিন্তু `POST` তেমন নয়। তাই ওয়েবসাইট প্রতিটি অর্ডারের জন্য এলোমেলো একটি **Idempotency Key** তৈরি করে এবং `Idempotency-Key` Header-এ পাঠায়। Key-টি সার্ভারের চেনা হলে সে প্রথম অর্ডারটিই ফেরত দেয়।
+
+একই Key দিয়ে অন্য একটি অর্ডার এলে বুঝতে হবে ওয়েবসাইটে ভুল আছে। সার্ভার তখন `422` দিয়ে ফিরিয়ে দেয়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: পাঁচটি অনুরোধেও একটি অর্ডার
+
+```js advanced/idempotency-key.js
+    const earlier = requests.get(key);
+    if (earlier && earlier.body !== hash(body)) {
+      throw new AppError(422, "key_reused", "This key belongs to another order.");
+    }
+    if (earlier) return earlier.result;
+
+    const result = work();
+    requests.set(key, { body: hash(body), result });
+```
+
+`work` অর্ডারটি তৈরি করে এবং একটি Promise ফেরত দেয়। অর্ডার শেষ হওয়ার আগেই Promise-টি জমা রাখা হয়। তাই একই মুহূর্তে পাঁচটি অনুরোধ এলেও সবাই একই অর্ডার পায়। সার্ভার একাধিক হলে Key-গুলো ডেটাবেসে রাখুন, Unique নিয়মসহ এবং অর্ডারের সঙ্গে একই Transaction-এ।
+
+<!-- mistake -->
+### সাধারণ ভুল: প্রতিবার নতুন Key বানানো
+
+যে Function অনুরোধ পাঠায়, তার ভেতরেই Key তৈরি করলে প্রতিবার আলাদা Key যায়, আর কোনো সুরক্ষাই থাকে না। প্রতিটি অর্ডারের জন্য Key একবারই তৈরি করুন এবং উত্তর না আসা পর্যন্ত সেটিই ব্যবহার করুন।
+
+## Request Context
+<!-- id: request-context; level: advanced -->
+
+ব্যস্ত সার্ভার একসঙ্গে অনেক অনুরোধ সামলায়, তাই Log-এ তাদের লাইনগুলো মিশে যায়। প্রতিটি লাইনে একটি **Request Id** থাকলে বোঝা যায় কোনগুলো একই অনুরোধের। কিন্তু প্রতিটি Function-এ এই Id হাতে হাতে পাঠানো ঝামেলার কাজ।
+
+এর সমাধান Node.js-এর `AsyncLocalStorage`। `run(store, callback)` একটি নিজস্ব ভান্ডারসহ Callback-টি চালায়। সেখান থেকে যা কিছু শুরু হয়, সবই `getStore()` দিয়ে ভান্ডারটি পড়তে পারে, এমনকি `await`-এর পরে বা টাইমারের ভেতরেও। অন্য অনুরোধের ভান্ডার আলাদা।
+
+যা অনুরোধের সঙ্গে শুধু সঙ্গী হয়ে থাকে, যেমন তার Id, তার জন্যই এটি ব্যবহার করুন। কাজ করতে Function-এর যা লাগে, যেমন অর্ডারটি, তা আগের মতোই Parameter দিয়ে পাঠান।
+
+<!-- example -->
+### বাস্তব উদাহরণ: Log-এর প্রতিটি লাইনে Id
+
+```js advanced/request-context.js
+const context = new AsyncLocalStorage();
+
+// Everything that starts inside next() can read this store, also after an await.
+export function requestContext(req, res, next) {
+  const requestId = randomUUID();
+  res.set("X-Request-Id", requestId);
+  context.run({ requestId }, next);
+}
+
+export function log(message, details = {}) {
+  const { requestId } = context.getStore() ?? {}; // There is no store outside a request.
+  console.log(JSON.stringify({ requestId, message, ...details }));
+}
+```
+
+`requestContext` অন্য সব Middleware-এর আগে বসান। এরপর Service-এ শুধু `log("stock reduced")` লিখলেই Id নিজে থেকে চলে আসে। ক্রেতাও `X-Request-Id` Header-এ একই Id পান। তিনি সাহায্য চাইলে তাই ঠিক লাইনগুলো খুঁজে বের করা যায়।
+
+<!-- mistake -->
+### সাধারণ ভুল: এর বদলে সবার জন্য একটি Variable রাখা
+
+ফাইলের শুরুতে `let requestId` লিখে রাখলে একা পরীক্ষা করার সময় সব ঠিকই চলে। কিন্তু দুজন ক্রেতা এলে প্রথমজনের অনুরোধ ডেটাবেসের জন্য অপেক্ষা করার সময় দ্বিতীয়টি Id বদলে দেয়। Log দেখতে ঠিক মনে হয়, অথচ Id থাকে ভুল।
+
+## Worker Thread
+<!-- id: worker-threads; level: advanced -->
+
+Node.js আপনার JavaScript চালায় একটি **Thread**-এ, যা একবারে একটিই কাজ করে। ডেটাবেসের জন্য অপেক্ষার সময় সে অন্য ক্রেতাদের কাজ করতে পারে। লম্বা হিসাবের বেলায় তা হয় না। হিসাবটি Thread-কে ব্যস্ত রাখে, আর সেটি শেষ না হওয়া পর্যন্ত কেউ উত্তর পান না, এমনকি `/health`-ও সাড়া দেয় না।
+
+**Worker Thread** প্রথমটির পাশাপাশি দ্বিতীয় একটি Thread-এ JavaScript চালায়। দুটির মধ্যে কোনো Variable ভাগাভাগি হয় না। যা পাঠান তার কপি যায়, আর ফলাফল ফেরে বার্তা হিসেবে।
+
+Worker চালু করতে সময় ও মেমোরি লাগে। বারবার দরকার হলে নির্দিষ্ট অল্প কয়েকটি Worker তৈরি রাখুন। একে বলে **Pool**।
+
+<!-- example -->
+### বাস্তব উদাহরণ: ডেলিভারির সবচেয়ে ছোট পথ
+
+```js advanced/delivery-route.js
+export async function findRoute(shop, stops) {
+  // Each additional stop multiplies the work: 9 stops have 362,880 possible routes, 12 have 479 million.
+  if (stops.length > 9) throw new AppError(422, "too_many_stops", "Send at most 9 stops.");
+
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(file, { workerData: { shop, stops } });
+    worker.once("message", resolve);
+    worker.once("error", reject);
+    // Without this, a worker that ends early would leave the request waiting forever.
+    worker.once("exit", (code) => reject(new Error(`The worker stopped with code ${code}.`)));
+  });
+}
+```
+
+Worker-এর ফাইলটি সম্ভাব্য সব পথ মিলিয়ে দেখে এবং সবচেয়ে ভালোটি `parentPort.postMessage()` দিয়ে পাঠায়। নয়টি ঠিকানার জন্য এতে প্রায় আধা সেকেন্ড লাগে। সেই সময়েও `/health` উত্তর দিতে থাকে।
+
+<!-- mistake -->
+### সাধারণ ভুল: যে কাজ শুধু অপেক্ষা করে, তার জন্য Worker রাখা
+
+Query, ফাইল পড়া বা `fetch` Thread-কে ব্যস্ত রাখে না। Node.js এগুলোর জন্য আড়ালে অপেক্ষা করে। এমন কাজে Worker দিলে কোড শুধু ধীর ও জটিল হয়। Processor-কে যখন সত্যিই হিসাব করতে হয়, তখনই Worker ব্যবহার করুন।

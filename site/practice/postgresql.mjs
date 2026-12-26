@@ -390,4 +390,106 @@ export default {
       why: ["A transaction belongs to one connection. Take one with `pool.connect()` and use it for all the steps.", "একটি Transaction একটি সংযোগেরই অংশ। `pool.connect()` দিয়ে একটি সংযোগ নিন, আর সব ধাপ সেটি দিয়েই করুন।"],
     },
   ],
+  "window-functions": [
+    {
+      q: ["The table `loans` has 8 rows. What does `SELECT count(*) OVER () FROM loans` give?", "`loans` টেবিলে ৮টি সারি আছে। `SELECT count(*) OVER () FROM loans` থেকে কী পাবেন?"],
+      a: [["8 rows, each with the number 8", "৮টি সারি, প্রতিটিতে ৮"], ["1 row with the number 8", "১টি সারি, তাতে ৮"], ["8 rows with the numbers 1 to 8", "৮টি সারি, তাতে ১ থেকে ৮"]],
+      why: ["`OVER` keeps every row. Without it, `count(*)` gives a single row.", "`OVER` থাকলে প্রতিটি সারিই থেকে যায়। না থাকলে `count(*)` একটিই সারি দেয়।"],
+    },
+    {
+      q: ["Four books were borrowed 3, 1, 1 and 0 times. Which places does `rank() OVER (ORDER BY times DESC)` give?", "চারটি বই ধার নেওয়া হয়েছে ৩, ১, ১ ও ০ বার। `rank() OVER (ORDER BY times DESC)` কোন কোন স্থান দেবে?"],
+      a: ["1, 2, 2, 4", "1, 2, 2, 3", "1, 2, 3, 4"],
+      why: ["Equal rows share a place, and `rank` then leaves a gap. `dense_rank` gives 1, 2, 2, 3, and `row_number` gives 1, 2, 3, 4.", "সমান সারি একই স্থান পায়, আর `rank` তার পরের সংখ্যাটি বাদ দেয়। `dense_rank` দেয় 1, 2, 2, 3, আর `row_number` দেয় 1, 2, 3, 4।"],
+    },
+    {
+      q: ["`SELECT * FROM loans WHERE row_number() OVER (ORDER BY borrowed_on) = 1;` Why is this an error?", "`SELECT * FROM loans WHERE row_number() OVER (ORDER BY borrowed_on) = 1;` লিখলে ত্রুটি হয় কেন?"],
+      a: [["`WHERE` comes before window functions", "`WHERE`-এর কাজ হয় Window Function-এর আগে"], ["`row_number()` begins with 0, not with 1", "`row_number()` শুরু হয় ০ থেকে, ১ থেকে নয়"], ["`OVER` always needs `PARTITION BY`", "`OVER`-এ সব সময় `PARTITION BY` লাগে"]],
+      why: ["The number doesn't exist yet when `WHERE` runs. Calculate it in a `WITH`, and filter in the query outside.", "`WHERE` চলার সময় সংখ্যাটি তৈরিই হয়নি। `WITH`-এর ভেতরে সেটি বের করুন, আর বাছাই করুন বাইরের Query-তে।"],
+    },
+  ],
+  "recursive-queries": [
+    {
+      q: ["The second part of a `WITH RECURSIVE` query uses the query's own name. Which rows does it read there?", "`WITH RECURSIVE` Query-র দ্বিতীয় ভাগ নিজের নামটিই ব্যবহার করে। সেখানে কোন সারিগুলো পড়া হয়?"],
+      a: [["Those from the last round", "আগের বারে পাওয়া সারিগুলো"], ["All rows of the table", "টেবিলের সব সারি"], ["Only the very first row", "শুধু একেবারে প্রথম সারিটি"]],
+      why: ["Each round goes one level deeper. When a round finds nothing, the query is finished.", "প্রতিবার এক স্তর করে নিচে নামা হয়। কোনো বার কিছু না পেলে Query শেষ।"],
+    },
+    {
+      q: ["`WITH RECURSIVE n AS (SELECT 1 AS x UNION ALL SELECT x + 1 FROM n WHERE x < 5) SELECT x FROM n;` What is the last number?", "`WITH RECURSIVE n AS (SELECT 1 AS x UNION ALL SELECT x + 1 FROM n WHERE x < 5) SELECT x FROM n;` শেষ সংখ্যাটি কত?"],
+      a: ["5", "4", "6"],
+      why: ["4 is still smaller than 5, so it makes one more row: 5. From 5, no new row comes.", "4 এখনো 5-এর চেয়ে ছোট, তাই আরেকটি সারি হয়: 5। এরপর 5 থেকে আর নতুন সারি আসে না।"],
+    },
+    {
+      q: ["By mistake, section A is inside B, and B is inside A. What does a recursive query without `CYCLE` do?", "ভুল করে ক বিভাগ রাখা হয়েছে খ-এর ভেতরে, আর খ রাখা হয়েছে ক-এর ভেতরে। `CYCLE` ছাড়া Recursive Query কী করবে?"],
+      a: [["It goes round and round without an end", "ঘুরতেই থাকবে, শেষ হবে না"], ["It leaves both sections out of the result", "দুটি বিভাগই ফলাফল থেকে বাদ দেবে"], ["It stops with an error after 100 rounds", "১০০ বার ঘুরে ত্রুটি দিয়ে থামবে"]],
+      why: ["PostgreSQL has no limit of its own here. `CYCLE` notices a row that it has seen before.", "এখানে PostgreSQL-এর নিজের কোনো সীমা নেই। আগে দেখা সারি আবার এলে `CYCLE` তা ধরে ফেলে।"],
+    },
+  ],
+  jsonb: [
+    {
+      q: ["`facts` is `{\"language\": \"Bangla\"}`. What exactly does `facts -> 'language'` give?", "`facts`-এ আছে `{\"language\": \"Bangla\"}`। `facts -> 'language'` হুবহু কী দেয়?"],
+      a: ["`\"Bangla\"`", "`Bangla`", "`language`"],
+      why: ["`->` gives JSON, and a text in JSON has quotes. `->>` gives the plain text.", "`->` দেয় JSON, আর JSON-এ লেখার চারপাশে উদ্ধৃতিচিহ্ন থাকে। সাধারণ লেখাটি দেয় `->>`।"],
+    },
+    {
+      q: ["There is a GIN index on `facts`. Which condition can use it?", "`facts` কলামে একটি GIN Index আছে। কোন শর্তটি সেটি ব্যবহার করতে পারে?"],
+      a: ["`facts @> '{\"language\": \"Urdu\"}'`", "`facts ->> 'language' = 'Urdu'`", "`facts::text ILIKE '%Urdu%'`"],
+      why: ["The index knows keys and values, and `@>` and `?` ask for exactly these. The other two read every row.", "Index-টি Key ও মানগুলো চেনে, আর `@>` ও `?` ঠিক সেগুলোই খোঁজে। অন্য দুটি প্রতিটি সারি পড়ে।"],
+    },
+    {
+      q: ["Every book has a category, and you often filter by it. Where should it be?", "প্রতিটি বইয়ের একটি বিভাগ আছে, আর সেটি দিয়ে প্রায়ই খুঁজতে হয়। তথ্যটি কোথায় রাখা উচিত?"],
+      a: [["In a normal column", "সাধারণ একটি কলামে"], ["In the `jsonb` column", "`jsonb` কলামে"], ["In both of these columns", "দুই ধরনের কলামেই"]],
+      why: ["A column has a type and can have constraints. JSON is for facts that only some rows have.", "কলামের একটি ধরন আছে, আর তাতে Constraint দেওয়া যায়। JSON হলো সেই তথ্যের জন্য, যা শুধু কিছু সারিতে আছে।"],
+    },
+  ],
+  "full-text-search": [
+    {
+      q: ["A summary contains the word \"writes\". Which search finds it for the word \"writing\"?", "একটি সারসংক্ষেপে \"writes\" শব্দটি আছে। \"writing\" লিখে খুঁজলে কোনটি সেটি পাবে?"],
+      a: [["Full-text search with `'english'`", "`'english'` দিয়ে Full-Text Search"], ["`body ILIKE '%writing%'`", "`body ILIKE '%writing%'`"], ["Full-text search with `'simple'`", "`'simple'` দিয়ে Full-Text Search"]],
+      why: ["`'english'` turns both words into `write`. The other two compare them as they are.", "`'english'` দুটি শব্দকেই `write` বানিয়ে নেয়। অন্য দুটি শব্দগুলো যেমন আছে তেমনই মেলায়।"],
+    },
+    {
+      q: ["Somebody types `river -boat`. What does `websearch_to_tsquery('english', 'river -boat')` look for?", "কেউ লিখলেন `river -boat`। `websearch_to_tsquery('english', 'river -boat')` কী খুঁজবে?"],
+      a: [["Texts with \"river\", but without \"boat\"", "\"river\" আছে, কিন্তু \"boat\" নেই এমন লেখা"], ["Texts with \"river\" right before \"boat\"", "\"boat\"-এর ঠিক আগে \"river\" আছে এমন লেখা"], ["Texts with \"river\", \"boat\" or both", "\"river\", \"boat\" বা দুটিই আছে এমন লেখা"]],
+      why: ["A minus excludes a word, as in a search engine. Quotes would keep words together.", "Search Engine-এর মতোই বিয়োগচিহ্ন দিলে শব্দটি বাদ যায়। শব্দ পাশাপাশি চাইলে উদ্ধৃতিচিহ্ন দিতে হয়।"],
+    },
+    {
+      q: ["Your library has summaries in Bangla. Which configuration do you use for them?", "আপনার গ্রন্থাগারে বাংলায় লেখা সারসংক্ষেপ আছে। এগুলোর জন্য কোনটি ব্যবহার করবেন?"],
+      a: ["`'simple'`", "`'english'`", "`'bangla'`"],
+      why: ["PostgreSQL has no dictionary for Bangla. `'simple'` keeps each word as it is.", "বাংলার জন্য PostgreSQL-এ কোনো অভিধান নেই। `'simple'` প্রতিটি শব্দ যেমন আছে তেমনই রাখে।"],
+    },
+  ],
+  "isolation-levels": [
+    {
+      q: ["With Read Committed, you count the loans twice in one transaction. In between, a colleague commits a new loan. What does the second count show?", "Read Committed স্তরে একই Transaction-এ দুবার ধার গুনলেন। মাঝখানে এক সহকর্মী নতুন একটি ধার চূড়ান্ত করলেন। দ্বিতীয়বার কী দেখবেন?"],
+      a: [["One loan more than before", "আগের চেয়ে একটি বেশি"], ["The same number as before", "আগের সংখ্যাটিই"], ["The error `40001`", "`40001` ত্রুটি"]],
+      why: ["Here each query sees what was committed before it began. With Repeatable Read, both counts would be the same.", "এই স্তরে প্রতিটি Query তার শুরুর আগে চূড়ান্ত হওয়া সবকিছু দেখে। Repeatable Read হলে দুবারই একই সংখ্যা আসত।"],
+    },
+    {
+      q: ["Your Serializable transaction stops with the error `40001`. What does your program do?", "আপনার Serializable Transaction `40001` ত্রুটি দিয়ে থেমে গেল। প্রোগ্রাম কী করবে?"],
+      a: [["It runs the whole transaction again", "পুরো Transaction আবার চালাবে"], ["It runs only the last query again", "শুধু শেষ Query-টি আবার চালাবে"], ["It runs only the `COMMIT` again", "শুধু `COMMIT` আবার চালাবে"]],
+      why: ["Everything is undone, and what you read may be out of date. The next attempt usually works.", "সবকিছু বাতিল হয়ে গেছে, আর আগে পড়া তথ্যও পুরোনো হয়ে থাকতে পারে। পরের চেষ্টায় সাধারণত কাজ হয়।"],
+    },
+    {
+      q: ["A colleague has changed a row, but hasn't committed yet. You read it with a normal `SELECT`. What happens?", "এক সহকর্মী একটি সারি বদলেছেন, কিন্তু এখনো `COMMIT` করেননি। আপনি সাধারণ `SELECT` দিয়ে সেটি পড়লেন। কী হবে?"],
+      a: [["You get the old version at once", "সঙ্গে সঙ্গে পুরোনো সংস্করণ পাবেন"], ["You get the new version at once", "সঙ্গে সঙ্গে নতুন সংস্করণ পাবেন"], ["You wait for the `COMMIT`", "`COMMIT` পর্যন্ত অপেক্ষা করবেন"]],
+      why: ["The `UPDATE` wrote a new version and left the old one in place. This is MVCC.", "`UPDATE` নতুন একটি সংস্করণ লিখেছে, পুরোনোটি আগের জায়গাতেই আছে। এটিই MVCC।"],
+    },
+  ],
+  partitioning: [
+    {
+      q: ["`visits` has one partition for each year, divided by `visited_on`. Which condition lets PostgreSQL read only one of them?", "`visits` টেবিল `visited_on` ধরে বছর অনুযায়ী ভাগ করা। কোন শর্তে PostgreSQL একটি মাত্র Partition পড়বে?"],
+      a: ["`WHERE visited_on = '2026-03-05'`", "`WHERE member_id = 42 AND id > 1000`", "`WHERE id BETWEEN 1 AND 1000`"],
+      why: ["Only the date says which partition the rows are in. For the other two, any of them could hold a match.", "সারি কোন Partition-এ আছে, তা শুধু তারিখ থেকেই বোঝা যায়। অন্য দুটির বেলায় যেকোনোটিতে মিল থাকতে পারে।"],
+    },
+    {
+      q: ["How do you remove all visits of 2024 most quickly?", "২০২৪ সালের সব উপস্থিতি সবচেয়ে দ্রুত মুছবেন কীভাবে?"],
+      a: ["`DROP TABLE visits_2024;`", "`DELETE FROM visits_2024;`", "`TRUNCATE visits;`"],
+      why: ["`DELETE` has to touch every row. `TRUNCATE visits` is quick, but it empties every year.", "`DELETE`-কে প্রতিটি সারি ধরতে হয়। `TRUNCATE visits` দ্রুত, কিন্তু তাতে সব বছরের তথ্যই মুছে যায়।"],
+    },
+    {
+      q: ["There are partitions for 2024, 2025 and 2026, and no `DEFAULT`. What happens to an `INSERT` for 1 January 2027?", "২০২৪, ২০২৫ ও ২০২৬ সালের Partition আছে, `DEFAULT` নেই। ১ জানুয়ারি ২০২৭ তারিখের একটি `INSERT` দিলে কী হবে?"],
+      a: [["It fails with an error", "ত্রুটি দিয়ে ব্যর্থ হবে"], ["It goes into the 2026 partition", "২০২৬-এর Partition-এ যাবে"], ["PostgreSQL adds a partition for 2027", "PostgreSQL ২০২৭-এর Partition বানিয়ে নেবে"]],
+      why: ["PostgreSQL doesn't create partitions by itself. Prepare the next ones early.", "PostgreSQL নিজে থেকে Partition তৈরি করে না। পরেরগুলো আগেভাগেই তৈরি রাখুন।"],
+    },
+  ],
 };

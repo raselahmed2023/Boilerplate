@@ -8,6 +8,8 @@ FastAPI builds web APIs from ordinary Python functions with type hints. It uses 
 **Beginner:** [FastAPI App and APIRouter](#fastapi-app-and-apirouter) · [Path, Query and Body Parameters](#path-query-and-body-parameters) · [HTTP Status Codes](#http-status-codes) · [Response Models](#response-models) · [Automatic Swagger Documentation](#automatic-swagger-documentation) · [Environment Config](#environment-config)
 
 **Intermediate:** [Pydantic v2 Validation](#pydantic-v2-validation) · [Dependency Injection](#dependency-injection) · [async def vs def](#async-def-vs-def) · [HTTPException and Custom Handlers](#httpexception-and-custom-handlers) · [Middleware and CORS](#middleware-and-cors) · [API Testing](#api-testing)
+
+**Advanced:** [Lifespan: Startup and Shutdown](#lifespan-startup-and-shutdown) · [Dependencies with yield](#dependencies-with-yield) · [Background Tasks](#background-tasks) · [WebSockets](#websockets) · [Streaming Responses](#streaming-responses)
 <!-- /contents -->
 
 ## FastAPI App and APIRouter
@@ -331,3 +333,186 @@ The last line matters most: when one product is missing, the other one must stay
 ### Common mistake: testing only what works
 
 Customers also send wrong phone numbers, broken JSON and orders that are too large. Test those cases as well, because that is where most surprises hide.
+
+## Lifespan: Startup and Shutdown
+<!-- id: lifespan; level: advanced -->
+
+Some things should be ready before the first request arrives, such as a pool of database connections, an HTTP client or a large file in memory. Opening them again for every request would be slow.
+
+The time from the start of the server to its end is called its **lifespan**. A dependency with `scope="lifespan"` runs once, when the server starts, and all requests share its value. The part after `yield` runs when the server stops.
+
+This form is new in FastAPI 0.166. Older code and most videos show another one, which still works: a function with `@asynccontextmanager` that you pass as `FastAPI(lifespan=...)`. Don't use `@app.on_event("startup")` any more, because it is deprecated.
+
+<!-- example -->
+### Real-world example: one client for a price screen
+
+```python advanced/lifespan.py
+async def open_shop_client() -> AsyncIterator[AsyncClient]:
+    # When the server starts
+    async with AsyncClient(base_url="http://localhost:4000", timeout=5) as client:
+        logger.info("Ready to ask the order API")
+        yield client
+    # When the server stops
+    logger.info("The connections to the order API are closed")
+
+
+ShopClient = Annotated[AsyncClient, Depends(open_shop_client, scope="lifespan")]
+```
+
+A screen in the shop window asks the order API for prices. A function only has to write `shop: ShopClient` to use the client. It keeps its connections open between the requests, so each question is answered faster. When the server stops, `async with` closes them.
+
+<!-- mistake -->
+### Common mistake: testing without `with`
+
+`TestClient(app)` alone doesn't run the startup, and FastAPI reports that the dependency "was not initialized". Write `with TestClient(app) as client:`. The startup then runs at the beginning of the block and the shutdown at its end.
+
+## Dependencies with yield
+<!-- id: dependencies-with-yield; level: advanced -->
+
+A dependency can also clean up. Your function gets the value from `yield`, and the code after it runs later. Put it in `finally` if it must run even after an error. An error in your function appears at the `yield`. If you catch it there, raise it again.
+
+`scope` decides when the last part runs:
+
+| `scope` | The part after `yield` runs |
+|---|---|
+| `"function"` | After your function, before the answer is sent |
+| `"request"`, if you write nothing | After the answer was sent |
+
+In a test, you can replace a dependency: `app.dependency_overrides[database_file] = test_file`. Here, `test_file` is a function that returns another path. Everything that needs `database_file` then uses it.
+
+<!-- example -->
+### Real-world example: a payment is saved completely or not at all
+
+```python advanced/transactions.py
+def open_transaction(file: DatabaseFile) -> Iterator[sqlite3.Connection]:
+    # FastAPI may use another thread for each step, so SQLite must allow that.
+    database = sqlite3.connect(file, check_same_thread=False)
+    try:
+        yield database
+        database.commit()  # Skipped if the request fails
+    finally:
+        database.close()  # Always runs, and forgets what wasn't committed
+
+
+# With "function", the commit runs before the answer is sent.
+Transaction = Annotated[sqlite3.Connection, Depends(open_transaction, scope="function")]
+```
+
+A payment needs two changes: one new line in the book, and a smaller amount that the customer owes. If the second one fails, `commit` never runs, and the first one isn't saved either. `close` runs in both cases.
+
+<!-- mistake -->
+### Common mistake: saving after the answer
+
+With the usual scope, the commit would run after the answer was sent. If the disk is full, the customer has already read "201 Created", but nothing was saved. Use `scope="function"` for a commit. The usual scope is right for things that the answer still needs, such as a file that is being sent.
+
+## Background Tasks
+<!-- id: background-tasks; level: advanced -->
+
+Customers shouldn't have to wait for work that doesn't change their answer, such as sending an SMS. Add a parameter with the type `BackgroundTasks` and hand over the work: `add_task(function, value)`. FastAPI sends the answer first and then runs the tasks, one after the other, in the same process.
+
+This suits short work that may fail now and then. The tasks exist only in the server's memory. If the server crashes, they are lost, and nobody tries again after an error.
+
+If the work is important, takes minutes or needs a second try, use a **queue** such as Celery with Redis. The tasks are then stored outside your server, and other programs, the **workers**, carry them out.
+
+<!-- example -->
+### Real-world example: an SMS after the order
+
+```python advanced/background_tasks.py
+async def confirm_by_sms(order: Order) -> None:
+    try:
+        await send_sms(order.customer.phone, f"We have your order. Total: ৳{order.total:,}")
+    except Exception:
+        # The customer already has the answer, so only the log can tell the staff.
+        logger.exception("No SMS was sent for order %s", order.id)
+
+
+@app.post("/api/orders", status_code=status.HTTP_201_CREATED)
+async def create_order(new_order: NewOrder, orders: Orders, background: BackgroundTasks) -> Order:
+    order = await orders.create(new_order)
+    background.add_task(confirm_by_sms, order)
+    return order
+```
+
+The SMS service needs three seconds here, but the customer has the answer after a few milliseconds. By then, nobody can send an error to the customer any more. So the task catches it and writes the order's id to the log.
+
+<!-- mistake -->
+### Common mistake: leaving the important part to a task
+
+If you save the order itself in a background task, the customer reads "201 Created" before anything is saved. After a crash, the order is gone. Save first, then answer, and leave only the message to the task.
+
+## WebSockets
+<!-- id: websockets; level: advanced -->
+
+Normally the browser asks and the server answers. A **WebSocket** is a connection that stays open, so the server can send something at any time. This suits chats and live displays.
+
+- `accept()` opens the connection.
+- `send_json()` sends a message, and `receive_text()` waits for one.
+- When the other side leaves, `receive_text()` raises `WebSocketDisconnect`.
+
+In the browser, `new WebSocket("wss://…")` starts the connection. If it breaks, your JavaScript has to open a new one.
+
+uvicorn needs one more package for this: `python -m pip install websockets`. And CORS doesn't protect a WebSocket, so check in your own code who may connect.
+
+<!-- example -->
+### Real-world example: customers follow their order
+
+```python advanced/live_status.py
+@app.websocket("/api/orders/{order_id}/live")
+async def follow_order(socket: WebSocket, order_id: UUID) -> None:
+    try:
+        order = await app.state.orders.get(order_id)
+    except NotFoundError:
+        raise WebSocketException(status.WS_1008_POLICY_VIOLATION) from None
+
+    await socket.accept()
+    watchers.add((order_id, socket))
+    try:
+        await socket.send_json({"status": order.status})
+        while True:
+            await socket.receive_text()  # Waits until the customer leaves
+    except WebSocketDisconnect:
+        pass
+    finally:
+        watchers.discard((order_id, socket))
+```
+
+`watchers` holds all open connections. When staff change a status, `LiveOrders` in the same file sends it to everyone who is watching this order. `finally` removes the connection in every case, or the set would only grow. The messages contain no name or phone number, because everyone who has the order's id can connect.
+
+<!-- mistake -->
+### Common mistake: expecting it to work with several processes
+
+Each server process has its own `watchers`. If the customer is connected to one process and the change arrives at another, no message is sent. With several processes, pass the changes on through a shared service, such as Redis.
+
+## Streaming Responses
+<!-- id: streaming-responses; level: advanced -->
+
+Usually, the server builds the whole answer in memory and then sends it. For a report with 100,000 rows, that is a waste, and a few such requests at once can fill the memory.
+
+A `StreamingResponse` takes a generator. It sends each part as soon as `yield` hands it over, and then the part can be forgotten. The download also starts at once.
+
+This only helps if every step works in small pieces. If you first load all rows into a list, the memory is already full. The parts shouldn't be tiny either. In our test, 50,000 rows took 18 seconds when sent one by one, and less than one second in parts of 1,000.
+
+<!-- example -->
+### Real-world example: a year of sales as a CSV file
+
+```python advanced/csv_report.py
+def csv_parts(sales: Iterable[Sale], rows_per_part: int = 1000) -> Iterator[str]:
+    part = StringIO()
+    part.write("\ufeff")  # Helps Excel to show Bangla text
+    writer = csv.writer(part)
+    writer.writerow(["date", "product", "quantity", "total"])
+    for number, sale in enumerate(sales, start=1):
+        writer.writerow(sale)
+        if number % rows_per_part == 0:
+            yield part.getvalue()
+            part.seek(0)
+            part.truncate()  # Start again with an empty part
+    yield part.getvalue()
+```
+
+The function that answers the request returns `StreamingResponse(csv_parts(sales), media_type="text/csv")`. `part` is a small file in memory. It is emptied after every 1,000 rows, so the report never needs more than about half a megabyte, however long it is.
+
+<!-- mistake -->
+### Common mistake: counting on an error code in the middle
+
+The status `200` is sent before the first part. If the database fails at row 50,000, it is too late for a `500`. The connection breaks off, and the customer has half a file. So check the login and the filters before you return the `StreamingResponse`.

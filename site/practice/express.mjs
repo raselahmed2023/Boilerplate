@@ -220,4 +220,89 @@ export default {
       why: ["A real request passes through routes, middleware and services, just like a customer's request.", "সত্যিকারের অনুরোধ Route, Middleware ও Service পার হয়ে যায়, ঠিক ক্রেতার অনুরোধের মতো।"],
     },
   ],
+  streams: [
+    {
+      q: ["`res.write(line)` returns `false`. What does that tell you?", "`res.write(line)` থেকে `false` এলে কী বোঝা যায়?"],
+      a: [["Wait before you send more", "আরও পাঠানোর আগে অপেক্ষা করতে হবে"], ["The line was lost and must be sent again", "লাইনটি হারিয়ে গেছে, আবার পাঠাতে হবে"], ["The customer closed the page", "ক্রেতা পৃষ্ঠাটি বন্ধ করে দিয়েছেন"]],
+      why: ["The line is kept, but the buffer is full. The event `drain` says when there is room again.", "লাইনটি জমা আছে, তবে রাখার জায়গা ভরে গেছে। আবার জায়গা হলে `drain` Event তা জানায়।"],
+    },
+    {
+      q: ["An export reads 300,000 orders and writes each one with `res.write()` in a loop. The customer's connection is slow. What happens?", "একটি লুপ ৩,০০,০০০ অর্ডার পড়ে প্রতিটি `res.write()` দিয়ে লিখছে। ক্রেতার ইন্টারনেট ধীর। কী হবে?"],
+      a: [["The lines pile up in the server's memory", "লাইনগুলো সার্ভারের মেমোরিতে জমতে থাকবে"], ["The loop slows down to the speed of the customer", "লুপটি ক্রেতার গতির সঙ্গে মিলিয়ে ধীর হয়ে যাবে"], ["Express leaves out the lines that don't fit", "যে লাইনের জায়গা হয় না, Express তা বাদ দেবে"]],
+      why: ["A loop doesn't look at the answer of `res.write()`. `pipeline()` does, and waits.", "লুপটি `res.write()`-এর উত্তর দেখে না। `pipeline()` দেখে এবং অপেক্ষা করে।"],
+    },
+    {
+      q: ["The database fails in the middle of a download. Why does `pipeline()` break the connection off?", "ডাউনলোডের মাঝখানে ডেটাবেসে সমস্যা হলো। `pipeline()` তখন সংযোগ কেটে দেয় কেন?"],
+      a: [["So that half a file doesn't look complete", "যাতে অর্ধেক ফাইলকে পুরো মনে না হয়"], ["So that the browser gets the status `500`", "যাতে ব্রাউজার ঠিকমতো `500` Status-টি পায়"], ["So that the database starts again", "যাতে ডেটাবেস আবার চালু হয়"]],
+      why: ["The status `200` has already been sent. Only a broken connection can still show the problem.", "`200` Status তো আগেই চলে গেছে। সমস্যাটি বোঝানোর একমাত্র উপায় তখন সংযোগ কেটে দেওয়া।"],
+    },
+  ],
+  "http-caching": [
+    {
+      q: ["The browser sends `If-None-Match: \"v7\"`, and the list still has the ETag `\"v7\"`. What does the server answer?", "ব্রাউজার পাঠাল `If-None-Match: \"v7\"`, আর তালিকার ETag এখনো `\"v7\"`। সার্ভার কী উত্তর দেবে?"],
+      a: [["`304`, without a body", "`304`, কোনো তথ্য ছাড়া"], ["`200`, with the whole list", "`200`, পুরো তালিকাসহ"], ["`404`, without a body", "`404`, কোনো তথ্য ছাড়া"]],
+      why: ["The browser already has this version. `304 Not Modified` tells it to use its copy.", "এই সংস্করণ ব্রাউজারের কাছেই আছে। `304 Not Modified` তাকে নিজের কপি ব্যবহার করতে বলে।"],
+    },
+    {
+      q: ["What does `Cache-Control: no-cache` mean?", "`Cache-Control: no-cache` লিখলে কী বোঝায়?"],
+      a: [["Ask before using the copy", "ব্যবহারের আগে জিজ্ঞেস করো"], ["Never keep a copy of this answer", "এই উত্তরের কোনো কপি রেখো না"], ["Keep the copy for as long as you like", "যত দিন খুশি কপিটি রেখে দাও"]],
+      why: ["The name is misleading. `no-store` is the one that forbids keeping a copy.", "নামটি বিভ্রান্তিকর। কপি রাখতে নিষেধ করে `no-store`।"],
+    },
+    {
+      q: ["A customer opens \"My orders\" and sees the orders of a stranger. Which header can cause this?", "একজন ক্রেতা \"আমার অর্ডার\" খুলে অন্য একজনের অর্ডার দেখলেন। কোন Header-এর কারণে এমন হতে পারে?"],
+      a: ["`Cache-Control: public, max-age=60`", "`Cache-Control: private, no-cache`", "`Cache-Control: no-store`"],
+      why: ["With `public`, a CDN may keep the answer for one customer and give it to the next.", "`public` লেখা থাকলে CDN একজনের উত্তর রেখে দিয়ে পরের জনকে দিতে পারে।"],
+    },
+  ],
+  "idempotency-keys": [
+    {
+      q: ["Who creates the idempotency key of an order?", "একটি অর্ডারের Idempotency Key তৈরি করে কে?"],
+      a: [["The website, before the first attempt", "ওয়েবসাইট, প্রথমবার পাঠানোর আগে"], ["The server, after it has saved the order", "সার্ভার, অর্ডারটি জমা হয়ে যাওয়ার পরে"], ["The database, together with the order number", "ডেটাবেস, অর্ডার নম্বরের সঙ্গে"]],
+      why: ["The answer may get lost. Only a key that the website already has can be sent again.", "উত্তর পথে হারিয়ে যেতে পারে। যে Key ওয়েবসাইটের কাছে আগে থেকেই আছে, শুধু সেটিই আবার পাঠানো যায়।"],
+    },
+    {
+      q: ["`async function send(order) { const key = crypto.randomUUID(); … }` runs again after a timeout. Why are there two orders?", "`async function send(order) { const key = crypto.randomUUID(); … }` সময় শেষ হওয়ার পর আবার চলল। অর্ডার দুটি হলো কেন?"],
+      a: [["Each attempt has another key", "প্রতিবার আলাদা Key গেছে"], ["The key is too short to be safe", "Key-টি খুব ছোট, তাই নিরাপদ নয়"], ["`POST` can't have extra headers", "`POST`-এ বাড়তি Header দেওয়া যায় না"]],
+      why: ["For the server, these are two different orders. Create the key outside of the function that sends.", "সার্ভারের কাছে এগুলো দুটি আলাদা অর্ডার। যে Function পাঠায়, Key তৈরি করুন তার বাইরে।"],
+    },
+    {
+      q: ["Five requests with the same key arrive at the same moment. Why is only one order created?", "একই Key নিয়ে পাঁচটি অনুরোধ একই মুহূর্তে এল। অর্ডার একটিই তৈরি হয় কেন?"],
+      a: [["The promise is saved at once", "Promise-টি সঙ্গে সঙ্গে জমা রাখা হয়"], ["Express handles one request per second", "Express সেকেন্ডে একটি অনুরোধ সামলায়"], ["The other four get the status `409`", "বাকি চারটি `409` Status পায়"]],
+      why: ["The other four find the promise of the first one and wait for the same result.", "বাকি চারটি প্রথমটির Promise খুঁজে পায় এবং একই ফলাফলের জন্য অপেক্ষা করে।"],
+    },
+  ],
+  "request-context": [
+    {
+      q: ["How does a service read the id of the current request?", "একটি Service চলতি অনুরোধের Id কীভাবে পড়বে?"],
+      a: ["`context.getStore()`", "`context.run()`", "`res.locals.getStore()`"],
+      why: ["`run()` starts a new store, once for each request. `getStore()` reads it, wherever the code is.", "`run()` প্রতিটি অনুরোধের জন্য নতুন ভান্ডার চালু করে। `getStore()` যেকোনো জায়গা থেকে সেটি পড়ে।"],
+    },
+    {
+      q: ["`let requestId;` stands at the top of a file, and a middleware sets it for each request. When does the log become wrong?", "ফাইলের শুরুতে আছে `let requestId;`, আর একটি Middleware প্রতিটি অনুরোধে তা বদলায়। Log কখন ভুল হবে?"],
+      a: [["When two requests run at once", "যখন দুটি অনুরোধ একসঙ্গে চলে"], ["When the server has been started again", "যখন সার্ভার আবার চালু করা হয়"], ["When a request has no body", "যখন অনুরোধে কোনো Body থাকে না"]],
+      why: ["While the first one waits, the second one overwrites the id. Both now write the same id.", "প্রথমটি অপেক্ষা করার সময় দ্বিতীয়টি Id বদলে দেয়। তখন দুটিই একই Id লেখে।"],
+    },
+    {
+      q: ["Which value belongs in the store, and not in a parameter?", "কোনটি Parameter-এ না দিয়ে ভান্ডারে রাখা উচিত?"],
+      a: [["The request id for the log", "Log-এর জন্য Request Id"], ["The order that is saved", "যে অর্ডার জমা রাখা হচ্ছে"], ["The price that is calculated with", "যে দাম দিয়ে হিসাব হচ্ছে"]],
+      why: ["What a function needs for its work should be visible in its parameters. The id only accompanies the request.", "কাজের জন্য Function-এর যা লাগে, তা তার Parameter-এই দেখা যাওয়া উচিত। Id শুধু অনুরোধের সঙ্গে থাকে।"],
+    },
+  ],
+  "worker-threads": [
+    {
+      q: ["Which work belongs in a worker thread?", "কোন কাজটি Worker Thread-এ দেওয়া উচিত?"],
+      a: [["Finding the best delivery route", "ডেলিভারির সেরা পথ হিসাব করা"], ["Waiting for an answer from a bank", "ব্যাংকের উত্তরের জন্য অপেক্ষা করা"], ["Reading an order from the database", "ডেটাবেস থেকে একটি অর্ডার পড়া"]],
+      why: ["Only the calculation keeps the processor busy. Node.js waits for the other two in the background.", "শুধু হিসাবের কাজটিই Processor-কে ব্যস্ত রাখে। বাকি দুটির জন্য Node.js আড়ালে অপেক্ষা করে।"],
+    },
+    {
+      q: ["A route handler calculates for four seconds in the main thread. Another customer asks for `/health` meanwhile. What happens?", "একটি Route মূল Thread-এ চার সেকেন্ড ধরে হিসাব করছে। এর মধ্যে আরেকজন `/health` চাইলেন। কী হবে?"],
+      a: [["It answers after the calculation", "হিসাব শেষ হওয়ার পর উত্তর আসবে"], ["It answers at once, as always", "সব সময়ের মতো সঙ্গে সঙ্গে উত্তর আসবে"], ["Express stops the calculation first", "Express আগে হিসাবটি থামিয়ে দেবে"]],
+      why: ["One thread does one thing at a time. A worker leaves the main thread free for others.", "একটি Thread একবারে একটিই কাজ করে। Worker থাকলে মূল Thread অন্যদের জন্য ফাঁকা থাকে।"],
+    },
+    {
+      q: ["How does the result get from the worker to the main thread?", "Worker থেকে ফলাফল মূল Thread-এ পৌঁছায় কীভাবে?"],
+      a: [["As a message", "বার্তা হিসেবে"], ["Through a shared variable", "দুজনের একই Variable দিয়ে"], ["With `return` in the worker file", "Worker ফাইলের `return` দিয়ে"]],
+      why: ["The two threads don't share variables. The worker calls `parentPort.postMessage()`.", "দুটি Thread-এর মধ্যে Variable ভাগাভাগি হয় না। Worker চালায় `parentPort.postMessage()`।"],
+    },
+  ],
 };

@@ -8,6 +8,8 @@ Prisma lets you work with a database through typed TypeScript methods instead of
 **Beginner:** [What an ORM Is](#what-an-orm-is) · [schema.prisma and Datasources](#schemaprisma-and-datasources) · [Models](#models) · [Migrations](#migrations) · [Prisma Client CRUD](#prisma-client-crud) · [Seeding](#seeding)
 
 **Intermediate:** [One-to-One, One-to-Many and Many-to-Many Relations](#one-to-one-one-to-many-and-many-to-many-relations) · [Filtering, Sorting and Pagination](#filtering-sorting-and-pagination) · [Nested Writes](#nested-writes) · [include and select](#include-and-select) · [Transactions](#transactions) · [End-to-End Type Safety](#end-to-end-type-safety)
+
+**Advanced:** [Client Extensions](#client-extensions) · [Raw SQL Queries](#raw-sql-queries) · [The N+1 Problem](#the-n1-problem) · [Optimistic Concurrency](#optimistic-concurrency) · [Migrations without Downtime](#migrations-without-downtime)
 <!-- /contents -->
 
 ## What an ORM Is
@@ -387,3 +389,199 @@ You never write the type of an order by hand, so it can't become outdated.
 ### Common mistake: trusting types for data from outside
 
 Types are gone when the program runs. A web form can still send a price of `"free"`. Check such data first, for example with Zod, and then give it to Prisma.
+
+## Client Extensions
+<!-- id: client-extensions; level: advanced -->
+
+`$extends` adds your own parts to the Prisma client. It returns a new client that uses the same connections. The old client stays as it was.
+
+| Part | What it adds |
+|---|---|
+| `result` | A field on every row |
+| `model` | A method next to `findMany` and `create` |
+| `query` | Code that runs around a query |
+| `client` | A method on the client itself |
+
+A field that you add with `result` is a **computed field**. It isn't stored in the table. `needs` lists the columns that it uses, and Prisma loads them for you. `compute` works out the value when your code reads it. TypeScript knows the new fields and methods too.
+
+<!-- example -->
+### Real-world example: a label and a question for every product
+
+```ts advanced/client-extensions.ts
+    result: {
+      product: {
+        label: {
+          needs: { name: true, price: true },
+          compute: ({ name, price }) => `${name}: ৳${price}`,
+        },
+      },
+    },
+    model: {
+      product: {
+        async isAvailable(slug: string, quantity: number) {
+          const products = Prisma.getExtensionContext(this);
+          return (await products.count({ where: { slug, stock: { gte: quantity } } })) === 1;
+        },
+      },
+    },
+```
+
+Every product from the new client has a `label`, such as "Jute Tote Bag: ৳850", and `product.isAvailable("tote-bag", 2)` works like a built-in method. `getExtensionContext(this)` gives you the model on which the method was called.
+
+<!-- mistake -->
+### Common mistake: searching by a computed field
+
+`where: { label: "…" }` fails, because the database has no such column. Search by the real columns, here `name` and `price`. If you must search or sort by a value, store it in a column.
+
+## Raw SQL Queries
+<!-- id: raw-queries; level: advanced -->
+
+Some questions can't be asked with Prisma's methods, for example the sum of price times quantity. Then you write the SQL yourself. `$queryRaw` returns rows, and `$executeRaw` changes rows and returns their number.
+
+Write the SQL between backticks, directly after the method. Then each `${…}` becomes a **parameter**: the database gets it apart from the SQL and treats it only as a value.
+
+`$queryRawUnsafe` takes an ordinary text. If you build that text from user input, a visitor can add commands of their own. This attack is called **SQL injection**.
+
+The type in `$queryRaw<…>` is your own promise. Prisma doesn't check it. With **TypedSQL**, a preview feature, Prisma works out the types from an SQL file.
+
+<!-- example -->
+### Real-world example: the revenue of each product
+
+```ts advanced/raw-queries.ts
+  // Prisma sends the values in ${…} apart from the SQL, so nobody can add a command.
+  const rows = await db.$queryRaw<{ name: string; revenue: bigint }[]>`
+    SELECT Product.name, SUM(OrderItem.quantity * OrderItem.unitPrice) AS revenue
+    FROM OrderItem
+    JOIN Product ON Product.id = OrderItem.productId
+    WHERE Product.name LIKE ${`%${text}%`}
+    GROUP BY Product.id
+    HAVING revenue >= ${minimum}
+    ORDER BY revenue DESC
+  `;
+  return rows.map(({ name, revenue }) => ({ name, revenue: Number(revenue) }));
+```
+
+If somebody searches for `' UNION SELECT phone, address FROM Profile --`, this query looks for a product with that strange name and finds none. With `$queryRawUnsafe`, the same text can return the phone numbers of your customers. `SUM` gives a `bigint`, and `Number()` makes a normal number of it.
+
+<!-- mistake -->
+### Common mistake: a column name in `${…}`
+
+`ORDER BY ${column}` gives no error in SQLite, but it doesn't sort. The database gets the text "price", not the column. Choose the column from a fixed list in your code and insert it with `Prisma.raw()`. Never give user input to `Prisma.raw()`, because it isn't checked.
+
+## The N+1 Problem
+<!-- id: n-plus-one; level: advanced -->
+
+One query loads a list. If your code then runs another query for each row, 20 orders need 1 + 20 queries. This is the **N+1 problem**. With five test orders nobody notices it, but every query takes time, and a real page gets slow.
+
+- **Find it:** create the client with `log: ["query"]`, and Prisma prints each query. If the same `SELECT` appears again and again, you have found it.
+- **Fix it:** ask for the related data in the first query, with `include` or `select`. Prisma then loads all customers together, with `WHERE id IN (…)`.
+
+<!-- example -->
+### Real-world example: orders with their customers
+
+```ts advanced/n-plus-one.ts
+// 20 orders: 21 queries.
+export async function listOrdersSlowly(db: Database) {
+  const orders = await db.order.findMany({ orderBy: { id: "desc" }, take: 20 });
+  const rows = [];
+  for (const { id, total, userId } of orders) {
+    const user = await db.user.findUniqueOrThrow({ where: { id: userId } });
+    rows.push({ id, total, user: { name: user.name } });
+  }
+  return rows;
+}
+
+// 20 orders: 2 queries.
+export async function listOrders(db: Database) {
+  return db.order.findMany({
+    select: { id: true, total: true, user: { select: { name: true } } },
+    orderBy: { id: "desc" },
+    take: 20,
+  });
+}
+```
+
+Both functions return the same rows. The second one is shorter and always sends two queries, no matter how many orders there are.
+
+<!-- mistake -->
+### Common mistake: starting all queries at the same time
+
+`Promise.all(orders.map((order) => db.orderItem.findMany(…)))` waits less, but it still sends one query for each order, and all of them want a connection at once. Prisma combines only `findUnique` calls that start together. Ask for the items in the first query instead.
+
+## Optimistic Concurrency
+<!-- id: optimistic-concurrency; level: advanced -->
+
+Two sales read the stock at the same moment, and both see one bag. If each of them then saves its own result, the bag is sold twice. There are two ways to prevent this:
+
+| Way | What happens |
+|---|---|
+| **Pessimistic** | The first sale locks the row, and the second one waits |
+| **Optimistic** | Nobody waits. A sale is saved only if the row is still as it was read |
+
+In Prisma, the value that you read goes into `where`. If `count` is 0, somebody else was faster: read again and repeat.
+
+If many fields can change, add one column for this, `version Int @default(0)`. Every change asks for the version that it has read and saves `version: { increment: 1 }`.
+
+<!-- example -->
+### Real-world example: selling what is left
+
+```ts advanced/optimistic-concurrency.ts
+  for (let attempt = 1; attempt <= 5; attempt += 1) {
+    const { stock } = await db.product.findUniqueOrThrow({ where: { slug } });
+    const sold = Math.min(stock, wanted);
+    if (sold === 0) return 0;
+
+    // Save only if the stock is still the number that we have just read.
+    const { count } = await db.product.updateMany({
+      where: { slug, stock },
+      data: { stock: stock - sold },
+    });
+    if (count === 1) return sold;
+  }
+```
+
+Six rugs are left, and three customers want four each at the same moment. They get 4, 2 and 0. Without `stock` in `where`, each of them would get four.
+
+<!-- mistake -->
+### Common mistake: loading the version again before saving
+
+Two employees open the same product in a form. If your server loads the current version when one of them saves, the condition always fits, and the other person's change is lost. Send the version to the form together with the data, and use that one in `where`.
+
+## Migrations without Downtime
+<!-- id: safe-migrations; level: advanced -->
+
+While you install a new version of a shop, the old code still runs for a while. If a migration removes a column that this code uses, customers see errors. So change the database in small steps, and make each step fit the code before and after it. This is called **expand and contract**:
+
+| Step | Database | Code |
+|---|---|---|
+| 1. Expand | Add `pricePaisa Int?` | No change |
+| 2. Write both | No change | Saves the price in both columns |
+| 3. Fill | Give the old rows a value | No change |
+| 4. Switch | Make `price` optional | Uses only `pricePaisa` |
+| 5. Contract | Remove `price` | No change |
+
+For step 4, write `price Int? @ignore`. The column stays in the schema, but the client doesn't use it any more.
+
+<!-- example -->
+### Real-world example: filling the new column
+
+```ts advanced/safe-migrations.ts
+export async function fillPricePaisa(db: Database, batch = 500): Promise<number> {
+  let filled = 0;
+  while (true) {
+    const count = await db.$executeRaw`
+      UPDATE Product SET pricePaisa = price * 100
+      WHERE id IN (SELECT id FROM Product WHERE pricePaisa IS NULL LIMIT ${batch})
+    `;
+    filled += count;
+    if (count < batch) return filled;
+  }
+}
+```
+
+This is step 3. It changes 500 rows at a time, so customers don't have to wait for one huge update. If it stops halfway, run it again. It takes only the rows that are still empty.
+
+<!-- mistake -->
+### Common mistake: renaming a field in the schema
+
+If you rename `price` to `pricePaisa`, Prisma sees one field that is gone and one that is new. Its migration would delete the old column with all prices. Create the migration with `--create-only` and read the SQL before you apply it. If only the name in your code should change, write `pricePaisa Int @map("price")`.

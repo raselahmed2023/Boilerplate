@@ -203,4 +203,89 @@ export default {
       why: ["Prisma needs the exact type to work out the type of the result. The check happens in the editor, before the program runs.", "ফলাফলের Type বের করতে Prisma-র এই নির্দিষ্ট Type লাগে। যাচাইটি হয় Editor-এই, প্রোগ্রাম চলার আগে।"],
     },
   ],
+  "client-extensions": [
+    {
+      q: ["What does `db.$extends({ … })` do with `db` itself?", "`db.$extends({ … })` চালালে মূল `db`-র কী হয়?"],
+      a: [["Nothing, it returns a new client", "কিছুই না, আসে নতুন একটি Client"], ["It adds the new parts to `db`", "`db`-তে নতুন অংশগুলো যোগ হয়"], ["It closes `db` and opens it again", "`db` বন্ধ হয়ে আবার খোলে"]],
+      why: ["Use the returned client in your app. Both share the same connections.", "অ্যাপে ফেরত আসা Client-টি ব্যবহার করুন। দুটিই একই Connection-গুলো ব্যবহার করে।"],
+    },
+    {
+      q: ["`label: { needs: { name: true, price: true }, compute: … }` What is `needs` for?", "`label: { needs: { name: true, price: true }, compute: … }` লেখা আছে। `needs`-এর কাজ কী?"],
+      a: [["It tells Prisma which columns to load", "কোন কলামগুলো আনতে হবে, তা Prisma-কে বলে"], ["It makes these columns required in the table", "টেবিলে এই কলামগুলো বাধ্যতামূলক করে"], ["It hides these columns from the result", "ফলাফল থেকে এই কলামগুলো লুকিয়ে রাখে"]],
+      why: ["Even if you select only `label`, Prisma loads `name` and `price`, so that `compute` can use them.", "শুধু `label` চাইলেও Prisma `name` ও `price` নিয়ে আসে, যাতে `compute` সেগুলো ব্যবহার করতে পারে।"],
+    },
+    {
+      q: ["`label` is a computed field. Why does `findMany({ where: { label: \"Coasters\" } })` fail?", "`label` একটি Computed Field। `findMany({ where: { label: \"Coasters\" } })` ব্যর্থ হয় কেন?"],
+      a: [["The database has no such column", "ডেটাবেসে এমন কোনো কলাম নেই"], ["`findMany` can't search for text", "`findMany` লেখা দিয়ে খুঁজতে পারে না"], ["The field needs an index first", "আগে Field-টির জন্য Index লাগে"]],
+      why: ["The value is worked out in your program, after the rows have arrived. Search by real columns.", "সারিগুলো আসার পর মানটি হিসাব হয় আপনার প্রোগ্রামে। খুঁজতে হয় আসল কলাম দিয়ে।"],
+    },
+  ],
+  "raw-queries": [
+    {
+      q: ["Which of these is safe with user input in `text`?", "`text`-এ ব্যবহারকারীর দেওয়া তথ্য আছে। কোনটি নিরাপদ?"],
+      a: ["`` db.$queryRaw`… WHERE name = ${text}` ``", "``db.$queryRawUnsafe(`… WHERE name = '${text}'`)``", "`db.$queryRawUnsafe(\"… WHERE name = '\" + text + \"'\")`"],
+      why: ["With `$queryRaw`, the text travels apart from the SQL. With `$queryRawUnsafe`, it becomes part of the command.", "`$queryRaw`-তে লেখাটি SQL থেকে আলাদাভাবে যায়। `$queryRawUnsafe`-এ সেটি কমান্ডেরই অংশ হয়ে যায়।"],
+    },
+    {
+      q: ["You write `` $queryRaw`SELECT … ORDER BY ${column}` `` with `column = \"price\"` in SQLite. What happens?", "SQLite-এ `column = \"price\"` রেখে লিখলেন `` $queryRaw`SELECT … ORDER BY ${column}` ``। কী হবে?"],
+      a: [["The rows come back unsorted", "সারিগুলো না সাজানো অবস্থায় আসবে"], ["The rows come back sorted by price", "সারিগুলো দাম ধরে সাজানো অবস্থায় আসবে"], ["The rows come back without a price", "সারিগুলো দাম ছাড়া আসবে"]],
+      why: ["A parameter is always a value. The database sorts by the same text for every row, so nothing moves.", "Parameter সব সময় একটি মান। প্রতিটি সারির জন্য একই লেখা ধরে সাজানো হয়, তাই কিছুই নড়ে না।"],
+    },
+    {
+      q: ["Who checks that the rows really fit the type in `$queryRaw<Row[]>`?", "সারিগুলো `$queryRaw<Row[]>`-এর Type-এর সঙ্গে সত্যিই মেলে কি না, তা কে যাচাই করে?"],
+      a: [["Nobody, it is only your promise", "কেউ না, এটি শুধু আপনার দেওয়া কথা"], ["Prisma, when the rows arrive", "Prisma, সারিগুলো আসার সময়"], ["TypeScript, when the program runs", "TypeScript, প্রোগ্রাম চলার সময়"]],
+      why: ["If you write `number`, but `SUM` returns a `bigint`, no tool warns you. Look at a real result once.", "আপনি `number` লিখলেন, অথচ `SUM` দিল `bigint`, তবু কেউ সাবধান করবে না। একবার আসল ফলাফল দেখে নিন।"],
+    },
+  ],
+  "n-plus-one": [
+    {
+      q: ["A page loads 50 orders with one query and then the customer of each order in a loop. How many queries is that?", "একটি পাতা এক Query-তে ৫০টি অর্ডার আনে, তারপর লুপের ভেতরে প্রতিটি অর্ডারের ক্রেতাকে আনে। মোট কয়টি Query?"],
+      a: [["51", "৫১টি"], ["50", "৫০টি"], ["2", "২টি"]],
+      why: ["One for the list and one for each order. With `include` or `select`, two are enough.", "তালিকার জন্য একটি, আর প্রতিটি অর্ডারের জন্য একটি। `include` বা `select` দিলে দুটিই যথেষ্ট।"],
+    },
+    {
+      q: ["How do you find an N+1 problem in a Prisma app?", "Prisma-র অ্যাপে N+1 সমস্যা কীভাবে খুঁজে পাবেন?"],
+      a: [["Turn on the query log and count", "Query-র Log চালু করে গুনে দেখে"], ["Run `prisma migrate` and read the SQL", "`prisma migrate` চালিয়ে SQL পড়ে"], ["Check the types with `npm run check`", "`npm run check` দিয়ে Type যাচাই করে"]],
+      why: ["With `log: [\"query\"]`, the same `SELECT` appears again and again. The code itself is valid, so no check complains.", "`log: [\"query\"]` দিলে একই `SELECT` বারবার দেখা যায়। কোডে কোনো ভুল নেই, তাই কোনো যাচাইয়ে এটি ধরা পড়ে না।"],
+    },
+    {
+      q: ["`Promise.all(orders.map((o) => db.orderItem.findMany({ where: { orderId: o.id } })))` What does `Promise.all` change here?", "`Promise.all(orders.map((o) => db.orderItem.findMany({ where: { orderId: o.id } })))` এখানে `Promise.all` কী বদলায়?"],
+      a: [["The queries start together, but there are just as many", "Query-গুলো একসঙ্গে শুরু হয়, কিন্তু সংখ্যা একই থাকে"], ["The queries become one, so there is no problem left", "Query-গুলো মিলে একটি হয়, তাই সমস্যা আর থাকে না"], ["The queries run in the browser, not on the server", "Query-গুলো সার্ভারে নয়, ব্রাউজারে চলে"]],
+      why: ["They even compete for the connections. Ask for the items in the first query with `include`.", "উল্টো সবগুলো Connection নিয়ে টানাটানি করে। প্রথম Query-তেই `include` দিয়ে পণ্যগুলো চেয়ে নিন।"],
+    },
+  ],
+  "optimistic-concurrency": [
+    {
+      q: ["What does \"optimistic\" mean here?", "এখানে \"Optimistic\" বলতে কী বোঝায়?"],
+      a: [["Lock nothing, and check when you save", "কিছু না আটকে জমা দেওয়ার সময় যাচাই করা"], ["Lock the row, and check when you read", "সারিটি আটকে পড়ার সময় যাচাই করা"], ["Save at once, and never check at all", "সঙ্গে সঙ্গে জমা দেওয়া, কোনো যাচাই না করা"]],
+      why: ["You expect that a conflict is rare. If one happens, the condition doesn't fit, and you try again.", "ধরে নেওয়া হয় সংঘাত কমই হবে। হলে শর্তটি মেলে না, আর তখন আবার চেষ্টা করতে হয়।"],
+    },
+    {
+      q: ["`updateMany({ where: { slug, stock }, data: { stock: stock - 1 } })` returns `count: 0`. What do you do?", "`updateMany({ where: { slug, stock }, data: { stock: stock - 1 } })` থেকে এল `count: 0`। এখন কী করবেন?"],
+      a: [["Read the row again and repeat", "সারিটি আবার পড়ে নতুন করে চেষ্টা করব"], ["Run the same update once more", "একই পরিবর্তনটি আরেকবার চালিয়ে দেব"], ["Tell the customer that it worked", "ক্রেতাকে জানাব যে কাজটি হয়ে গেছে"]],
+      why: ["Somebody else changed the stock. The same update would still look for the old number and fail again.", "অন্য কেউ মজুত বদলে ফেলেছে। একই পরিবর্তন আবার চালালে সেটি পুরোনো সংখ্যাই খুঁজবে এবং আবার ব্যর্থ হবে।"],
+    },
+    {
+      q: ["Two employees edit the same product in a form. Which version belongs in `where`?", "দুজন কর্মী ফর্মে একই পণ্য বদলাচ্ছেন। `where`-এ কোন সংস্করণটি থাকবে?"],
+      a: [["The one from when the form was opened", "ফর্ম খোলার সময় যেটি ছিল"], ["The one from right before saving", "জমা দেওয়ার ঠিক আগে যেটি থাকে"], ["The one that the change will create", "পরিবর্তনের পর যেটি হবে"]],
+      why: ["Only this version shows whether anybody changed the product in the meantime.", "মাঝখানে কেউ পণ্যটি বদলেছেন কি না, তা শুধু এই সংস্করণ থেকেই বোঝা যায়।"],
+    },
+  ],
+  "safe-migrations": [
+    {
+      q: ["What is the first step of expand and contract?", "Expand and Contract-এর প্রথম ধাপ কোনটি?"],
+      a: [["Add the new column as optional", "নতুন কলামটি ঐচ্ছিক হিসেবে যোগ করা"], ["Rename the old column in the table", "টেবিলে পুরোনো কলামের নাম বদলানো"], ["Delete the old column with its data", "পুরোনো কলামটি তথ্যসহ মুছে ফেলা"]],
+      why: ["The running code doesn't know the column. Because it may stay empty, that code can still add products.", "চলতে থাকা কোড কলামটির কথা জানে না। সেটি খালি থাকতে পারে বলেই পুরোনো কোড তখনো পণ্য যোগ করতে পারে।"],
+    },
+    {
+      q: ["You fill the new column first, and only then install the code that writes both columns. What goes wrong?", "আগে নতুন কলামটি ভরলেন, তারপর চালু করলেন দুই কলামে লেখার কোড। সমস্যা কোথায়?"],
+      a: [["Prices saved in between are missing in it", "মাঝখানে জমা হওয়া দামগুলো তাতে থাকে না"], ["Prices in the old column are deleted", "পুরোনো কলামে থাকা সব দাম মুছে যায়"], ["Prices are saved twice in the same column", "একই কলামে প্রতিটি দাম দুবার জমা হয়"]],
+      why: ["Until the new code runs, products are still saved without the new value. So write both first, then fill.", "নতুন কোড চালু না হওয়া পর্যন্ত পণ্য জমা হয় নতুন মান ছাড়াই। তাই আগে দুটিতে লেখা, পরে ভরা।"],
+    },
+    {
+      q: ["You rename `price` to `pricePaisa` in `schema.prisma`. What does the migration of Prisma contain?", "`schema.prisma`-তে `price`-এর নাম বদলে `pricePaisa` লিখলেন। Prisma-র Migration-এ কী থাকবে?"],
+      a: [["The old column goes, and an empty new one comes", "পুরোনো কলাম বাদ, নতুন একটি খালি কলাম যোগ"], ["The column gets a new name and keeps its prices", "কলামের শুধু নতুন নাম, দামগুলো আগের মতোই"], ["Nothing, because only the name is different", "কিছুই না, কারণ বদলেছে শুধু কলামের নাম"]],
+      why: ["Prisma can't know that you mean the same column. Use `--create-only` and read the SQL before you apply it.", "একই কলামের কথা বলছেন, তা Prisma-র জানার উপায় নেই। `--create-only` ব্যবহার করে প্রয়োগের আগে SQL পড়ে নিন।"],
+    },
+  ],
 };

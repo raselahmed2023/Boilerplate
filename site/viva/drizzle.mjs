@@ -160,4 +160,54 @@ export default {
       ],
     },
   ],
+  "raw-sql-and-dynamic-queries": [
+    {
+      q: ["What is the difference between `${value}` in the `sql` template and `sql.raw(value)`?", "`sql` Template-এর `${value}` আর `sql.raw(value)`-এর পার্থক্য কী?"],
+      a: ["In the template, a value becomes a parameter such as `$1`, and PostgreSQL gets it separately. It can never be read as a command. A table or a column becomes its quoted name. `sql.raw` puts the text into the statement exactly as it is. I use it only for text that I wrote myself, never for anything that comes from a visitor.", "Template-এ কোনো মান দিলে তা হয় `$1`-এর মতো একটি Parameter, আর PostgreSQL সেটি আলাদা করে পায়। তাই সেটি কখনো নির্দেশ হিসেবে পড়া হয় না। টেবিল বা কলাম দিলে বসে তার উদ্ধৃতিচিহ্ন দেওয়া নাম। `sql.raw` লেখাটি হুবহু বসিয়ে দেয়। শুধু নিজের লেখা অংশের জন্য আমি এটি ব্যবহার করি, ব্যবহারকারীর কাছ থেকে আসা কিছুর জন্য কখনো নয়।"],
+    },
+    {
+      q: ["How do you build a query whose filters are optional?", "যে Query-র শর্তগুলো ঐচ্ছিক, সেটি কীভাবে তৈরি করবেন?"],
+      a: ["I collect the conditions in a list and join them with `and()`, which leaves out every `undefined`. For parts that I add later, I use `.$dynamic()`, so that I can call a method inside an `if`. I don't call `where` twice, because the second call replaces the first one. For the order, I look up the visitor's choice in a fixed list.", "শর্তগুলো একটি তালিকায় জমা করে `and()` দিয়ে জুড়ে দিই। কোনোটি `undefined` হলে `and()` সেটি বাদ দেয়। পরে কোনো অংশ যোগ করতে হলে `.$dynamic()` ব্যবহার করি, তখন `if`-এর ভেতরেও Method চালানো যায়। `where` দুবার লিখি না, কারণ দ্বিতীয়টি প্রথমটিকে সরিয়ে দেয়। আর সাজানোর ক্রমের জন্য ব্যবহারকারীর পছন্দটি নির্দিষ্ট একটি তালিকায় খুঁজে নিই।"],
+    },
+  ],
+  upserts: [
+    {
+      q: ["Why use an upsert instead of looking first and then deciding?", "আগে খুঁজে দেখে সিদ্ধান্ত নেওয়ার বদলে Upsert কেন?"],
+      a: ["Between my `select` and my `insert`, another request can add the same row. Then my `insert` fails, although I had checked. An upsert is one statement, and PostgreSQL decides for each row whether to add or to change it. It also needs only one trip to the database, even for a list of a thousand courses.", "আমার `select` ও `insert`-এর মাঝখানে অন্য কোনো অনুরোধ একই সারি যোগ করে ফেলতে পারে। তখন যাচাই করার পরও আমার `insert` ব্যর্থ হয়। Upsert একটিই নির্দেশ, আর প্রতিটি সারি যোগ হবে না বদলাবে তা PostgreSQL নিজেই ঠিক করে। হাজার কোর্সের তালিকা হলেও ডেটাবেসে একবারই যেতে হয়।"],
+    },
+    {
+      q: ["Which columns do you put into `set` when you import a price list?", "দামের তালিকা থেকে তথ্য আনার সময় `set`-এ কোন কোন কলাম রাখবেন?"],
+      a: ["Only those that the list really decides, here the title and the price. The number of free seats changes with every sale, so an old number from the list would sell seats that are gone. I leave it out, and it is used only for new courses. With `setWhere`, I also skip rows that wouldn't change, so `returning` shows only real changes.", "শুধু সেগুলো, যা সত্যিই তালিকা থেকে ঠিক হয়, এখানে নাম ও দাম। খালি আসনের সংখ্যা প্রতিটি বিক্রিতে বদলায়, তাই তালিকার পুরোনো সংখ্যা বসালে বিক্রি হয়ে যাওয়া আসন আবার বিক্রি হতো। সেটি বাদ রাখি, শুধু নতুন কোর্সের বেলায় কাজে লাগে। যে সারিতে কিছু বদলাবে না, `setWhere` দিয়ে সেটিও বাদ দিই। তখন `returning` শুধু সত্যিকারের পরিবর্তন দেখায়।"],
+    },
+  ],
+  "ctes-and-window-functions": [
+    {
+      q: ["How do you write a CTE in Drizzle?", "Drizzle-এ CTE কীভাবে লিখবেন?"],
+      a: ["First I define it: `const sales = db.$with(\"sales\").as(…)`, with a normal Drizzle query inside. That doesn't run anything. Then I write `db.with(sales).select().from(sales)` and use its columns like those of a table, with their types. A calculated column needs a name with `.as(…)`. In the end, PostgreSQL gets one statement that begins with `with`.", "আগে সেটি তৈরি করি: `const sales = db.$with(\"sales\").as(…)`, ভেতরে থাকে সাধারণ একটি Drizzle Query। এতে কিছু চলে না। তারপর লিখি `db.with(sales).select().from(sales)`, আর তার কলামগুলো টেবিলের মতোই Type-সহ ব্যবহার করি। হিসাব করা কলামের একটি নাম দিতে হয় `.as(…)` দিয়ে। শেষে PostgreSQL একটিই নির্দেশ পায়, যা শুরু হয় `with` দিয়ে।"],
+    },
+    {
+      q: ["Would you calculate a ranking in SQL or in JavaScript?", "কার স্থান কত, তা SQL-এ বের করবেন, নাকি JavaScript-এ?"],
+      a: ["For a short list that I have loaded anyway, JavaScript is fine. In SQL it's better when the table is large, because only the result travels to my program. It's also right when I show only one page: `rank()` counts all courses, but JavaScript would see only the ten on this page. Drizzle has no function for it, so I write that part with `sql`.", "ছোট কোনো তালিকা এমনিতেই আনা থাকলে JavaScript-এ করলেও চলে। টেবিল বড় হলে SQL ভালো, কারণ তখন শুধু ফলাফলটুকুই প্রোগ্রামে আসে। এক পাতা করে দেখানোর সময়ও SQL-ই ঠিক: `rank()` সব কোর্স ধরে হিসাব করে, কিন্তু JavaScript দেখত শুধু ওই পাতার দশটি। Drizzle-এ এর জন্য Function নেই, তাই অংশটি `sql` দিয়ে লিখি।"],
+    },
+  ],
+  "cursor-pagination": [
+    {
+      q: ["Compare `offset` with a cursor.", "`offset` ও Cursor-এর তুলনা করুন।"],
+      a: ["`offset` skips a number of rows. It is easy and allows page numbers, but PostgreSQL still walks through all skipped rows, and new rows move the pages. A cursor remembers the last row and asks for those after it. With an index, every page is equally fast, and nothing appears twice. But I can only go to the next page, not to page 7.", "`offset` নির্দিষ্ট সংখ্যক সারি বাদ দেয়। এটি সহজ, পাতার নম্বরও দেখানো যায়, কিন্তু বাদ দেওয়া সারিগুলোও PostgreSQL-কে পার হয়ে আসতে হয়, আর নতুন সারি এলে পাতা সরে যায়। Cursor শেষ সারিটি মনে রেখে তার পরেরগুলো চায়। Index থাকলে সব পাতা সমান দ্রুত, আর কিছু দুবার আসে না। তবে শুধু পরের পাতায় যাওয়া যায়, সরাসরি ৭ নম্বর পাতায় নয়।"],
+    },
+    {
+      q: ["Why does the cursor contain the id as well as the price?", "Cursor-এ দামের সঙ্গে `id`-ও থাকে কেন?"],
+      a: ["Several courses can have the same price. If a page ends in the middle of them, the price alone doesn't say where to go on, and I would lose some or show them twice. The id is unique, so the pair of price and id names exactly one place in the list. The `orderBy` must use the same two columns in the same order.", "একই দামের কয়েকটি কোর্স থাকতে পারে। পাতাটি সেগুলোর মাঝখানে শেষ হলে শুধু দাম দেখে বোঝা যায় না কোথা থেকে আবার শুরু হবে। তখন কিছু কোর্স বাদ পড়ত, নয়তো দুবার আসত। `id` একবারের বেশি থাকে না, তাই দাম ও `id` মিলে তালিকার ঠিক একটি জায়গা বোঝায়। `orderBy`-তেও একই দুটি কলাম একই ক্রমে রাখতে হয়।"],
+    },
+  ],
+  "row-locks": [
+    {
+      q: ["When do you need `for(\"update\")`, if `update` locks rows anyway?", "`update` তো নিজেই Lock দেয়। তাহলে `for(\"update\")` কখন লাগে?"],
+      a: ["When my program has to decide something between reading and writing. For example, a team wants eight seats and gets as many as there are. I read the number, calculate and write the new one. Without the lock, two teams could read the same number. If the rule fits into the `where` of a single `update`, I don't need it.", "যখন পড়া ও লেখার মাঝখানে প্রোগ্রামকে কোনো সিদ্ধান্ত নিতে হয়। যেমন একটি দল আটটি আসন চায়, আর যতগুলো আছে ততগুলোই পাবে। আমি সংখ্যাটি পড়ি, হিসাব করি, তারপর নতুন সংখ্যা লিখি। Lock না থাকলে দুটি দল একই সংখ্যা পড়ে ফেলতে পারত। নিয়মটি একটি `update`-এর `where`-এই লেখা গেলে আলাদা Lock লাগে না।"],
+    },
+    {
+      q: ["How can a table work as a queue for several workers?", "একটি টেবিল কীভাবে কয়েকজন Worker-এর কাজের তালিকা হতে পারে?"],
+      a: ["Each worker opens a transaction and selects one open job with `limit(1)` and `for(\"update\", { skipLocked: true })`. Rows that another worker holds are left out, so everyone gets a different job without waiting. The worker does the job, marks it as done and commits. If the worker crashes, the transaction is undone, the lock is gone, and another worker takes the job.", "প্রতিটি Worker একটি Transaction খুলে `limit(1)` ও `for(\"update\", { skipLocked: true })` দিয়ে একটি বাকি কাজ নেয়। অন্যের হাতে থাকা সারি বাদ পড়ে, তাই অপেক্ষা ছাড়াই সবাই আলাদা কাজ পায়। কাজ শেষ হলে সেটি চিহ্নিত করে `commit` করে। মাঝপথে Worker বন্ধ হয়ে গেলে Transaction বাতিল হয়, Lock-ও চলে যায়, আর কাজটি নেয় অন্য কেউ।"],
+    },
+  ],
 };

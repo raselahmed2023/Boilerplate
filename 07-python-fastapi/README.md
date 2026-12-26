@@ -84,6 +84,7 @@ Follow one new order, `POST /api/orders`, through the code:
 | `app/routers/` | The addresses and what they return |
 | `app/schemas/` | The shape and rules of the data |
 | `app/services/` | The shop's rules, products and orders |
+| `advanced/` | One small program for each advanced lesson. Its first lines say how to run it |
 | `tests/` | Tests for the rules and the addresses |
 | `CONCEPTS.md` | Every FastAPI concept used here, explained |
 

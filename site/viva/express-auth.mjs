@@ -200,4 +200,54 @@ export default {
       a: ["Many security mistakes lie between the parts, for example a guard that was never added to a router. A test of one function doesn't see that. The database in memory starts fresh each time, so nothing has to be installed or cleaned up.", "নিরাপত্তার অনেক ভুল থাকে অংশগুলোর মাঝখানে, যেমন কোনো Router-এ Guard যোগ করাই হয়নি। একটি Function-এর আলাদা পরীক্ষায় তা ধরা পড়ে না। মেমোরির ডেটাবেস প্রতিবার নতুন করে শুরু হয়, তাই কিছু ইনস্টল করতে বা পরে মুছতে হয় না।"],
     },
   ],
+  "oauth-and-pkce": [
+    {
+      q: ["What is the difference between OAuth 2.0 and OpenID Connect?", "OAuth 2.0 ও OpenID Connect-এর পার্থক্য কী?"],
+      a: ["OAuth 2.0 is about permission: a service lets my program use something, for example a calendar, without giving me the password. It doesn't say who the person is. OpenID Connect adds that. With the scope `openid`, I also get an ID token and fixed fields such as `sub`. For a login, I need OpenID Connect.", "OAuth 2.0-এর বিষয় হলো অনুমতি: পাসওয়ার্ড না দিয়েই একটি সেবা আমার প্রোগ্রামকে কিছু ব্যবহার করতে দেয়, যেমন ক্যালেন্ডার। মানুষটি কে, তা এতে জানা যায় না। সেটি যোগ করে OpenID Connect। `openid` Scope চাইলে একটি ID Token ও `sub`-এর মতো নির্দিষ্ট তথ্যও পাওয়া যায়। লগইনের জন্য আমার OpenID Connect দরকার।"],
+    },
+    {
+      q: ["Why does the browser get only a code, and not the token itself?", "ব্রাউজারকে সরাসরি Token না দিয়ে শুধু একটি Code দেওয়া হয় কেন?"],
+      a: ["The way back goes through the address of a page, and addresses end up in the history and in logs. So only a code travels there. It lives for a short time and works once. My server exchanges it directly with the other service and shows its client secret and the PKCE secret. The token never appears in the browser.", "ফেরার পথটি যায় পৃষ্ঠার ঠিকানার ভেতর দিয়ে, আর ঠিকানা থেকে যায় ব্রাউজারের ইতিহাসে ও Log-এ। তাই সেখানে শুধু Code যায়। সেটির মেয়াদ অল্প, কাজও করে একবার। আমার সার্ভার সরাসরি অন্য সেবার কাছে Client Secret ও PKCE-এর গোপন মান দেখিয়ে Token নেয়। ব্রাউজারে Token কখনো আসে না।"],
+    },
+  ],
+  "two-factor-codes": [
+    {
+      q: ["How does an authenticator app know the right code?", "Authenticator App ঠিক কোডটি জানে কীভাবে?"],
+      a: ["When I set it up, the app reads a secret from a QR code. The server has the same one. Both count how many steps of 30 seconds have passed since 1970, and calculate an HMAC from this number and the secret. Six digits of the result are the code. Nothing is sent, so the phone can be offline.", "চালু করার সময় App একটি QR Code থেকে গোপন মান পড়ে নেয়। সার্ভারের কাছেও একই মান থাকে। দুজনেই গোনে ১৯৭০ সাল থেকে ৩০ সেকেন্ডের কয়টি ধাপ পার হয়েছে, তারপর সেই সংখ্যা ও গোপন মান থেকে একটি HMAC হিসাব করে। ফলাফল থেকে নেওয়া ছয়টি অঙ্কই কোড। কিছু পাঠাতে হয় না, তাই ফোনে ইন্টারনেট না থাকলেও চলে।"],
+    },
+    {
+      q: ["Somebody loses the phone with the app. What do you do?", "যে ফোনে App ছিল, সেটি হারিয়ে গেলে কী করবেন?"],
+      a: ["When the second step is turned on, I show ten backup codes. Each of them works once, and I store only their hashes. If those are lost too, a person has to check who it is, for example at the reception of the clinic. An easy way by email would be weaker than the second step itself.", "দ্বিতীয় ধাপ চালু করার সময় আমি দশটি Backup Code দেখাই। প্রতিটি একবার কাজ করে, আর আমার কাছে থাকে শুধু তাদের Hash। সেগুলোও হারালে একজন মানুষকে পরিচয় যাচাই করতে হয়, যেমন ক্লিনিকের অভ্যর্থনায়। শুধু ইমেইলে সহজ কোনো পথ রাখলে সেটি দ্বিতীয় ধাপের চেয়েও দুর্বল হতো।"],
+    },
+  ],
+  "csrf-and-xss": [
+    {
+      q: ["What is the difference between CSRF and XSS?", "CSRF ও XSS-এর পার্থক্য কী?"],
+      a: ["With CSRF, another website makes my browser send a request, and the cookie goes along by itself. The attacker can't see the answer. With XSS, a foreign script runs inside my own page, so it can read the page, take tokens and send any request. XSS is worse, because it also gets past the protection against CSRF.", "CSRF-এ অন্য একটি ওয়েবসাইট আমার ব্রাউজারকে দিয়ে অনুরোধ পাঠায়, আর Cookie নিজে থেকেই সঙ্গে যায়। আক্রমণকারী উত্তর দেখতে পান না। XSS-এ বাইরের Script চলে আমার নিজের পৃষ্ঠার ভেতরে। তাই সে পৃষ্ঠা পড়তে, Token নিতে ও যেকোনো অনুরোধ পাঠাতে পারে। XSS বেশি ক্ষতিকর, কারণ সে CSRF-এর সুরক্ষাও পার হয়ে যায়।"],
+    },
+    {
+      q: ["The login cookie is `HttpOnly`. Is XSS harmless then?", "লগইনের Cookie `HttpOnly`। তাহলে কি XSS আর ক্ষতি করতে পারে না?"],
+      a: ["No. The script can't read the cookie and take it home. But as long as the page is open, it can send requests, and the browser adds the cookie to them. So `HttpOnly` makes the damage smaller, but doesn't prevent it. I escape every text that comes from people, and add a CSP as a second wall.", "না, তখনো পারে। Script Cookie-টি পড়তে বা অন্য কোথাও পাঠাতে পারে না। কিন্তু পৃষ্ঠা খোলা থাকলে সে অনুরোধ পাঠাতে পারে, আর ব্রাউজার তাতে Cookie জুড়ে দেয়। অর্থাৎ `HttpOnly` ক্ষতি কমায়, ঠেকায় না। তাই মানুষের পাঠানো সব লেখা আমি Escape করি, আর দ্বিতীয় দেয়াল হিসেবে CSP রাখি।"],
+    },
+  ],
+  "signing-key-rotation": [
+    {
+      q: ["When would you choose `ES256` instead of `HS256` for JWTs?", "JWT-এর জন্য `HS256` না নিয়ে কখন `ES256` নেবেন?"],
+      a: ["`HS256` uses one secret for signing and checking. For a single API, that's simple and safe. As soon as another program has to check the tokens, I choose `ES256`. The other program gets only the public key. If somebody breaks into it, they still can't make tokens for my API.", "`HS256`-এ স্বাক্ষর ও যাচাই দুটিই হয় একটি গোপন মান দিয়ে। একটিমাত্র API-এর জন্য এটি সহজ ও নিরাপদ। অন্য কোনো প্রোগ্রামকে Token যাচাই করতে হলেই আমি `ES256` নিই। সেই প্রোগ্রাম পায় শুধু Public Key। কেউ সেখানে ঢুকে পড়লেও আমার API-এর জন্য Token বানাতে পারেন না।"],
+    },
+    {
+      q: ["A private signing key was stolen. What do you do?", "স্বাক্ষরের একটি Private Key চুরি হয়েছে। কী করবেন?"],
+      a: ["Then I don't wait. I sign with a new key and take the stolen one out of the public list at once. Programs that keep a copy of the list have to load it again. All access tokens of the old key stop working, but the website gets new ones with its refresh token. After that, I find out how the key got out.", "তখন আর অপেক্ষা করি না। নতুন Key দিয়ে স্বাক্ষর শুরু করি এবং চুরি হওয়াটি সঙ্গে সঙ্গে তালিকা থেকে সরাই। যেসব প্রোগ্রাম তালিকার কপি রেখেছে, তাদের আবার তা নিতে হয়। পুরোনো Key-এর সব Access Token অকেজো হয়, তবে ওয়েবসাইট Refresh Token দিয়ে নতুন Token পেয়ে যায়। এরপর খুঁজে দেখি Key-টি কীভাবে বাইরে গেল।"],
+    },
+  ],
+  "account-enumeration": [
+    {
+      q: ["What is account enumeration, and where does it happen?", "Account Enumeration কী, আর কোথায় কোথায় ঘটে?"],
+      a: ["It means that a stranger can find out who has an account, by trying one address after the other. It happens at the login, the registration and the forgotten password. I give the same text and the same status code everywhere, and I do the same work, so that the time is equal too. A rate limit slows down the rest.", "এর মানে অচেনা কেউ একের পর এক ঠিকানা দিয়ে চেষ্টা করে বের করে ফেলেন কার অ্যাকাউন্ট আছে। এটি ঘটে লগইন, নিবন্ধন ও ভুলে যাওয়া পাসওয়ার্ডের জায়গায়। আমি সবখানে একই লেখা ও একই Status Code দিই, আর একই পরিমাণ কাজ করি, যাতে সময়ও সমান হয়। বাকি চেষ্টা ধীর করে দেয় Rate Limit।"],
+    },
+    {
+      q: ["When do you use `timingSafeEqual`, and when is `===` enough?", "`timingSafeEqual` কখন ব্যবহার করবেন, আর কখন `===`-ই যথেষ্ট?"],
+      a: ["I use `timingSafeEqual` when my code compares a secret with something that a stranger sent, such as an API key or a six-digit code. With `===`, the time could give away how much is already right. For a status, a role or an id that isn't secret, `===` is fine. For passwords, `bcrypt.compare` does the comparing.", "আমার কোড যখন কোনো গোপন মানকে অচেনা কারও পাঠানো মানের সঙ্গে মেলায়, যেমন API Key বা ছয় অঙ্কের কোড, তখন `timingSafeEqual` নিই। `===` দিলে সময় দেখে বোঝা যেতে পারে কতটুকু ঠিক হয়েছে। Status, ভূমিকা বা গোপন নয় এমন পরিচয়-নম্বরের জন্য `===`-ই যথেষ্ট। পাসওয়ার্ড মেলায় `bcrypt.compare`।"],
+    },
+  ],
 };

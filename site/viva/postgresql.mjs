@@ -230,4 +230,64 @@ export default {
       a: ["A visitor types a piece of SQL into a form, and a careless program glues that text into its query. With `' OR true --` in the name field, a search could suddenly show every member. If I write `$1` and send the value separately, PostgreSQL reads it only as text.", "কেউ ফর্মের ঘরে SQL-এর একটি টুকরো লিখে দেয়, আর অসতর্ক প্রোগ্রাম সেটি সরাসরি নিজের Query-তে জুড়ে দেয়। নামের ঘরে `' OR true --` লিখলে খোঁজার ফলে হঠাৎ সব সদস্যের তথ্য চলে আসতে পারে। `$1` লিখে মানটি আলাদা করে পাঠালে PostgreSQL সেটিকে শুধু লেখা হিসেবেই পড়ে।"],
     },
   ],
+  "window-functions": [
+    {
+      q: ["What is the difference between `GROUP BY` and a window function?", "`GROUP BY` ও Window Function-এর পার্থক্য কী?"],
+      a: ["`GROUP BY` gives one row for each group, so the single rows are gone. A window function also calculates over a group, but every row stays. With `count(*) OVER (PARTITION BY category)`, I still see each book, and next to it the number of books in its category. I use window functions for rankings, running totals and comparisons with the row before.", "`GROUP BY` প্রতিটি দলের জন্য একটি সারি দেয়, আলাদা সারিগুলো আর থাকে না। Window Function-ও দল ধরে হিসাব করে, কিন্তু প্রতিটি সারি থেকে যায়। `count(*) OVER (PARTITION BY category)` লিখলে প্রতিটি বইও দেখি, পাশে দেখি তার বিভাগে মোট কয়টি বই। স্থান বের করা, জমতে থাকা যোগফল ও আগের সারির সঙ্গে তুলনার কাজে এটি ব্যবহার করি।"],
+    },
+    {
+      q: ["How do you find the latest loan of each member?", "প্রতিটি সদস্যের সবশেষ ধারটি কীভাবে বের করবেন?"],
+      a: ["I number the loans of each member, the newest first: `row_number() OVER (PARTITION BY member_id ORDER BY borrowed_on DESC)`. Then I keep only the rows with the number 1. This isn't possible in the same `WHERE`, because window functions are calculated after it. So I put the numbered query into a `WITH` and filter in the query outside.", "প্রতিটি সদস্যের ধারগুলোতে নম্বর দিই, নতুনটি সবার আগে: `row_number() OVER (PARTITION BY member_id ORDER BY borrowed_on DESC)`। তারপর শুধু ১ নম্বর সারিগুলো রাখি। একই Query-র `WHERE`-এ এটি করা যায় না, কারণ Window Function-এর হিসাব হয় তার পরে। তাই নম্বর দেওয়া Query-টি `WITH`-এর ভেতরে রেখে বাইরের Query-তে বাছাই করি।"],
+    },
+  ],
+  "recursive-queries": [
+    {
+      q: ["How does `WITH RECURSIVE` work?", "`WITH RECURSIVE` কীভাবে কাজ করে?"],
+      a: ["It has two parts with `UNION ALL` between them. The first part gives the rows to begin with, such as the categories at the top. The second part refers to the query's own name and joins the rows of the last round with their children. PostgreSQL repeats it until a round finds nothing. In the end, all rounds together are the result.", "এর দুটি ভাগ আছে, মাঝখানে থাকে `UNION ALL`। প্রথম ভাগ শুরুর সারিগুলো দেয়, যেমন সবচেয়ে ওপরের বিভাগগুলো। দ্বিতীয় ভাগ Query-র নিজের নামটি ব্যবহার করে আগের বারে পাওয়া সারিগুলোর সঙ্গে তাদের নিচের সারিগুলো জোড়ে। কোনো বার কিছু না পাওয়া পর্যন্ত PostgreSQL এটি চালিয়ে যায়। সব বারের সারি মিলেই চূড়ান্ত ফল।"],
+    },
+    {
+      q: ["What can make a recursive query endless, and what do you do about it?", "Recursive Query কেন কখনো শেষ না-ও হতে পারে, আর তখন কী করবেন?"],
+      a: ["A circle in the data: a category that lies inside its own child. The query then walks round and round. In PostgreSQL, I add `CYCLE id SET is_circle USING path`, which notices an id that it has seen before and stops there. I also check in the program that nobody can move a category into one of its own children.", "তথ্যে চক্র থাকলে, অর্থাৎ কোনো বিভাগ যদি তার নিজেরই ভেতরের বিভাগের মধ্যে রাখা থাকে। তখন Query শুধু ঘুরতেই থাকে। PostgreSQL-এ আমি `CYCLE id SET is_circle USING path` যোগ করি। আগে দেখা কোনো `id` আবার এলে সেটি তা ধরে ফেলে এবং সেখানেই থামে। কেউ যেন কোনো বিভাগকে তার নিজের ভেতরের বিভাগে সরাতে না পারে, প্রোগ্রামেও তা যাচাই করি।"],
+    },
+  ],
+  jsonb: [
+    {
+      q: ["When do you use a `jsonb` column, and when normal columns?", "কখন `jsonb` কলাম ব্যবহার করবেন, আর কখন সাধারণ কলাম?"],
+      a: ["Normal columns are my first choice, because they have types, constraints and foreign keys. I use `jsonb` when the facts differ from row to row. In a shop, a saree has a length and a phone has a battery. A column for each of these would be empty almost everywhere. Answers from another company's API are also a good case.", "প্রথম পছন্দ সাধারণ কলাম, কারণ সেখানে ধরন, Constraint ও Foreign Key আছে। একেক সারির তথ্য একেক রকম হলে `jsonb` নিই। যেমন দোকানে শাড়ির থাকে দৈর্ঘ্য, আর ফোনের থাকে ব্যাটারি। প্রতিটির জন্য আলাদা কলাম করলে প্রায় সব জায়গায় তা ফাঁকা থাকত। অন্য প্রতিষ্ঠানের API থেকে আসা উত্তর রাখতেও এটি ভালো।"],
+    },
+    {
+      q: ["What is a GIN index, and how is it different from a B-tree?", "GIN Index কী, আর B-tree থেকে এটি কীভাবে আলাদা?"],
+      a: ["A B-tree has one entry for each row and is sorted, so it is good for equal, smaller and larger. A GIN index has an entry for each part inside a value, such as every key of a JSON or every word of a text, with a list of the rows where it occurs. It suits `@>` and full-text search. Changes cost more than with a B-tree.", "B-tree-তে প্রতিটি সারির জন্য একটি তথ্য থাকে এবং সব সাজানো থাকে, তাই সমান, ছোট বা বড় খুঁজতে এটি ভালো। GIN Index তথ্য রাখে মানের ভেতরের প্রতিটি অংশের জন্য, যেমন JSON-এর প্রতিটি Key বা লেখার প্রতিটি শব্দ, সঙ্গে থাকে সারিগুলোর তালিকা। `@>` ও Full-Text Search-এর জন্য এটি মানানসই। তবে তথ্য বদলালে B-tree-র চেয়ে খরচ বেশি।"],
+    },
+  ],
+  "full-text-search": [
+    {
+      q: ["Why isn't `ILIKE '%word%'` enough for searching long texts?", "লম্বা লেখায় খোঁজার জন্য `ILIKE '%word%'` যথেষ্ট নয় কেন?"],
+      a: ["It only compares letters. A search for \"boats\" doesn't find \"boat\", and a search for \"art\" also finds \"start\". It can't use a normal index either, and it doesn't know which result is best. Full-text search compares words in their basic form, uses a GIN index, and sorts the results with `ts_rank`.", "এটি শুধু অক্ষর মেলায়। \"boats\" খুঁজলে \"boat\" পাওয়া যায় না, আবার \"art\" খুঁজলে \"start\"-ও চলে আসে। সাধারণ Index-ও এটি ব্যবহার করতে পারে না, আর কোন ফলটি সবচেয়ে ভালো তা-ও বলতে পারে না। Full-Text Search শব্দের মূল রূপ মেলায়, GIN Index ব্যবহার করে, আর `ts_rank` দিয়ে ফলগুলো সাজায়।"],
+    },
+    {
+      q: ["What are a `tsvector` and a `tsquery`?", "`tsvector` ও `tsquery` কী?"],
+      a: ["A `tsvector` is the text, prepared for searching: the basic form of each word and its places, without words like \"the\". A `tsquery` is what I look for, for example `river & !boat`. The operator `@@` tells me whether they match. For text from visitors I use `websearch_to_tsquery`, because `to_tsquery` gives a syntax error for two plain words.", "`tsvector` হলো খোঁজার জন্য তৈরি করা লেখা: প্রতিটি শব্দের মূল রূপ ও তার অবস্থান, \"the\"-এর মতো শব্দ বাদে। `tsquery` হলো যা খুঁজছি, যেমন `river & !boat`। দুটি মেলে কি না তা জানায় `@@`। ব্যবহারকারীর লেখার জন্য `websearch_to_tsquery` নিই, কারণ পাশাপাশি দুটি সাধারণ শব্দ পেলে `to_tsquery` ত্রুটি দেয়।"],
+    },
+  ],
+  "isolation-levels": [
+    {
+      q: ["What is MVCC?", "MVCC কী?"],
+      a: ["It stands for multi-version concurrency control. PostgreSQL doesn't overwrite a row when I change it. It writes a new version and keeps the old one for transactions that still need it. So readers don't wait for writers, and writers don't wait for readers. The price is old versions that nobody needs any more. `VACUUM` cleans them up, usually by itself.", "পুরো নাম Multi-Version Concurrency Control। কোনো সারি বদলালে PostgreSQL সেটির ওপর লেখে না। নতুন একটি সংস্করণ লেখে, আর যে Transaction-এর এখনো দরকার তার জন্য পুরোনোটি রেখে দেয়। তাই যে পড়ে আর যে লেখে, কেউ কারও জন্য অপেক্ষা করে না। এর খরচ হলো জমে থাকা পুরোনো সংস্করণ। `VACUUM` সেগুলো পরিষ্কার করে, সাধারণত নিজে থেকেই।"],
+    },
+    {
+      q: ["What does Serializable prevent that Repeatable Read allows?", "Repeatable Read যা হতে দেয়, Serializable তার মধ্যে কোনটি আটকায়?"],
+      a: ["Two transactions that read the same rows, but change different ones. For example, two doctors are on duty and one must stay. Both check, both see the other one, and both sign off. Each step was correct, but together they broke the rule. This is called write skew. Serializable stops one of the two with error `40001`, and my program runs it again.", "দুটি Transaction যখন একই সারিগুলো পড়ে, কিন্তু বদলায় আলাদা সারি। যেমন দুজন ডাক্তার দায়িত্বে আছেন, একজনকে থাকতেই হবে। দুজনেই দেখলেন অন্যজন আছেন, আর দুজনেই ছুটি নিলেন। আলাদাভাবে দুটিই ঠিক ছিল, কিন্তু একসঙ্গে নিয়মটি ভেঙে গেল। একে বলে Write Skew। Serializable একজনকে `40001` ত্রুটি দিয়ে থামায়, আর আমার প্রোগ্রাম সেটি আবার চালায়।"],
+    },
+  ],
+  partitioning: [
+    {
+      q: ["What do you gain when you divide a large table into partitions?", "বড় একটি টেবিল Partition-এ ভাগ করলে কী লাভ হয়?"],
+      a: ["Two things above all. If my query names the date, PostgreSQL reads only the partitions for that time and leaves out the rest. And I can remove an old year with one `DROP TABLE`, instead of a `DELETE` that runs for hours. Each partition also has its own smaller indexes. The program still works with one table and doesn't notice the difference.", "মূলত দুটি লাভ। Query-তে তারিখ থাকলে PostgreSQL শুধু সেই সময়ের Partition পড়ে, বাকিগুলো বাদ দেয়। আর পুরোনো একটি বছর সরাতে একটি `DROP TABLE`-ই যথেষ্ট, কয়েক ঘণ্টার `DELETE` লাগে না। প্রতিটি Partition-এর Index-ও আলাদা এবং ছোট। প্রোগ্রাম কিন্তু আগের মতো একটি টেবিল নিয়েই কাজ করে, পার্থক্যটি টেরই পায় না।"],
+    },
+    {
+      q: ["When would you not partition a table?", "কখন টেবিল Partition-এ ভাগ করবেন না?"],
+      a: ["When a good index is enough, which is true for most tables. Partitions make work: I have to create new ones in time, and the primary key must contain the column that divides the table. If most queries don't use that column, PostgreSQL looks into every partition, and some queries even get slower. So I first look at the plan with `EXPLAIN`.", "যখন ভালো একটি Index-ই যথেষ্ট, আর বেশির ভাগ টেবিলের বেলায় তা-ই হয়। Partition রাখলে কাজ বাড়ে: সময়মতো নতুনগুলো তৈরি করতে হয়, আর যে কলাম দিয়ে ভাগ করা হয় সেটি Primary Key-তে রাখতে হয়। বেশির ভাগ Query-তে ওই কলাম না থাকলে PostgreSQL সব Partition-ই দেখে, কিছু Query উল্টো ধীরও হয়ে যায়। তাই আগে `EXPLAIN` দিয়ে দেখে নিই।"],
+    },
+  ],
 };

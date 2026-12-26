@@ -1,14 +1,19 @@
 {
   "what-is-an-orm": {"id":"wIp3veR_9Ag","title":"What is ORM tool ?","channel":"Telusko"},
-  "schema-and-datasource": {"id":"CYH04BJzamo","title":"Prisma Crash Course","channel":"Traversy Media"},
-  "models": {"id":"RebA5J-rlwg","title":"Learn Prisma In 60 Minutes","channel":"Web Dev Simplified"},
+  "schema-and-datasource": {"id":"eKY4lCDZP2I","title":"Create a Prisma Schema","channel":"Holodeck"},
+  "models": {"id":"i0gUVkQ2grA","title":"Prisma Schema - Next.js 14 Course Tutorial #20","channel":"Sloba | 2M Web Studio"},
   "migrations": {"id":"PX881bVAPxM","title":"Prisma essentials: from development to production (Prisma Migrate workflow)","channel":"Neon Postgres"},
   "client-crud": {"id":"E37-33M6Ypk","title":"Prisma ORM Tutorial for Beginners | CRUD, CreateMany, Associations...","channel":"PedroTech"},
   "seeding": {"id":"mulzjQ4pZaA","title":"How to Seed Your Database with Prisma ORM 7","channel":"Prisma"},
   "relations": {"id":"fpBYj55-zd8","title":"How to model relationships (1-1, 1-m, m-m)","channel":"Prisma"},
-  "filtering-sorting-pagination": {"id":"RebA5J-rlwg","title":"Learn Prisma In 60 Minutes","channel":"Web Dev Simplified"},
-  "nested-writes": {"id":"E37-33M6Ypk","title":"Prisma ORM Tutorial for Beginners | CRUD, CreateMany, Associations...","channel":"PedroTech"},
+  "filtering-sorting-pagination": {"id":"S4kOdfGP2L4","title":"Adding offset pagination to our Remix project with Prisma and SQL","channel":"Akamai Developers"},
+  "nested-writes": {"id":"phixQBZNZwU","title":"Learn Prisma Relationships (1-1, 1-m, m-m)","channel":"TomDoesTech"},
   "include-and-select": {"id":"CYH04BJzamo","title":"Prisma Crash Course","channel":"Traversy Media"},
   "transactions": {"id":"eEcmfYNVm5M","title":"Interactive Transactions in Prisma","channel":"Holodeck"},
-  "type-safety": {"id":"XBSXwUSZ0jM","title":"How to Generate Types for Prisma Relation Queries","channel":"Coding in Flow"}
+  "type-safety": {"id":"XBSXwUSZ0jM","title":"How to Generate Types for Prisma Relation Queries","channel":"Coding in Flow"},
+  "client-extensions": {"id":"j5LU6q38E-c","title":"How To Build a Prisma Client Extension","channel":"Prisma"},
+  "raw-queries": {"id":"yyOM_fBMehA","title":"Type-Safe Raw SQL With Prisma","channel":"Prisma"},
+  "n-plus-one": {"id":"QNgmrDKEPtE","title":"100 Orders, 101 Queries: The N+1 Problem","channel":"Amigoscode"},
+  "optimistic-concurrency": {"id":"I8IlO0hCSgY","title":"Pessimistic concurrency control vs Optimistic concurrency control in Database Systems Explained","channel":"Hussein Nasser"},
+  "safe-migrations": {"id":"ONSCQWLD9d0","title":"Every engineer should know this.. (Expand-Contract Pattern)","channel":"Software Developer Diaries"}
 }

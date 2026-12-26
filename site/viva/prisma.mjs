@@ -192,4 +192,84 @@ export default {
       ],
     },
   ],
+  "client-extensions": [
+    {
+      q: ["What can you add to Prisma with a client extension?", "Client Extension দিয়ে Prisma-তে কী কী যোগ করা যায়?"],
+      a: [
+        "Four kinds of things. `result` adds computed fields, such as a label made of the name and the price. `model` adds my own methods, for example `isAvailable` for products. `query` runs code around a query, which is useful for logging. `client` adds a method to the client itself. `$extends` returns a new client, so I export that one for the whole app.",
+        "চার ধরনের জিনিস। `result` দিয়ে Computed Field যোগ করি, যেমন নাম ও দাম মিলিয়ে একটি লেবেল। `model` দিয়ে নিজের Method, যেমন পণ্যের জন্য `isAvailable`। `query` দিয়ে Query-র আগে-পরে কোড চালানো যায়, Log রাখার জন্য যা কাজে লাগে। আর `client` সরাসরি Client-এ Method যোগ করে। `$extends` নতুন একটি Client ফেরত দেয়, তাই পুরো অ্যাপে সেটিই ব্যবহার করি।",
+      ],
+    },
+    {
+      q: ["When do you use a computed field, and when a real column?", "কখন Computed Field ব্যবহার করবেন, আর কখন আসল কলাম?"],
+      a: [
+        "I use a computed field for something that follows from other columns and is only shown, such as a price with its currency. It can never be out of date, because it is worked out when I read it. But the database doesn't know it. If I have to search, sort or add up by a value, I store it in a column.",
+        "যে মান অন্য কলাম থেকেই বের হয় আর শুধু দেখানো হয়, যেমন মুদ্রার চিহ্নসহ দাম, তার জন্য Computed Field। পড়ার সময় হিসাব হয় বলে এটি কখনো পুরোনো হয় না। তবে ডেটাবেস এর কথা জানে না। কোনো মান দিয়ে খোঁজা, সাজানো বা যোগ করার দরকার হলে সেটি কলামেই জমা রাখি।",
+      ],
+    },
+  ],
+  "raw-queries": [
+    {
+      q: ["What is SQL injection, and how does `$queryRaw` protect you?", "SQL Injection কী, আর `$queryRaw` তা থেকে কীভাবে বাঁচায়?"],
+      a: [
+        "SQL injection means that user input becomes part of the command. A visitor types a piece of SQL into a search field and reads data that isn't meant for them. With `$queryRaw`, I write the values as `${…}` in the template. Prisma sends them apart from the SQL, so the database only compares them and never runs them.",
+        "SQL Injection মানে ব্যবহারকারীর দেওয়া তথ্য কমান্ডেরই অংশ হয়ে যাওয়া। কেউ খোঁজার ঘরে SQL-এর একটি টুকরো লিখে এমন তথ্য পড়ে ফেলে, যা তার দেখার কথা নয়। `$queryRaw`-তে মানগুলো লিখি `${…}` দিয়ে। Prisma সেগুলো SQL থেকে আলাদা করে পাঠায়, তাই ডেটাবেস শুধু তুলনা করে, কখনো চালায় না।",
+      ],
+    },
+    {
+      q: ["When do you write SQL yourself in a Prisma project?", "Prisma-র প্রকল্পে কখন নিজে SQL লেখেন?"],
+      a: [
+        "Only when the normal methods can't express the question or are too slow. Examples are a sum of price times quantity, a ranking, or an update of many rows from other columns. I keep such queries in one file and test them, because Prisma doesn't check their types. Everything else stays with the normal methods.",
+        "যখন সাধারণ Method দিয়ে প্রশ্নটি করা যায় না, বা তা খুব ধীর হয়, শুধু তখনই। যেমন দাম ও পরিমাণের গুণফলের যোগফল, ক্রম বের করা, কিংবা অন্য কলামের মান দিয়ে অনেক সারি বদলানো। এমন Query-গুলো এক ফাইলে রাখি এবং পরীক্ষা লিখি, কারণ Prisma এগুলোর Type যাচাই করে না। বাকি সব সাধারণ Method দিয়েই চলে।",
+      ],
+    },
+  ],
+  "n-plus-one": [
+    {
+      q: ["Explain the N+1 problem with an example.", "একটি উদাহরণ দিয়ে N+1 সমস্যাটি বুঝিয়ে বলুন।"],
+      a: [
+        "I load 20 orders with one query. Then, in a loop, I load the customer of each order. That makes 21 queries instead of two. On my computer it is fast, but on a real server every query has to travel to the database and back. The more orders the page shows, the slower it gets.",
+        "এক Query-তে ২০টি অর্ডার আনলাম। এরপর লুপের ভেতরে প্রতিটি অর্ডারের ক্রেতাকে আনলাম। দুটির জায়গায় Query হলো ২১টি। নিজের কম্পিউটারে এটি দ্রুতই চলে, কিন্তু আসল সার্ভারে প্রতিটি Query-কে ডেটাবেসে গিয়ে ফিরে আসতে হয়। পাতায় অর্ডার যত বাড়ে, পাতাটি তত ধীর হয়।",
+      ],
+    },
+    {
+      q: ["How does `include` load related data without the N+1 problem?", "`include` কীভাবে N+1 সমস্যা ছাড়াই সম্পর্কযুক্ত তথ্য আনে?"],
+      a: [
+        "Prisma first loads the orders. Then it collects all the customer ids and loads those customers with one query, `WHERE id IN (…)`. Finally it puts each customer into the right order. So there is one more query for each relation, not for each row. I can see this in the query log.",
+        "Prisma আগে অর্ডারগুলো আনে। তারপর সব ক্রেতার `id` জড়ো করে `WHERE id IN (…)` দিয়ে এক Query-তেই তাঁদের আনে। শেষে প্রতিটি ক্রেতাকে ঠিক অর্ডারে বসিয়ে দেয়। তাই বাড়তি Query লাগে প্রতিটি সম্পর্কের জন্য একটি, প্রতিটি সারির জন্য নয়। Query-র Log দেখলেই এটি বোঝা যায়।",
+      ],
+    },
+  ],
+  "optimistic-concurrency": [
+    {
+      q: ["What is the difference between optimistic and pessimistic locking?", "Optimistic ও Pessimistic Locking-এর পার্থক্য কী?"],
+      a: [
+        "With pessimistic locking, I lock the row before I change it, and everybody else waits. With the optimistic way, I lock nothing. I save only if the row still has the value or the version that I read, and otherwise I try again. Optimistic fits when conflicts are rare. If many people fight for the same row, waiting in line is better.",
+        "Pessimistic উপায়ে বদলানোর আগে সারিটি আটকে রাখি, বাকি সবাই অপেক্ষা করে। Optimistic উপায়ে কিছু আটকাই না। যে মান বা সংস্করণ পড়েছিলাম সারিতে এখনো তা-ই থাকলে জমা দিই, না থাকলে আবার চেষ্টা করি। সংঘাত কম হলে Optimistic ভালো। একই সারি নিয়ে অনেকে টানাটানি করলে লাইনে দাঁড়ানোই ভালো।",
+      ],
+    },
+    {
+      q: ["Two customers buy the last bag at the same moment. How do you make sure that only one gets it?", "দুজন ক্রেতা একই মুহূর্তে শেষ ব্যাগটি কিনছেন। একজনই যেন পান, তা কীভাবে নিশ্চিত করবেন?"],
+      a: [
+        "I don't trust what I read a moment ago. I put the stock into the `where` of the update, and the database checks and changes the row in one step. For one customer, `count` is 1. For the other, it is 0, because the stock is different now. Then I read again and tell this customer that the bag is sold out.",
+        "একটু আগে যা পড়েছি তার ওপর ভরসা করি না। মজুতের শর্তটি রাখি Update-এর `where`-এ, আর ডেটাবেস এক ধাপেই যাচাই করে ও বদলায়। একজনের বেলায় `count` আসে ১। অন্যজনের বেলায় শূন্য, কারণ মজুত ততক্ষণে বদলে গেছে। তখন আবার পড়ে তাঁকে জানাই যে ব্যাগটি শেষ।",
+      ],
+    },
+  ],
+  "safe-migrations": [
+    {
+      q: ["Explain expand and contract.", "Expand and Contract পদ্ধতিটি বুঝিয়ে বলুন।"],
+      a: [
+        "It is a way to change a table while the app keeps running. First I add the new column next to the old one. Then the code writes both, and I fill the old rows. When everything is there, the code uses only the new column. At the very end I remove the old one. After each step, the old and the new code both work.",
+        "অ্যাপ চালু রেখেই টেবিল বদলানোর একটি উপায়। প্রথমে পুরোনো কলামের পাশে নতুনটি যোগ করি। এরপর কোড দুটিতেই লেখে, আর আমি পুরোনো সারিগুলো ভরে দিই। সব তথ্য এসে গেলে কোড শুধু নতুন কলামটি ব্যবহার করে। একেবারে শেষে পুরোনোটি মুছি। প্রতিটি ধাপের পর পুরোনো ও নতুন দুই কোডই কাজ করে।",
+      ],
+    },
+    {
+      q: ["Why isn't it enough to test a migration on your own computer?", "নিজের কম্পিউটারে Migration পরীক্ষা করাই যথেষ্ট নয় কেন?"],
+      a: [
+        "My computer has few rows, and nobody else uses the database. On the real server, an update of a million rows can make customers wait, and the old version of the code still runs while I install the new one. So I read the SQL, test it with a copy of realistic size, and fill large tables in small batches.",
+        "আমার কম্পিউটারে সারি কম, আর ডেটাবেসটি অন্য কেউ ব্যবহারও করে না। আসল সার্ভারে দশ লাখ সারি একসঙ্গে বদলালে ক্রেতাদের অপেক্ষা করতে হতে পারে, আবার নতুন কোড চালু করার সময় পুরোনোটিও চলতে থাকে। তাই SQL পড়ে দেখি, আসল মাপের একটি কপিতে পরীক্ষা করি, আর বড় টেবিল ভরি অল্প অল্প করে।",
+      ],
+    },
+  ],
 };

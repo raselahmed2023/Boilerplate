@@ -203,4 +203,89 @@ export default {
       why: ["Real customers send wrong values too. The test shows whether the API refuses them with the right code.", "আসল ক্রেতারা ভুল মানও পাঠান। API সঠিক কোড দিয়ে তা ফিরিয়ে দেয় কি না, পরীক্ষাটি তা দেখায়।"],
     },
   ],
+  lifespan: [
+    {
+      q: ["`open_shop_client` has `scope=\"lifespan\"`, and 200 requests arrive at one server process. How often does it run?", "`open_shop_client`-এ `scope=\"lifespan\"` লেখা আছে। একটি সার্ভার Process-এ ২০০টি অনুরোধ এল। এটি কতবার চলবে?"],
+      a: [["Once", "একবার"], ["200 times", "২০০ বার"], ["Once for each customer", "প্রতি ক্রেতার জন্য একবার"]],
+      why: ["It runs when the server starts, even before the first request. All requests share its value.", "এটি চলে সার্ভার চালু হওয়ার সময়, প্রথম অনুরোধেরও আগে। সব অনুরোধ একই মান ব্যবহার করে।"],
+    },
+    {
+      q: ["At startup, the database can't be reached, and the lifespan dependency raises an error. What happens?", "চালু হওয়ার সময় ডেটাবেসে পৌঁছানো গেল না, আর Lifespan Dependency-তে ত্রুটি হলো। কী ঘটবে?"],
+      a: [["The server doesn't start", "সার্ভার চালু হবে না"], ["The first request gets a `500`", "প্রথম অনুরোধ `500` পাবে"], ["The server tries again every minute", "সার্ভার প্রতি মিনিটে আবার চেষ্টা করবে"]],
+      why: ["uvicorn ends with \"Application startup failed\". So you notice the problem before your customers do.", "uvicorn \"Application startup failed\" লিখে থেমে যায়। তাই ক্রেতাদের আগে আপনিই সমস্যাটি টের পান।"],
+    },
+    {
+      q: ["A test calls `TestClient(app).get(\"/prices\")`, and FastAPI says that a lifespan dependency \"was not initialized\". What do you change?", "একটি পরীক্ষায় লেখা আছে `TestClient(app).get(\"/prices\")`। FastAPI জানাল, Lifespan Dependency \"was not initialized\"। কী বদলাবেন?"],
+      a: ["`with TestClient(app) as client:`", "`await TestClient(app)`", "`TestClient(app, lifespan=True)`"],
+      why: ["Startup and shutdown run only at the beginning and the end of the `with` block.", "চালু ও বন্ধ হওয়ার কোড চলে শুধু `with` ব্লকের শুরুতে ও শেষে।"],
+    },
+  ],
+  "dependencies-with-yield": [
+    {
+      q: ["In a dependency, `yield db` and `db.commit()` stand in `try`, and `db.close()` stands in `finally`. Your function raises an error. Which one still runs?", "একটি Dependency-তে `yield db` ও `db.commit()` আছে `try`-এ, আর `db.close()` আছে `finally`-তে। আপনার Function-এ ত্রুটি হলো। তবু কোনটি চলবে?"],
+      a: [["Only `db.close()`", "শুধু `db.close()`"], ["Only `db.commit()`", "শুধু `db.commit()`"], ["Both of them", "দুটিই"]],
+      why: ["The error appears at `yield`, so the next line is skipped. `finally` runs in every case.", "ত্রুটিটি দেখা দেয় `yield`-এর জায়গায়, তাই পরের লাইন বাদ পড়ে। `finally` সব ক্ষেত্রেই চলে।"],
+    },
+    {
+      q: ["A dependency has no `scope`, and its commit after `yield` fails. What has the customer received?", "একটি Dependency-তে `scope` লেখা নেই, আর `yield`-এর পরের `commit` ব্যর্থ হলো। ক্রেতা কী পেয়েছেন?"],
+      a: [["The answer for success", "সফল হওয়ার উত্তর"], ["A `500` error", "`500` ত্রুটি"], ["No answer at all", "কোনো উত্তরই না"]],
+      why: ["By default, this part runs after the answer. With `scope=\"function\"`, the customer would get the `500`.", "কিছু না লিখলে এই অংশ চলে উত্তরের পরে। `scope=\"function\"` লিখলে ক্রেতা `500` পেতেন।"],
+    },
+    {
+      q: ["In a test, `database_file` should be replaced by the function `test_file`. What do you write?", "পরীক্ষার সময় `database_file`-এর জায়গায় `test_file` Function বসাতে চান। কী লিখবেন?"],
+      a: ["`app.dependency_overrides[database_file] = test_file`", "`app.state.database_file = Depends(test_file)`", "`Depends(database_file, scope=\"test\") = test_file`"],
+      why: ["The key is the real function, and the value is its replacement. Clear the overrides after the test.", "Key হলো আসল Function, আর মান হলো তার বদলি। পরীক্ষা শেষে এগুলো মুছে দিন।"],
+    },
+  ],
+  "background-tasks": [
+    {
+      q: ["When does FastAPI run a background task?", "FastAPI কখন Background Task চালায়?"],
+      a: [["After the answer was sent", "উত্তর পাঠানোর পরে"], ["Before your function starts", "আপনার Function শুরুর আগে"], ["When the server has nothing to do", "সার্ভারের হাতে কাজ না থাকলে"]],
+      why: ["So the customer doesn't wait for it. For the same reason, an error in the task can't change the answer.", "তাই ক্রেতাকে অপেক্ষা করতে হয় না। একই কারণে সেখানে ত্রুটি হলেও উত্তর আর বদলানো যায় না।"],
+    },
+    {
+      q: ["What is wrong with `background.add_task(send_sms(order))`?", "`background.add_task(send_sms(order))` লেখায় ভুল কোথায়?"],
+      a: [["It calls `send_sms` itself", "`send_sms` এখানেই ডাকা হয়ে যাচ্ছে"], ["It has no `await` in front", "সামনে `await` লেখা নেই"], ["It passes on only one order", "মাত্র একটি অর্ডার দেওয়া হচ্ছে"]],
+      why: ["Hand over the function and its value separately: `add_task(send_sms, order)`.", "Function ও তার মান আলাদা করে দিন: `add_task(send_sms, order)`।"],
+    },
+    {
+      q: ["The server crashes while 40 SMS are waiting as background tasks. What happens to them?", "৪০টি SMS Background Task হিসেবে অপেক্ষায় আছে, এমন সময় সার্ভার হঠাৎ বন্ধ হয়ে গেল। এগুলোর কী হবে?"],
+      a: [["They are lost", "হারিয়ে যাবে"], ["They are sent after the restart", "আবার চালু হলে পাঠানো হবে"], ["The browser sends them again", "ব্রাউজার আবার পাঠাবে"]],
+      why: ["The tasks exist only in the server's memory. A queue such as Celery with Redis keeps them outside.", "কাজগুলো থাকে শুধু সার্ভারের মেমোরিতে। Redis-সহ Celery-র মতো Queue সেগুলো বাইরে জমা রাখে।"],
+    },
+  ],
+  websockets: [
+    {
+      q: ["What can the server do over a WebSocket, but not with a normal request?", "WebSocket-এ সার্ভার এমন কী করতে পারে, যা সাধারণ অনুরোধে পারে না?"],
+      a: [["Send something without being asked", "কেউ না চাইলেও কিছু পাঠাতে"], ["Send data in the JSON format", "JSON আকারে তথ্য পাঠাতে"], ["Answer several customers", "একাধিক ক্রেতাকে উত্তর দিতে"]],
+      why: ["The connection stays open. With a normal request, the browser always has to ask first.", "সংযোগটি খোলা থাকে। সাধারণ অনুরোধে সব সময় ব্রাউজারকেই আগে চাইতে হয়।"],
+    },
+    {
+      q: ["The server waits at `await socket.receive_text()`, and the customer closes the page. What happens?", "সার্ভার `await socket.receive_text()` লাইনে অপেক্ষা করছে, আর ক্রেতা পাতাটি বন্ধ করলেন। কী ঘটবে?"],
+      a: [["It raises `WebSocketDisconnect`", "`WebSocketDisconnect` ত্রুটি আসবে"], ["It returns an empty text", "ফাঁকা একটি লেখা ফেরত আসবে"], ["It goes on waiting for a day", "আরও এক দিন অপেক্ষা চলবে"]],
+      why: ["Catch it and remove the connection from your list, best in `finally`.", "এটি ধরে সংযোগটি তালিকা থেকে সরিয়ে দিন। `finally`-তে করাই সবচেয়ে ভালো।"],
+    },
+    {
+      q: ["Your API runs in four processes. Some customers don't see that their order was shipped. What is the likely reason?", "আপনার API চারটি Process-এ চলে। কিছু ক্রেতা দেখতে পাচ্ছেন না যে অর্ডার পাঠানো হয়েছে। সম্ভাব্য কারণ কী?"],
+      a: [["They are connected to another process", "তাঁরা অন্য একটি Process-এ যুক্ত"], ["Their browser doesn't allow CORS", "তাঁদের ব্রাউজারে CORS বন্ধ"], ["A WebSocket sends only one message", "WebSocket একটিই বার্তা পাঠায়"]],
+      why: ["Each process knows only its own connections. A shared service such as Redis passes the news on to all.", "প্রতিটি Process শুধু নিজের সংযোগগুলো চেনে। Redis-এর মতো সাধারণ একটি মাধ্যম খবরটি সবার কাছে পৌঁছে দেয়।"],
+    },
+  ],
+  "streaming-responses": [
+    {
+      q: ["`text = \"\".join(all_lines)`, then `return StreamingResponse(iter([text]))`. Does this save memory?", "আগে `text = \"\".join(all_lines)`, তারপর `return StreamingResponse(iter([text]))`। এতে কি মেমোরি বাঁচে?"],
+      a: [["No, the whole text exists first", "না, পুরো লেখাটি আগেই তৈরি হয়"], ["Yes, the text is sent in parts", "হ্যাঁ, লেখাটি ভাগে ভাগে যায়"], ["Yes, `iter` makes the text shorter", "হ্যাঁ, `iter` লেখাটি ছোট করে"]],
+      why: ["Streaming helps only if a generator creates the parts one after the other.", "Generator একটির পর একটি অংশ তৈরি করলে তবেই লাভ হয়।"],
+    },
+    {
+      q: ["A report is half sent when the database fails. What does the customer get?", "রিপোর্টের অর্ধেক পাঠানো হয়েছে, এমন সময় ডেটাবেসে সমস্যা হলো। ক্রেতা কী পাবেন?"],
+      a: [["Status `200` and half a file", "`200` ও অর্ধেক ফাইল"], ["Status `500` and no file", "`500`, কোনো ফাইল নয়"], ["Status `200` and the whole file", "`200` ও পুরো ফাইল"]],
+      why: ["The status goes out before the first part and can't be changed later.", "প্রথম অংশের আগেই কোডটি চলে যায়, পরে আর বদলানো যায় না।"],
+    },
+    {
+      q: ["Why does `csv_parts` collect 1,000 rows before each `yield`?", "`csv_parts` প্রতিটি `yield`-এর আগে ১,০০০ সারি জমা করে কেন?"],
+      a: [["Thousands of tiny parts would be slow", "হাজার হাজার ছোট অংশ পাঠাতে দেরি হয়"], ["A CSV file needs at least 1,000 rows", "CSV ফাইলে অন্তত ১,০০০ সারি লাগে"], ["`yield` can't hand over a single row", "`yield` একটিমাত্র সারি দিতে পারে না"]],
+      why: ["Each part costs some extra work. Parts of 1,000 rows are fast and still small enough for the memory.", "প্রতিটি অংশ পাঠাতে কিছু বাড়তি কাজ লাগে। ১,০০০ সারির অংশ দ্রুত যায়, আবার মেমোরিতেও কম জায়গা নেয়।"],
+    },
+  ],
 };

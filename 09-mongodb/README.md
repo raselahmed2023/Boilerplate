@@ -63,7 +63,8 @@ Put its address in `.env` as `MONGODB_URI`. Transactions need a replica set. [Mo
 | `src/seed.js` | The sample products |
 | `src/main.js` | The example program |
 | `src/practice-db.js` | Starts the practice server |
-| `tests/` | 16 tests |
+| `advanced/` | The code of the advanced lessons: compound indexes, a sales report, change streams, write and read concern, shard keys |
+| `tests/` | 21 tests |
 | `CONCEPTS.md` | Every MongoDB concept used here, explained |
 
 ## Try it

@@ -180,4 +180,54 @@ export default {
       a: ["The tests keep one list of all requests that are possible inside a workspace, and they go through it in a loop. I add the new address to that list, and every isolation test then covers it. So I don't have to write a new test for each address.", "পরীক্ষাগুলোতে Workspace-এর ভেতরের সম্ভাব্য সব অনুরোধের একটি তালিকা থাকে, আর একটি Loop সেগুলো একে একে চালায়। নতুন ঠিকানাটি সেই তালিকায় যোগ করলেই সব পরীক্ষায় সেটিও চলে আসে। তাই প্রতিটি ঠিকানার জন্য আলাদা পরীক্ষা লিখতে হয় না।"],
     },
   ],
+  "plan-limits": [
+    {
+      q: ["How do you make sure that a free plan never gets more than three members?", "বিনা মূল্যের প্ল্যানে যে কখনো তিনজনের বেশি সদস্য হবে না, তা কীভাবে নিশ্চিত করবেন?"],
+      a: ["I count and add in one transaction, and before counting I lock the row of the workspace with `SELECT … FOR UPDATE`. If two people join at once, the second request waits until the first is finished. Then it counts again and sees that the plan is full. Without the lock, both could see a free seat.", "একই Transaction-এর ভেতরে গুনি ও যোগ করি, আর গোনার আগে `SELECT … FOR UPDATE` দিয়ে Workspace-এর সারিতে Lock বসাই। দুজন একসঙ্গে যোগ দিলে প্রথমটির কাজ শেষ না হওয়া পর্যন্ত দ্বিতীয় অনুরোধ অপেক্ষা করে। তারপর গুনে দেখে যে আর জায়গা নেই। Lock না থাকলে দুটিই খালি জায়গা দেখতে পেত।"],
+    },
+    {
+      q: ["Why do you lock the workspace, and not the members that already exist?", "আগে থেকে থাকা সদস্যদের সারিতে নয়, Workspace-এর সারিতে Lock বসান কেন?"],
+      a: ["A lock holds only rows that exist. The new member isn't a row yet, so locking the old members doesn't stop anybody from adding another one. But every request for this company has to pass the same row in `workspaces`. That makes it a good place to queue, and other companies aren't slowed down.", "Lock শুধু সেই সারি ধরে রাখতে পারে, যা আছে। নতুন সদস্যের সারি তখনো তৈরিই হয়নি, তাই পুরোনো সদস্যদের সারিতে Lock বসালে নতুন কাউকে যোগ করা আটকায় না। কিন্তু এই প্রতিষ্ঠানের প্রতিটি অনুরোধকে `workspaces`-এর একই সারি পার হতে হয়। তাই লাইনে দাঁড় করানোর জন্য জায়গাটি ভালো, আর অন্য প্রতিষ্ঠানও ধীর হয় না।"],
+    },
+  ],
+  "noisy-neighbors": [
+    {
+      q: ["Your API already has a rate limit for each IP address. Why add one for each workspace?", "আপনার API-তে প্রতিটি IP ঠিকানার জন্য সীমা আছে। তবু প্রতিটি Workspace-এর জন্য আলাদা সীমা কেন?"],
+      a: ["An IP address isn't a customer. Two companies in the same building may share one address, and one company may send from many addresses. If I count by workspace, each customer gets the same share. I keep the limit by IP address for the login, because nobody has a workspace there yet.", "IP ঠিকানা আর ক্রেতা এক জিনিস নয়। একই ভবনের দুটি প্রতিষ্ঠানের ঠিকানা এক হতে পারে, আবার একটি প্রতিষ্ঠান অনেক ঠিকানা থেকে অনুরোধ পাঠাতে পারে। Workspace ধরে গুনলে প্রত্যেক ক্রেতা সমান সুযোগ পান। লগইনের জন্য IP ঠিকানা ধরে সীমা রেখে দিই, কারণ সেখানে তখনো কোনো Workspace নেই।"],
+    },
+    {
+      q: ["What is the weak point of counting in fixed minutes, and what is a token bucket?", "প্রতি মিনিটে আলাদা করে গোনার দুর্বলতা কোথায়? Token Bucket কী?"],
+      a: ["With fixed minutes, somebody can send the full limit at the end of one minute and again at the start of the next. For a moment, that's twice as much. A token bucket is smoother: each request takes a token, and new tokens arrive steadily, for example five per second. When the bucket is empty, the request has to wait.", "নির্দিষ্ট মিনিট ধরে গুনলে কেউ এক মিনিটের শেষে পুরো সীমা, আবার পরের মিনিটের শুরুতে পুরো সীমা ব্যবহার করতে পারেন। তখন অল্প সময়ে দ্বিগুণ অনুরোধ আসে। Token Bucket-এ চাপ সমান থাকে: প্রতিটি অনুরোধ একটি Token নেয়, আর নতুন Token আসে নিয়মিত, যেমন সেকেন্ডে পাঁচটি। Bucket ফাঁকা হলে অনুরোধকে অপেক্ষা করতে হয়।"],
+    },
+  ],
+  "audit-log": [
+    {
+      q: ["What is the difference between an audit log and the normal log of a server?", "Audit Log আর সার্ভারের সাধারণ Log-এর পার্থক্য কী?"],
+      a: ["The normal log is for developers. It shows errors and slow requests, and it may be deleted after a few weeks. An audit log is for the customer: who did what, and when. It belongs to one workspace, stands in the database, is saved together with the change, and nobody may edit it.", "সাধারণ Log ডেভেলপারের জন্য। সেখানে ত্রুটি ও ধীর অনুরোধ দেখা যায়, আর কয়েক সপ্তাহ পর তা মুছে ফেলা যায়। Audit Log ক্রেতার জন্য: কে, কী, কখন করেছেন। এটি একটি Workspace-এর অংশ, ডেটাবেসে থাকে, পরিবর্তনের সঙ্গে একসঙ্গে জমা হয়, আর কেউ তা বদলাতে পারেন না।"],
+    },
+    {
+      q: ["How do you prevent somebody from changing the audit log afterwards?", "পরে কেউ যেন Audit Log বদলাতে না পারেন, তা কীভাবে ঠেকাবেন?"],
+      a: ["With the rights in PostgreSQL. The role that my program uses gets only `SELECT` and `INSERT` on this table, so an `UPDATE` or `DELETE` fails, even if there is a mistake in my code. The table has to belong to another database user, because an owner can always give the rights back to itself.", "PostgreSQL-এর অনুমতি দিয়ে। আমার প্রোগ্রাম যে Role ব্যবহার করে, এই টেবিলে সে পায় শুধু `SELECT` ও `INSERT`। তাই কোডে ভুল থাকলেও `UPDATE` বা `DELETE` ব্যর্থ হয়। টেবিলের মালিক হতে হবে ডেটাবেসের অন্য একজন ব্যবহারকারী, কারণ মালিক চাইলেই নিজেকে অনুমতি ফিরিয়ে দিতে পারে।"],
+    },
+  ],
+  outbox: [
+    {
+      q: ["What problem does the transactional outbox solve?", "Transactional Outbox কোন সমস্যার সমাধান করে?"],
+      a: ["I want to change the database and tell another program about it, but one transaction can't cover both. If something fails in between, the two no longer agree. So I save the message in a table, in the same transaction as the change. A worker sends it later and tries again until it works.", "আমি ডেটাবেস বদলাতে চাই, আবার অন্য একটি প্রোগ্রামকে তা জানাতেও চাই, কিন্তু একটি Transaction-এ দুটি কাজ রাখা যায় না। মাঝখানে কিছু ব্যর্থ হলে দুই পক্ষের তথ্য আর মেলে না। তাই পরিবর্তনের সঙ্গে একই Transaction-এ বার্তাটি একটি টেবিলে জমা রাখি। পরে একটি Worker সেটি পাঠায় এবং সফল না হওয়া পর্যন্ত চেষ্টা করে।"],
+    },
+    {
+      q: ["What does at-least-once delivery mean for the program that receives the messages?", "At-least-once Delivery হলে বার্তার প্রাপক প্রোগ্রামকে কী খেয়াল রাখতে হয়?"],
+      a: ["It has to expect the same message twice, for example when its answer got lost on the way. So each message carries an id. The receiver saves the ids that it has handled, best in the same transaction as its own work. If an id comes again, it answers with success and does nothing.", "একই বার্তা দুবার আসতে পারে, যেমন যখন তার উত্তরটি পথে হারিয়ে যায়। তাই প্রতিটি বার্তার সঙ্গে একটি id থাকে। যে id-গুলোর কাজ হয়ে গেছে, প্রাপক সেগুলো জমা রাখে, সবচেয়ে ভালো হয় নিজের কাজের সঙ্গে একই Transaction-এ রাখলে। একই id আবার এলে সে সফল বলে উত্তর দেয়, কিন্তু কিছু করে না।"],
+    },
+  ],
+  "exporting-a-workspace": [
+    {
+      q: ["A customer wants all of their data. How do you make sure that nothing from other companies is in the file?", "একজন ক্রেতা তাঁর সব তথ্য চান। ফাইলে যে অন্য প্রতিষ্ঠানের কিছু নেই, তা কীভাবে নিশ্চিত করবেন?"],
+      a: ["I use the same walls as everywhere else: each query names the workspace, and row-level security hides the rest. Only the owner may start the export. A test creates two companies with a person who belongs to both, exports one of them, and searches the file for names from the other.", "অন্য সব জায়গার মতো এখানেও একই দেয়াল ব্যবহার করি: প্রতিটি Query-তে Workspace-এর উল্লেখ থাকে, আর বাকি সব আড়াল করে Row-Level Security। কাজটি শুধু মালিক শুরু করতে পারেন। একটি পরীক্ষায় দুটি প্রতিষ্ঠান তৈরি করি, যেখানে একজন মানুষ দুটিরই সদস্য। তারপর একটির তথ্য নামিয়ে ফাইলে অন্যটির নাম খুঁজি।"],
+    },
+    {
+      q: ["The export of a large company takes several minutes. What would you change?", "বড় একটি প্রতিষ্ঠানের তথ্য নামাতে কয়েক মিনিট লাগে। আপনি কী বদলাবেন?"],
+      a: ["I wouldn't let one request wait that long. The request only creates a job, and a worker builds the file in the background, part by part. When it's finished, the owner gets an email with a link that ends after a day. The link checks the login again, because the file contains the whole company.", "একটি অনুরোধকে এতক্ষণ অপেক্ষা করাব না। অনুরোধটি শুধু একটি কাজ জমা দেবে, আর আড়ালে একটি Worker অল্প অল্প করে ফাইলটি তৈরি করবে। শেষ হলে মালিক ইমেইলে একটি লিংক পাবেন, যার মেয়াদ এক দিন। লিংক খুললে লগইন আবার যাচাই করা হবে, কারণ ফাইলটিতে পুরো প্রতিষ্ঠানের তথ্য আছে।"],
+    },
+  ],
 };

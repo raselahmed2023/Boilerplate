@@ -169,4 +169,89 @@ export default {
       why: ["Between a separate check and the change, another student could take the seat. One statement leaves no gap.", "আলাদা যাচাই ও পরিবর্তনের মাঝখানে আরেকজন আসনটি নিয়ে নিতে পারে। একটি নির্দেশে সেই ফাঁক থাকে না।"],
     },
   ],
+  "raw-sql-and-dynamic-queries": [
+    {
+      q: ["`` sql`${courses.price} > ${limit}` `` How does the value of `limit` reach PostgreSQL?", "`` sql`${courses.price} > ${limit}` `` লেখা আছে। `limit`-এর মানটি PostgreSQL-এর কাছে কীভাবে যায়?"],
+      a: [["Separately from the SQL, as `$1`", "SQL থেকে আলাদা হয়ে, `$1` হিসেবে"], ["As text in the middle of the SQL", "SQL-এর মাঝখানে লেখা হিসেবে"], ["In quotes, as a column name", "উদ্ধৃতিচিহ্নের ভেতরে, কলামের নাম হিসেবে"]],
+      why: ["A value can't become a command this way. Only `sql.raw` puts text into the SQL unchecked.", "এভাবে কোনো মান কখনো নির্দেশ হয়ে যেতে পারে না। যাচাই ছাড়া লেখা SQL-এ বসায় শুধু `sql.raw`।"],
+    },
+    {
+      q: ["The address of a page ends with `?sort=price`. How do you use this for `orderBy` safely?", "একটি পৃষ্ঠার ঠিকানার শেষে আছে `?sort=price`। `orderBy`-এ এটি নিরাপদে ব্যবহার করবেন কীভাবে?"],
+      a: [["Look it up in a fixed list of columns", "নির্দিষ্ট কলামের একটি তালিকায় খুঁজে নিয়ে"], ["Pass it to `orderBy` with `sql.raw`", "`sql.raw` দিয়ে `orderBy`-এ পাঠিয়ে"], ["Remove the spaces, then use `sql.raw`", "ফাঁকা জায়গা মুছে `sql.raw`-এ দিয়ে"]],
+      why: ["Then only columns that you chose can end up in the SQL, whatever stands in the address.", "তখন ঠিকানায় যা-ই লেখা থাকুক, SQL-এ যেতে পারে শুধু আপনার বেছে দেওয়া কলাম।"],
+    },
+    {
+      q: ["On a real server, `` db.select({ n: sql<number>`count(*)` }) `` gives `n`. What is `typeof n`?", "সত্যিকারের সার্ভারে `` db.select({ n: sql<number>`count(*)` }) `` থেকে `n` পেলেন। `typeof n` কী?"],
+      a: ["`\"string\"`", "`\"number\"`", "`\"object\"`"],
+      why: ["`<number>` changes nothing while the program runs. Add `.mapWith(Number)` to convert the value.", "`<number>` প্রোগ্রাম চলার সময় কিছুই বদলায় না। মানটি সংখ্যা বানাতে `.mapWith(Number)` যোগ করুন।"],
+    },
+  ],
+  upserts: [
+    {
+      q: ["What is `excluded.price` in an upsert?", "Upsert-এ `excluded.price` মানে কী?"],
+      a: [["The price in the row that you wanted to add", "যে সারি যোগ করতে চেয়েছিলেন, তার দাম"], ["The price that the database has now", "ডেটাবেসে এখন যে দাম আছে"], ["The price that `setWhere` left out", "`setWhere` যে দাম বাদ দিয়েছে"]],
+      why: ["`excluded` is the row that couldn't be added, because one with the same key existed.", "একই Key-র সারি আগে থেকে থাকায় যেটি যোগ করা যায়নি, সেটিই `excluded`।"],
+    },
+    {
+      q: ["A course has 12 seats. You import it with `seats: 30` and `` set: { price: sql`excluded.price` } ``. How many seats does it have now?", "একটি কোর্সে আসন আছে ১২টি। `seats: 30` দিয়ে সেটি আবার আনলেন, আর লিখলেন `` set: { price: sql`excluded.price` } ``। এখন আসন কয়টি?"],
+      a: ["12", "30", "42"],
+      why: ["Only the columns in `set` change. The 30 would count only for a new course.", "বদলায় শুধু `set`-এ লেখা কলামগুলো। কোর্সটি নতুন হলে তবেই ৩০ কাজে লাগত।"],
+    },
+    {
+      q: ["What does the column in `target` need in the database?", "`target`-এ যে কলামের নাম দেওয়া হয়, ডেটাবেসে তার কী থাকতে হবে?"],
+      a: [["A `UNIQUE` rule or a primary key", "`UNIQUE` নিয়ম বা Primary Key"], ["A foreign key to another table", "অন্য টেবিলের দিকে Foreign Key"], ["A `NOT NULL` rule and a default", "`NOT NULL` নিয়ম ও একটি `DEFAULT`"]],
+      why: ["Without it, there is no conflict that PostgreSQL could notice, and it gives an error.", "সেটি না থাকলে দ্বন্দ্ব ধরার কোনো উপায়ই PostgreSQL-এর থাকে না, তাই ত্রুটি দেয়।"],
+    },
+  ],
+  "ctes-and-window-functions": [
+    {
+      q: ["What happens at the line `const sales = db.$with(\"sales\").as(…)`?", "`const sales = db.$with(\"sales\").as(…)` লাইনটিতে কী ঘটে?"],
+      a: [["A query gets a name, but doesn't run", "একটি Query নাম পায়, কিন্তু চলে না"], ["A query runs, and its rows are kept", "একটি Query চলে, আর তার সারিগুলো রাখা হয়"], ["A new table with this name is created", "এই নামে নতুন একটি টেবিল তৈরি হয়"]],
+      why: ["It runs only as a part of the query that begins with `db.with(sales)`.", "`db.with(sales)` দিয়ে শুরু হওয়া Query-র অংশ হিসেবেই এটি চলে, আলাদা করে নয়।"],
+    },
+    {
+      q: ["Three courses earned ৳3,000, ৳2,500 and ৳500. What does `sum(revenue) over ()` show in the three rows?", "তিনটি কোর্স থেকে আয় ৳৩,০০০, ৳২,৫০০ ও ৳৫০০। তিনটি সারিতে `sum(revenue) over ()` কী দেখাবে?"],
+      a: ["6000, 6000, 6000", "3000, 2500, 500", "3000, 5500, 6000"],
+      why: ["Empty brackets mean all rows. With `order by` inside them, you would get the running total 3000, 5500, 6000.", "ফাঁকা বন্ধনী মানে সব সারি। ভেতরে `order by` থাকলে জমতে থাকা যোগফল পেতেন: 3000, 5500, 6000।"],
+    },
+    {
+      q: ["Inside `$with` you wrote `revenue: sum(orderItems.price)`. Drizzle stops with an error when you use `sales.revenue`. What is missing?", "`$with`-এর ভেতরে লিখেছেন `revenue: sum(orderItems.price)`। `sales.revenue` ব্যবহার করতেই Drizzle ত্রুটি দিল। কী বাদ পড়েছে?"],
+      a: ["`.as(\"revenue\")`", "`.mapWith(Number)`", "`.groupBy(\"revenue\")`"],
+      why: ["A calculated column needs a name in the SQL. The name of the property in your object isn't sent.", "হিসাব করা কলামের একটি নাম SQL-এ থাকতে হয়। আপনার Object-এর Property-র নামটি সেখানে যায় না।"],
+    },
+  ],
+  "cursor-pagination": [
+    {
+      q: ["You see page 1, sorted by price. Then somebody adds the cheapest course of all. What does page 2 show with `offset`?", "দামের ক্রমে সাজানো ১ নম্বর পাতা দেখছেন। এমন সময় কেউ সবচেয়ে কম দামের একটি কোর্স যোগ করলেন। `offset` ব্যবহার করলে ২ নম্বর পাতায় কী দেখবেন?"],
+      a: [["A course from page 1 again", "১ নম্বর পাতার একটি কোর্স আবার"], ["The new course at the top", "সবার ওপরে নতুন কোর্সটি"], ["The same as without the new course", "নতুন কোর্স না এলে যা দেখতেন, তা-ই"]],
+      why: ["Every course moved by one place, so the last one of page 1 is now the first one of page 2.", "প্রতিটি কোর্স এক ঘর সরে গেছে, তাই ১ নম্বর পাতার শেষটি এখন ২ নম্বর পাতার প্রথম।"],
+    },
+    {
+      q: ["Four courses cost ৳2,500, and a page ends after the second one. The next page uses `price > 2500`. What goes wrong?", "চারটি কোর্সের দাম ৳২,৫০০, আর একটি পাতা শেষ হলো দ্বিতীয়টির পরে। পরের পাতায় শর্ত `price > 2500`। সমস্যা কী?"],
+      a: [["Two courses never appear", "দুটি কোর্স আর দেখাই যাবে না"], ["Two courses appear twice", "দুটি কোর্স দুবার দেখা যাবে"], ["The query gives an error", "Query-টি ত্রুটি দেবে"]],
+      why: ["The other two aren't above ৳2,500. Compare `(price, id)`, because an id belongs to one course only.", "বাকি দুটির দাম ৳২,৫০০-এর বেশি নয়। `(price, id)` দিয়ে তুলনা করুন, কারণ একটি `id` একটি কোর্সেরই হয়।"],
+    },
+    {
+      q: ["When do you need `offset` and not a cursor?", "কখন Cursor নয়, `offset`-ই লাগবে?"],
+      a: [["When visitors jump to page 7", "ব্যবহারকারী সরাসরি ৭ নম্বর পাতায় গেলে"], ["When new rows arrive all the time", "সারাক্ষণ নতুন সারি আসতে থাকলে"], ["When the table has a million rows", "টেবিলে দশ লাখ সারি থাকলে"]],
+      why: ["A cursor only knows the way from one page to the next. The other two are reasons for a cursor.", "Cursor শুধু এক পাতা থেকে পরের পাতায় যেতে জানে। অন্য দুটি বরং Cursor ব্যবহারের কারণ।"],
+    },
+  ],
+  "row-locks": [
+    {
+      q: ["One worker has locked lesson 1. A second one asks with `{ skipLocked: true }`. What does it get?", "একজন Worker ১ নম্বর পাঠে Lock দিয়েছে। আরেকজন `{ skipLocked: true }` দিয়ে চাইল। সে কী পাবে?"],
+      a: [["The next free lesson, at once", "সঙ্গে সঙ্গে পরের খালি পাঠটি"], ["Lesson 1, after a short wait", "একটু অপেক্ষার পর ১ নম্বর পাঠ"], ["An error, because of the lock", "Lock-এর কারণে একটি ত্রুটি"]],
+      why: ["Without the option, it would wait. With `noWait`, it would get the error.", "এটি না দিলে সে অপেক্ষা করত। আর `noWait` দিলে ত্রুটি পেত।"],
+    },
+    {
+      q: ["`await db.select().from(courses).for(\"update\")` runs outside a transaction. How long does the lock last?", "`await db.select().from(courses).for(\"update\")` চলল Transaction-এর বাইরে। Lock কতক্ষণ থাকবে?"],
+      a: [["Only until the query ends", "শুধু Query শেষ হওয়া পর্যন্ত"], ["Until the next `update`", "পরের `update` পর্যন্ত"], ["Until the program ends", "প্রোগ্রাম শেষ হওয়া পর্যন্ত"]],
+      why: ["A single query is its own short transaction. Use `tx.select()` inside `db.transaction`.", "একা চলা একটি Query নিজেই ছোট একটি Transaction। `db.transaction`-এর ভেতরে `tx.select()` ব্যবহার করুন।"],
+    },
+    {
+      q: ["One statement sells a seat: `set seats = seats - 1 where id = 3 and seats > 0`. Do you need `for(\"update\")` before it?", "একটি নির্দেশেই আসন বিক্রি হয়: `set seats = seats - 1 where id = 3 and seats > 0`। এর আগে কি `for(\"update\")` লাগবে?"],
+      a: [["No, the `update` locks the row itself", "না, `update` নিজেই সারিতে Lock দেয়"], ["Yes, or the last seat is sold twice", "হ্যাঁ, নইলে শেষ আসন দুবার বিক্রি হবে"], ["Yes, because `update` never locks rows", "হ্যাঁ, কারণ `update` কখনো Lock দেয় না"]],
+      why: ["The check and the change happen together here. You need the lock when your program decides between reading and writing.", "এখানে যাচাই ও পরিবর্তন একসঙ্গেই হয়। পড়া ও লেখার মাঝখানে প্রোগ্রামকে সিদ্ধান্ত নিতে হলে তবেই Lock লাগে।"],
+    },
+  ],
 };

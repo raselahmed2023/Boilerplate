@@ -8,7 +8,7 @@
   "workspace-guard": {"id":"lY6icfhap2o","title":"Learn Express Middleware In 14 Minutes","channel":"Web Dev Simplified"},
   "workspace-roles": {"id":"5GG-VUvruzE","title":"How To Handle Permissions Like A Senior Dev","channel":"Web Dev Simplified"},
   "scoping-rule": {"id":"vliEtDxQWNc","title":"IDOR Explained: The Most Common Web App Vulnerability","channel":"Aikido Security"},
-  "workspace-keys": {"id":"Lzfc7n4lPKk","title":"SQL-Lecture-7 (Composite Primary Key and Composite Foreign Key with Practical Demonstrations)","channel":"Dr. Parag Shukla"},
+  "workspace-keys": {"id":"NdU7ZPRUQ_8","title":"How to create Foreign Key Constraint on Multiple Columns in SQL Server - SQL Server Tutorial Part 67","channel":"TechBrothersIT"},
   "row-level-security": {"id":"j53NoW9cPtY","title":"How to Setup Row Level Security (RLS) in PostgreSQL","channel":"Programonaut"},
   "inviting-people": {"id":"4MR9bL29usg","title":"Better Auth Organizations – Invitation Flow (Part 3)","channel":"OrcDev"},
   "accepting-an-invitation": {"id":"KJ0Gu_Kv1aw","title":"Invitations - Building a time tracking SaaS using Django and Vue - Part 7 (Django Tutorial)","channel":"Code With Stein"},
@@ -16,5 +16,10 @@
   "handing-over-ownership": {"id":"Qj4pK7ibmP8","title":"Unique Constraints 0 to 100: From Simple Indexes to Multi-Tenant Partial Indexes","channel":"PHP Architect"},
   "deleting-a-workspace": {"id":"XTVBs3q2pxo","title":"The Delete Strategy Most Teams Get Wrong..","channel":"Software Developer Diaries"},
   "many-workspaces": {"id":"fW-y-r7CgNI","title":"Are Multi-Column Indexes a good idea?","channel":"Supabase"},
-  "testing-the-walls": {"id":"94-tlOCApOc","title":"Bugcrowd University - Broken Access Control Testing","channel":"Bugcrowd"}
+  "testing-the-walls": {"id":"94-tlOCApOc","title":"Bugcrowd University - Broken Access Control Testing","channel":"Bugcrowd"},
+  "plan-limits": {"id":"jdOr-W_bi-E","title":"sql: SELECT FOR UPDATE - why didn't I know about this sooner??","channel":"Kevin Wade"},
+  "noisy-neighbors": {"id":"ue7yVmRry98","title":"Show Me SaaS (EP10): Silencing that noisy neighbor: Inside tiered tenant throttling","channel":"Show Me SaaS"},
+  "audit-log": {"id":"7QFUEh-FYYE","title":"Why You NEED an Audit Table For Your Database (Part 1 of 2)","channel":"Be A Better Dev"},
+  "outbox": {"id":"5YLpjPmsPCA","title":"What is the Transactional Outbox Pattern? | Designing Event-Driven Microservices","channel":"Confluent, an IBM Company"},
+  "exporting-a-workspace": {"id":"IRz28m-syjM","title":"Broken Object Property Level Authorization - 2023 OWASP Top 10 API Security Risks","channel":"SmartBear"}
 }

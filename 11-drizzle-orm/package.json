@@ -14,7 +14,7 @@
     "seed": "node src/db/seed.ts",
     "start": "node src/main.ts",
     "check": "tsc",
-    "test": "node --test"
+    "test": "node --test --test-concurrency=1"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

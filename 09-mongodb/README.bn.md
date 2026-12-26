@@ -63,7 +63,8 @@ npm start
 | `src/seed.js` | নমুনা পণ্য |
 | `src/main.js` | উদাহরণের প্রোগ্রাম |
 | `src/practice-db.js` | অনুশীলনের সার্ভার চালু করে |
-| `tests/` | ১৬টি পরীক্ষা |
+| `advanced/` | উচ্চতর স্তরের পাঠগুলোর কোড: Compound Index, বিক্রির প্রতিবেদন, Change Stream, Write ও Read Concern, Shard Key |
+| `tests/` | ২১টি পরীক্ষা |
 | `CONCEPTS.bn.md` | এখানে ব্যবহৃত MongoDB-র প্রতিটি ধারণার ব্যাখ্যা |
 
 ## নিজে পরীক্ষা করুন

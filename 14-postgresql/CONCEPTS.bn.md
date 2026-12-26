@@ -8,6 +8,8 @@ PostgreSQL বিনা মূল্যের ও বহুল ব্যবহ�
 **প্রাথমিক স্তর:** [টেবিল, সারি ও কলাম](#টেবিল-সারি-ও-কলাম) · [PostgreSQL ও psql](#postgresql-ও-psql) · [Data Type](#data-type) · [Constraint](#constraint) · [Primary, Candidate ও Foreign Key](#primary-candidate-ও-foreign-key) · [SELECT, WHERE ও ORDER BY](#select-where-ও-order-by) · [NULL ও COALESCE](#null-ও-coalesce) · [INSERT, UPDATE ও DELETE](#insert-update-ও-delete) · [ER Diagram](#er-diagram)
 
 **মধ্যম স্তর:** [Normalization](#normalization) · [সম্পর্কযুক্ত সারি মোছা](#সম্পর্কযুক্ত-সারি-মোছা) · [Join](#join) · [GROUP BY ও HAVING](#group-by-ও-having) · [তারিখ ও Time Zone](#তারিখ-ও-time-zone) · [Subquery ও WITH](#subquery-ও-with) · [Transaction ও Lock](#transaction-ও-lock) · [View](#view) · [Function ও Procedure](#function-ও-procedure) · [Trigger](#trigger) · [Index ও EXPLAIN](#index-ও-explain) · [ALTER TABLE](#alter-table) · [Role ও Privilege](#role-ও-privilege) · [Node.js থেকে Pool ও নিরাপদ Query](#nodejs-থেকে-pool-ও-নিরাপদ-query)
+
+**উচ্চতর স্তর:** [Window Function](#window-function) · [Recursive Query](#recursive-query) · [JSONB](#jsonb) · [Full-Text Search](#full-text-search) · [Isolation Level](#isolation-level) · [Partitioning](#partitioning)
 <!-- /contents -->
 
 ## টেবিল, সারি ও কলাম
@@ -678,3 +680,219 @@ Query ও তার মানগুলো সব সময় আলাদা �
 ### সাধারণ ভুল: সরাসরি Pool-এ `BEGIN` চালানো
 
 `pool.query("BEGIN")` হয়তো একটি সংযোগে চলবে, আর পরের Query চলবে অন্যটিতে। তখন Transaction কিছুই রক্ষা করে না। `pool.connect()` দিয়ে একটি সংযোগ নিন, সব ধাপ সেটি দিয়েই করুন এবং `finally`-তে `release()` চালান। `src/db.ts` ফাইলের `transaction` আপনার হয়ে এই কাজটি করে।
+
+## Window Function
+<!-- id: window-functions; level: advanced -->
+
+`GROUP BY` অনেকগুলো সারি থেকে একটি সারি বানায়। **Window Function**-ও অনেকগুলো সারি দেখে হিসাব করে, কিন্তু ফলাফলে প্রতিটি সারিই থেকে যায়। একে চেনা যায় `OVER (…)` দেখে। কোন কোন সারি দেখা হবে, তা এখানেই লেখা থাকে:
+
+- `OVER ()` মানে ফলাফলের সব সারি।
+- `PARTITION BY member_id` প্রতিটি সদস্যের জন্য আলাদা দল বানায়।
+- `ORDER BY borrowed_on` প্রতিটি দলের সারিগুলো ক্রমে সাজায়। তখন যোগফল এক সারি থেকে পরের সারিতে জমতে থাকে।
+
+| Function | যা দেয় |
+|---|---|
+| `row_number()` | ১, ২, ৩, ৪ |
+| `rank()` | ১, ২, ২, ৪: সমান সারিগুলো একই স্থান পায় |
+| `dense_rank()` | ১, ২, ২, ৩: একই নিয়ম, তবে মাঝে কোনো সংখ্যা বাদ যায় না |
+| `lag(x)`, `lead(x)` | আগের বা পরের সারির মান |
+
+<!-- example -->
+### বাস্তব উদাহরণ: সদস্যরা কত দিন পর আবার আসেন
+
+```sql queries/11-window-functions.sql
+SELECT
+  members.name,
+  loans.borrowed_on,
+  row_number() OVER per_member AS visit,
+  loans.borrowed_on - lag(loans.borrowed_on) OVER per_member AS days_later
+FROM loans
+JOIN members ON members.id = loans.member_id
+WINDOW per_member AS (PARTITION BY loans.member_id ORDER BY loans.borrowed_on)
+ORDER BY members.name, visit;
+```
+
+নুসরাত প্রতিবারই ২০ দিন পর আবার বই নিয়েছেন, আর মিম একবার নিয়েছেন ৬২ দিন পর। প্রত্যেকের প্রথম ধারের আগে কোনো সারি নেই, তাই সেখানে `days_later` হয় `NULL`। `WINDOW` নিয়মটির একটি নাম দেয়, ফলে সেটি একবার লিখলেই চলে।
+
+<!-- mistake -->
+### সাধারণ ভুল: `WHERE`-এ Window Function লেখা
+
+`WHERE row_number() OVER (…) = 1` লিখলে ত্রুটি হয়, কারণ Window Function-এর হিসাব হয় `WHERE`-এর পরে। Query-টি `WITH`-এর ভেতরে রাখুন, আর বাছাই করুন তার বাইরে। ফাইলের শেষ Query-টি এভাবেই প্রতিটি সদস্যের সবশেষ ধার খুঁজে বের করে।
+
+## Recursive Query
+<!-- id: recursive-queries; level: advanced -->
+
+দোকানের পণ্যের বিভাগ, কম্পিউটারের ফোল্ডার কিংবা মন্তব্যের নিচের উত্তর, এগুলো সবই **Tree** বা গাছের মতো সাজানো: প্রতিটি সারি একই টেবিলের আরেকটি সারিকে নিজের ওপরের সারি হিসেবে দেখায়। সাধারণ Join দিয়ে করতে গেলে প্রতিটি স্তরের জন্য একটি করে Join লাগে, অথচ স্তর কয়টি তা আগে থেকে জানা যায় না।
+
+`WITH RECURSIVE` কাজটি করে দুই ভাগে, মাঝখানে থাকে `UNION ALL`:
+
+1. প্রথম ভাগ শুরুর সারিগুলো খুঁজে বের করে, যেমন সবচেয়ে ওপরের বিভাগগুলো।
+2. দ্বিতীয় ভাগ এই Query-র নিজের নামটিই ব্যবহার করে। সবশেষে পাওয়া সারিগুলো নিয়ে সেগুলোর নিচের সারি খোঁজে।
+
+আর কোনো সারি না পাওয়া পর্যন্ত PostgreSQL দ্বিতীয় ভাগটি বারবার চালায়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: গ্রন্থাগারের বিভাগগুলো
+
+```sql queries/12-recursive-queries.sql
+WITH RECURSIVE tree AS (
+  SELECT id, name, 1 AS level, name AS path
+  FROM sections
+  WHERE parent_id IS NULL
+  UNION ALL
+  SELECT child.id, child.name, tree.level + 1, tree.path || ' > ' || child.name
+  FROM tree
+  JOIN sections AS child ON child.parent_id = tree.id
+)
+SELECT level, name, path
+FROM tree
+ORDER BY path;
+```
+
+`Technology`-র জন্য `path` হয় `Knowledge > Science > Technology`। ওয়েবসাইটে পৃষ্ঠার ওপরের দিকে এমন পথ দেখা যায়। সবচেয়ে ওপরের বিভাগগুলোর বদলে নির্দিষ্ট একটি বিভাগ থেকে শুরু করলে শুধু সেটি ও তার নিচের সবকিছু পাওয়া যায়।
+
+<!-- mistake -->
+### সাধারণ ভুল: তথ্যের ভেতরে চক্র থেকে যাওয়া
+
+ক বিভাগটি খ-এর ভেতরে, আবার খ বিভাগটি ক-এর ভেতরে থাকলে Query-টি কখনো শেষ হয় না। শেষ বন্ধনীর পরে `CYCLE id SET is_circle USING way` লিখলে আগে দেখা কোনো সারিতে পৌঁছে সেটি থেমে যায় এবং সারিটি চিহ্নিত করে। আরও ভালো হয় প্রোগ্রাম যদি এমন পরিবর্তন করতেই না দেয়।
+
+## JSONB
+<!-- id: jsonb; level: advanced -->
+
+কিছু তথ্য থাকে মাত্র কয়েকটি বইয়ের: কোনো পুরস্কার, অনুবাদকের নাম বা বিষয়ের তালিকা। `jsonb` কলামে এমন তথ্য JSON হিসেবে রাখা যায়, আর তার ভেতরে খোঁজাও যায়। যে তথ্য প্রতিটি বইয়েরই আছে, যেমন নাম, তা সাধারণ কলামে রাখুন। সেখানে ধরন, Constraint ও Foreign Key-র সুবিধা পাওয়া যায়।
+
+| Operator | যা করে |
+|---|---|
+| `facts -> 'awards'` | মানটি JSON হিসেবে দেয় |
+| `facts ->> 'language'` | মানটি সাধারণ লেখা হিসেবে দেয় |
+| `facts @> '{"language": "Bangla"}'` | এটি ভেতরে আছে কি না দেখে |
+| `facts ? 'awards'` | এই নামের Key আছে কি না দেখে |
+
+**GIN Index** JSON-এর ভেতরের প্রতিটি Key ও প্রতিটি মানের তালিকা রাখে, সঙ্গে থাকে কোন কোন সারিতে সেগুলো আছে। তাই `@>` ও `?` পুরো টেবিল না পড়েই সারিগুলো খুঁজে পায়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: ৫০ হাজার বইয়ের মধ্যে ১০০টি উর্দু বই
+
+```sql queries/13-jsonb.sql
+CREATE INDEX archive_facts_idx ON archive USING gin (facts);
+
+ANALYZE archive;
+
+-- A GIN index knows every key and value inside the JSON, and @> can use it.
+EXPLAIN (ANALYZE, BUFFERS OFF)
+SELECT * FROM archive WHERE facts @> '{"language": "Urdu"}';
+```
+
+ফলাফলে লেখা থাকে `Bitmap Index Scan`, অর্থাৎ PostgreSQL সরাসরি ওই ১০০টি সারিতে চলে গেছে। একই ফাইলের আগের Query-গুলোতে অন্য Operator-গুলোর ব্যবহার আছে, আর আছে শুধু একটি Key বদলানোর উপায়।
+
+<!-- mistake -->
+### সাধারণ ভুল: `->>` দিয়ে খুঁজে Index-এর সাহায্য আশা করা
+
+`facts ->> 'language' = 'Urdu'` লিখলেও একই বইগুলো পাওয়া যায়, কিন্তু তখন ৫০ হাজার সারির সবই পড়তে হয়, কারণ GIN Index এই Operator চেনে না। শর্তটি `@>` দিয়ে লিখুন। সব সময় একই Key দিয়ে খুঁজলে `(facts ->> 'language')`-এর ওপর সাধারণ একটি Index দিলেও চলে।
+
+## Full-Text Search
+<!-- id: full-text-search; level: advanced -->
+
+`ILIKE '%writing%'` অক্ষর মিলিয়ে দেখে, তাই "writes" খুঁজে পায় না। **Full-Text Search** মেলায় শব্দ:
+
+- **tsvector** হলো খোঁজার জন্য তৈরি করে রাখা লেখা। এতে থাকে প্রতিটি শব্দের মূল রূপ, তাই "writes" ও "writing" দুটিই হয়ে যায় `write`। "the"-এর মতো শব্দ বাদ পড়ে।
+- **tsquery** হলো প্রশ্নটি। মানুষ যা-ই লিখুক, `websearch_to_tsquery` তা থেকে প্রশ্ন বানিয়ে নেয়। Search Engine-এর মতোই উদ্ধৃতিচিহ্ন দিলে শব্দগুলো পাশাপাশি থাকতে হয়, আর বিয়োগচিহ্ন দিলে শব্দটি বাদ যায়।
+- দুটি মেলে কি না তা দেখে `@@`।
+- কতটা ভালো মিলেছে তা জানায় `ts_rank`, তাই সবচেয়ে ভালো ফলটি সবার আগে দেখানো যায়।
+
+tsvector-এর ওপর GIN Index দিলে বড় টেবিলেও দ্রুত খোঁজা যায়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: বইয়ের সারসংক্ষেপে খোঁজা
+
+```sql queries/14-full-text-search.sql
+SELECT
+  title,
+  round(ts_rank(search, query)::numeric, 2) AS score,
+  ts_headline('english', body, query) AS found
+FROM summaries, websearch_to_tsquery('english', 'programming') AS query
+WHERE search @@ query
+ORDER BY score DESC, title;
+```
+
+`search` একটি **Generated Column**: বইয়ের নাম ও লেখা থেকে PostgreSQL নিজেই এটি ভরে রাখে, আর নামের শব্দগুলোর গুরুত্ব বেশি। তাই *The C Programming Language* আসে *The Pragmatic Programmer*-এর আগে, যার শুধু লেখার ভেতরে "programs" আছে। যে শব্দগুলো মিলেছে, `ts_headline` সেগুলো চিহ্নিত করে দেখায়।
+
+<!-- mistake -->
+### সাধারণ ভুল: `'english'` দিয়ে বাংলা লেখায় খোঁজা
+
+`'english'` শুধু ইংরেজি শব্দের রূপ চেনে, আর বাংলার জন্য PostgreSQL-এ কোনো অভিধান নেই। বাংলা লেখার জন্য `'simple'` ব্যবহার করুন। এটি প্রতিটি শব্দ যেমন আছে তেমনই রাখে, তাই `বই` খুঁজলে `বইগুলো` পাওয়া যায় না। পাঠকদের জন্য সেটি জরুরি হলে অন্য কোনো টুল লাগবে।
+
+## Isolation Level
+<!-- id: isolation-levels; level: advanced -->
+
+আপনার Transaction চলার সময় অন্যরাও নিজেদের পরিবর্তন চূড়ান্ত করে। তার কতটুকু আপনি দেখবেন, তা ঠিক করে **Isolation Level**:
+
+| স্তর | আপনার Query যা দেখে |
+|---|---|
+| Read Committed (আলাদা করে না বললে এটিই) | প্রতিটি Query শুরু হওয়ার আগে যা চূড়ান্ত হয়েছে |
+| Repeatable Read | সব Query দেখে প্রথম Query-র সময়ের অবস্থা |
+| Serializable | একই, আর ফলাফল এমন হয় যেন Transaction-গুলো একটির পর একটি চলেছে |
+
+এটি সম্ভব হয়, কারণ `UPDATE` পুরোনো সারির ওপর লেখে না। সেটি সারির নতুন একটি সংস্করণ লেখে, আর যাদের এখনো দরকার তাদের জন্য পুরোনোটি থেকে যায়। এর নাম **MVCC** (Multi-Version Concurrency Control)। এ কারণেই সাধারণ `SELECT`-কে কোনো `UPDATE`-এর জন্য অপেক্ষা করতে হয় না।
+
+কড়া দুটি স্তরের একটি খরচ আছে। PostgreSQL আপনার Transaction থামিয়ে `40001` ত্রুটি দিতে পারে, যাকে বলে **Serialization Failure**। তখন সেটি আবার চালাতে হয়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: একটি কপি থাকতেই হবে
+
+```ts src/retry.ts
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await db.transaction(async (tx) => {
+        await tx.run("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE");
+        return work(tx);
+      });
+    } catch (error) {
+      const { code = "" } = error as { code?: string };
+      if (attempt === attempts || !TRY_AGAIN.includes(code)) throw error;
+```
+
+গ্রন্থাগারে একটি বইয়ের দুটি কপি আছে, যার একটি সব সময় থাকতেই হবে। দুজন কর্মী একই মুহূর্তে আলাদা দুটি কপি ধার দিচ্ছেন, আর দুজনেই দেখছেন অন্য কপিটি তাকে আছে। একই সারি দুবার বদলাচ্ছে না, তাই সমস্যাটি ধরতে পারে শুধু Serializable। সেটি একজনকে `40001` দিয়ে থামিয়ে দেয়। তিনি আবার চেষ্টা করে দেখেন কপি আছে একটিই, তখন আর ধার দেন না।
+
+এটি দেখতে দুটি সংযোগ লাগে। একটি সংযোগে যা দেখা যায়, অর্থাৎ সারির পুরোনো ও নতুন সংস্করণ, তা আছে `queries/15-isolation-levels.sql` ফাইলে।
+
+<!-- mistake -->
+### সাধারণ ভুল: শুধু শেষ Query-টি আবার চালানো
+
+`40001` ত্রুটির পর পুরো Transaction বাতিল হয়ে যায়, আর আগে পড়া তথ্যও ততক্ষণে পুরোনো হয়ে যেতে পারে। তাই একেবারে প্রথম Query থেকে আবার শুরু করুন। কোনো বার্তা পাঠাতে হলে `COMMIT`-এর পরে পাঠান, নইলে সদস্য একই SMS দুবার পাবেন।
+
+## Partitioning
+<!-- id: partitioning; level: advanced -->
+
+কোটি কোটি সারির টেবিল সামলানো কঠিন। তার Index হয় বিশাল, আর পুরোনো সারি মুছতে কয়েক ঘণ্টা লেগে যায়। **Partitioning** একটি টেবিলকে কয়েকটি ছোট টেবিলে ভাগ করে রাখে, যেগুলোকে বলে Partition। আপনি কিন্তু আগের মতো একটি টেবিলেই পড়েন ও লেখেন।
+
+`PARTITION BY RANGE` ভাগ করে সময় বা সীমা ধরে, যেমন বছর। `LIST` ভাগ করে নির্দিষ্ট মান ধরে, যেমন শাখা। আর `HASH` সমানভাবে ভাগ করে দেয়।
+
+- `WHERE`-এ তারিখ থাকলে Query শুধু দরকারি Partition-গুলো পড়ে। একে বলে **Partition Pruning**।
+- একটি `DROP TABLE` দিয়েই পুরোনো তথ্য এক মুহূর্তে সরানো যায়।
+- যে কলাম দিয়ে টেবিল ভাগ করা হয়, সেটি Primary Key-তে থাকতেই হবে।
+
+বেশির ভাগ টেবিলে এর দরকার হয় না। PostgreSQL-এর নির্দেশিকা এটি ব্যবহার করতে বলে এমন টেবিলের জন্য, যা সার্ভারের মেমোরির চেয়েও বড়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: প্রতি বছরের উপস্থিতির হিসাব
+
+```sql queries/16-partitioning.sql
+CREATE TEMPORARY TABLE visits (
+  id         bigint NOT NULL,
+  member_id  integer NOT NULL,
+  visited_on date NOT NULL,
+  PRIMARY KEY (id, visited_on)
+) PARTITION BY RANGE (visited_on);
+
+-- The first day belongs to the partition, the last one doesn't.
+CREATE TEMPORARY TABLE visits_2024 PARTITION OF visits
+  FOR VALUES FROM ('2024-01-01') TO ('2025-01-01');
+```
+
+`visits` টেবিলের নিজের কোনো সারি নেই। `INSERT INTO visits` লিখলে প্রতিটি সারি ঠিক বছরের Partition-এ চলে যায়। এটি অনুশীলনের ফাইল বলেই টেবিলগুলো অস্থায়ী। সত্যিকারের প্রকল্পে `TEMPORARY` লিখবেন না।
+
+<!-- mistake -->
+### সাধারণ ভুল: পরের বছরের Partition তৈরি না রাখা
+
+তখন ১ জানুয়ারি থেকে প্রতিটি `INSERT` ব্যর্থ হয়, আর বার্তা আসে `no partition of relation "visits" found for row`। পরের Partition-গুলো আগেভাগেই তৈরি করুন, এমন একটি কাজ দিয়ে যা নিজে থেকেই চলে। কোথাও জায়গা না পাওয়া সারি `DEFAULT` Partition-এ রাখা যায়, তবে সেটি ফাঁকা থাকারই কথা, তাই মাঝে মাঝে খুলে দেখুন।

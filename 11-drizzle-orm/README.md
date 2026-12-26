@@ -61,8 +61,9 @@ DATABASE_URL=postgres://USER:PASSWORD@localhost:5432/courses
 | `src/services/orders.ts` | Placing and cancelling orders in a transaction |
 | `src/services/reports.ts` | Joins and totals |
 | `src/main.ts` | The example program |
+| `advanced/` | One small file for each advanced topic, such as upserts and row locks |
 | `drizzle/` | Migrations created by Drizzle Kit |
-| `tests/` | 11 tests |
+| `tests/` | 21 tests. One of them needs a real server and is skipped without it. |
 | `CONCEPTS.md` | Every Drizzle concept used here, explained |
 
 ## Try it

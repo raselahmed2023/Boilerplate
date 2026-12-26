@@ -8,6 +8,8 @@ MongoDB এমন একটি ডেটাবেস, যেখানে তথ�
 **প্রাথমিক স্তর:** [NoSQL ও Document Model](#nosql-ও-document-model) · [BSON বনাম JSON](#bson-বনাম-json) · [Collection ও CRUD](#collection-ও-crud) · [Connection সামলানো](#connection-সামলানো) · [Pagination ও Filtering](#pagination-ও-filtering)
 
 **মধ্যম স্তর:** [Embedding বনাম Referencing](#embedding-বনাম-referencing) · [Schema Validation](#schema-validation) · [Indexing ও Query-র গতি](#indexing-ও-query-র-গতি) · [Aggregation Pipeline](#aggregation-pipeline) · [Transaction](#transaction)
+
+**উচ্চতর স্তর:** [Compound Index ও ESR নিয়ম](#compound-index-ও-esr-নিয়ম) · [আরও শক্তিশালী Aggregation](#আরও-শক্তিশালী-aggregation) · [Change Stream](#change-stream) · [Replication, Write Concern ও Read Concern](#replication-write-concern-ও-read-concern) · [Sharding ও Shard Key](#sharding-ও-shard-key)
 <!-- /contents -->
 
 ## NoSQL ও Document Model
@@ -318,3 +320,202 @@ Transaction-এর জন্য **Replica Set** লাগে, অর্থাৎ
 ### সাধারণ ভুল: কোনো একটি Query-তে `session` দিতে ভুলে যাওয়া
 
 `{ session }` ছাড়া চালানো Query Transaction-এর বাইরে থেকে যায়। ফলে বাকি সব বাতিল হলেও সেটির পরিবর্তন থেকেই যায়। ভেতরের প্রতিটি Query-তে `session` দিন।
+
+## Compound Index ও ESR নিয়ম
+<!-- id: compound-indexes; level: advanced -->
+
+একাধিক Field-এর Index কতটা কাজে লাগবে, তা নির্ভর করে Field-গুলোর ক্রমের ওপর। ভালো একটি ক্রম দেয় **ESR নিয়ম**:
+
+1. **Equality**: যে Field-এর মান হুবহু মিলতে হবে, যেমন `status`
+2. **Sort**: যে Field ধরে সাজানো হবে
+3. **Range**: যে Field-এ `$gte` বা `$lt`-এর মতো শর্ত আছে
+
+তাহলে MongoDB তথ্যগুলো আগে থেকেই সাজানো অবস্থায় পায়। সাজানোর Field-এর আগে Range রাখলে মিলে যাওয়া সবকিছু জড়ো করে মেমোরিতে সাজাতে হয়।
+
+Query-র দরকারি সব Field যদি Index-এই থাকে, তাহলে MongoDB কোনো Document খোলেই না। একে বলে **Covered Query**। ফলাফল থেকে `_id` বাদ দিন, কারণ সেটি সাধারণত Index-এ থাকে না।
+
+`explain()` দুটিই দেখায়: `SORT` ধাপ থাকলে সাজানো হয়েছে মেমোরিতে, আর `totalDocsExamined: 0` মানে Covered Query।
+
+<!-- example -->
+### বাস্তব উদাহরণ: বড় অর্ডারগুলো, নতুনটি আগে
+
+```js advanced/compound-indexes.js
+// Equality (status), then sort (createdAt), then range (total).
+export const LARGE_ORDERS_INDEX = { status: 1, createdAt: -1, total: 1 };
+
+export function largeOrders(status, minimum) {
+  return Order.find({ status, total: { $gte: minimum } })
+    .sort({ createdAt: -1 })
+    .select({ _id: 0, createdAt: 1, total: 1 })
+    .lean();
+}
+```
+
+১,০০০ অর্ডারের একটি পরীক্ষায় ৪২টি শর্তের সঙ্গে মেলে। `{ status: 1, createdAt: -1 }` Index দিয়ে সেগুলো খুঁজতে MongoDB-কে ২০০টি Document পড়তে হয়, কারণ এই Index-এ মোট দাম নেই। নতুন Index থাকলে একটিও পড়তে হয় না।
+
+<!-- mistake -->
+### সাধারণ ভুল: প্রতিটি Field-এর জন্য আলাদা Index বানানো
+
+একটি Query-তে MongoDB সাধারণত একটিই Index ব্যবহার করে। `status`, `createdAt` ও `total`-এর তিনটি আলাদা Index কখনো একটি Compound Index-এর মতো কাজ করে না, উল্টো প্রতিটিই তথ্য লেখার গতি কমায়। পুরো Query-র সঙ্গে মানানসই একটি Index বানান।
+
+## আরও শক্তিশালী Aggregation
+<!-- id: advanced-aggregation; level: advanced -->
+
+বড় প্রশ্নের উত্তর দিতে আরও তিনটি ধাপ কাজে লাগে:
+
+| ধাপ | যা করে |
+|---|---|
+| `$lookup` | অন্য Collection থেকে মিলে যাওয়া Document যোগ করে, অনেকটা `JOIN`-এর মতো |
+| `$facet` | একই Document-গুলো কয়েকটি Pipeline-এ পাঠায়, প্রতিটি থেকে আসে আলাদা উত্তর |
+| `$setWindowFields` | একটি Document ও তার আশপাশের Document থেকে মান হিসাব করে, যেমন এ পর্যন্ত মোট বিক্রি |
+
+`$group` অনেক Document থেকে একটি বানায়। `$setWindowFields` সব Document রেখে দেয় এবং প্রতিটিতে নতুন একটি Field যোগ করে। কোন কোন Document ধরা হবে, তা বলে `window`: `["unbounded", "current"]` মানে প্রথমটি থেকে এইটি পর্যন্ত।
+
+`$lookup` সব সময় একটি তালিকা দেয়, মিল একটি হলেও।
+
+<!-- example -->
+### বাস্তব উদাহরণ: এক প্রতিবেদনে দুটি উত্তর
+
+```js advanced/sales-report.js
+const byDay = [
+  { $group: { _id: day, revenue: { $sum: "$total" } } },
+  {
+    $setWindowFields: {
+      sortBy: { _id: 1 },
+      output: { soFar: { $sum: "$revenue", window: { documents: ["unbounded", "current"] } } },
+    },
+  },
+];
+
+const byProduct = [
+  { $unwind: "$items" },
+  { $group: { _id: "$items.product", sold: { $sum: "$items.quantity" } } },
+  { $lookup: { from: "products", localField: "_id", foreignField: "_id", as: "product" } },
+  { $project: { sold: 1, left: { $first: "$product.stock" } } },
+  { $sort: { sold: -1, _id: 1 } },
+];
+```
+
+দোকানে প্রথম দিন ৳৯৬০ ও পরদিন ৳২,০২০ বিক্রি হলে `soFar` হবে প্রথমে ৯৬০, তারপর ২,৯৮০। `byProduct` দেখায় কোন পণ্য কয়টি বিক্রি হয়েছে, আর পাশে থাকে এখনকার মজুত। `{ $facet: { byDay, byProduct } }` ধাপটি একই অর্ডারের ওপর দুটিই চালায় এবং একটি Document-এ দুটি তালিকা ফেরত দেয়।
+
+<!-- mistake -->
+### সাধারণ ভুল: Index ছাড়া `$lookup` চালানো
+
+প্রতিটি Document-এর জন্য MongoDB অন্য Collection-এ `foreignField` ধরে খোঁজে। সেই Field-এ Index না থাকলে প্রতিবারই পুরো Collection পড়তে হতে পারে। তাই `_id` বা Index আছে এমন Field ব্যবহার করুন, আর `$lookup` রাখুন `$group` বা `$limit`-এর পরে, যাতে কম খুঁজতে হয়।
+
+## Change Stream
+<!-- id: change-streams; level: advanced -->
+
+ডেটাবেসে কিছু বদলালে **Change Stream** সঙ্গে সঙ্গে আপনার প্রোগ্রামকে জানিয়ে দেয়। কয়েক সেকেন্ড পরপর ডেটাবেসকে আর জিজ্ঞেস করতে হয় না। `Product.watch()` দিয়ে এটি খোলা হয়, আর একটি Pipeline ঠিক করে দেয় কোন পরিবর্তনগুলো আপনি জানতে চান।
+
+- এর জন্য Replica Set লাগে, কারণ এটি **Oplog** পড়ে। এটি পরিবর্তনের একটি তালিকা, যা Replica Set-এর সার্ভারগুলো একে অপরের কাছ থেকে কপি করে নেয়।
+- বেশির ভাগ সার্ভারে পৌঁছানোর পরই কেবল পরিবর্তনটি জানানো হয়।
+- প্রতিটি খবরে একটি `_id` থাকে, যার নাম **Resume Token**। এটি জমা রাখুন। প্রোগ্রাম আবার চালু হলে `resumeAfter` ঠিক তার পর থেকে শুরু করে। তাই মাঝখানে যা ঘটেছে তা-ও পাওয়া যায়, যতক্ষণ Oplog-এ তা আছে।
+
+<!-- example -->
+### বাস্তব উদাহরণ: পণ্য শেষ হলেই খবর পাওয়া
+
+```js advanced/change-streams.js
+const soldOut = [{ $match: { operationType: "update", "updateDescription.updatedFields.stock": 0 } }];
+
+// Pass the last saved token to continue where the program stopped.
+export function watchSoldOut(notify, token) {
+  const stream = Product.watch(soldOut, {
+    fullDocument: "updateLookup",
+    ...(token && { resumeAfter: token }),
+  });
+  stream.on("change", (change) => notify(change.fullDocument, change._id));
+  return stream;
+}
+```
+
+মজুত শূন্য হয়েছে, শুধু এমন পরিবর্তনই এখানে আসে। খবরে সাধারণত কেবল বদলে যাওয়া Field-গুলো থাকে। `updateLookup` দিলে সেই মুহূর্তের পুরো পণ্যটিও পাওয়া যায়। `notify` আগে বার্তাটি পাঠায়, তারপর Token জমা রাখে।
+
+<!-- mistake -->
+### সাধারণ ভুল: একই খবরে কয়েকটি সার্ভারের সাড়া দেওয়া
+
+খোলা প্রতিটি Change Stream সব খবরই পায়। অ্যাপটি তিনটি সার্ভারে চললে একটি পণ্যের জন্য দোকানমালিক তিনটি বার্তা পাবেন। শোনার কাজটি আলাদা একটি প্রোগ্রামকে দিন, অথবা কোন খবরের কাজ শেষ হয়েছে তা ডেটাবেসে লিখে রাখুন।
+
+## Replication, Write Concern ও Read Concern
+<!-- id: replication-and-concerns; level: advanced -->
+
+**Replica Set**-এ একটি সার্ভার সব লেখার কাজ নেয়, তার নাম **Primary**। বাকিগুলো হলো **Secondary**, এরা একটু পরেই পরিবর্তনগুলো কপি করে নেয়। Primary নষ্ট হলে বাকিরা মিলে নতুন একটি বেছে নেয়, সাধারণত কয়েক সেকেন্ডের মধ্যেই।
+
+তথ্য কতটা নিরাপদ ও কতটা তাজা হবে, তা ঠিক করে তিনটি সেটিং:
+
+| সেটিং | প্রশ্ন | না বললে যা হয় |
+|---|---|---|
+| **Write Concern** | কয়টি সার্ভারে পৌঁছালে পরিবর্তনটি জমা হয়েছে ধরা হবে? | `majority`, অর্থাৎ অর্ধেকের বেশি |
+| **Read Concern** | হারিয়ে যেতে পারে এমন পরিবর্তনও কি দেখা যাবে? | `local`, অর্থাৎ হ্যাঁ |
+| **Read Preference** | কোন সার্ভার উত্তর দেবে? | `primary` |
+
+যে পরিবর্তন শুধু Primary-তে আছে, Primary নষ্ট হলে তা হারিয়ে যেতে পারে। বেশির ভাগ সার্ভারে পৌঁছে গেলে তা থেকে যায়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: নিরাপদ অর্ডার ও হালকা প্রতিবেদন
+
+```js advanced/concerns.js
+// Waits until enough servers have the change. "majority" survives the loss of the primary.
+export async function shipOrder(id, servers = "majority") {
+  const { modifiedCount } = await Order.updateOne(
+    { _id: id, status: "packed" },
+    { $set: { status: "shipped" } },
+    { writeConcern: { w: servers, wtimeoutMS: 2000 } },
+  );
+  return modifiedCount === 1;
+}
+
+// A report may be a moment behind, so a secondary can do the work.
+export function shippedOrders() {
+  return Order.find({ status: "shipped" })
+    .read("secondaryPreferred")
+    .readConcern("majority")
+    .lean();
+}
+```
+
+পরীক্ষায় `shipOrder`-এর পর Primary বন্ধ করে দেওয়া হয়। নতুন Primary-তেও অর্ডারটি `shipped` অবস্থায় থাকে। প্রতিবেদনটি পড়া হয় একটি Secondary থেকে, তাই Primary-র কাজ কমে।
+
+<!-- mistake -->
+### সাধারণ ভুল: সময় শেষ হওয়াকে "জমা হয়নি" ভাবা
+
+`wtimeoutMS` শুধু অপেক্ষার সময়টুকু সীমিত করে। সময় শেষ হলে `MongoWriteConcernError` আসে, কিন্তু পরিবর্তনটি Primary-তে থেকেই যায়, আর বাকি সার্ভারেও সাধারণত পরে পৌঁছে যায়। তাই কিছু আবার করার আগে অর্ডারটি নতুন করে পড়ে দেখুন।
+
+## Sharding ও Shard Key
+<!-- id: sharding; level: advanced -->
+
+**Sharding** মানে একটি Collection-কে কয়েকটি Replica Set-এ ভাগ করে রাখা। প্রতিটি ভাগকে বলে **Shard**। একটি সার্ভারে যখন আর তথ্য আঁটে না বা কাজ কুলায় না, শুধু তখনই এটি লাগে। অ্যাপ কথা বলে `mongos` নামের একটি প্রোগ্রামের সঙ্গে, আর সে প্রতিটি Query ঠিক জায়গায় পাঠিয়ে দেয়।
+
+কোন Document কোথায় যাবে, তা ঠিক করে **Shard Key**, অর্থাৎ এক বা একাধিক নির্দিষ্ট Field। ভালো Shard Key:
+
+- অনেক রকম মান নিতে পারে
+- এমন কোনো মান রাখে না, যা Document-গুলোর বড় একটি অংশে একই
+- সময়ের সঙ্গে শুধু বাড়তেই থাকে না
+- সবচেয়ে বেশি চলা Query-গুলোতে থাকে, যাতে `mongos` একটি Shard-কে জিজ্ঞেস করলেই চলে
+
+<!-- example -->
+### বাস্তব উদাহরণ: দরকার হওয়ার আগেই Shard Key যাচাই করা
+
+```js advanced/shard-key.js
+export async function judgeShardKey(key) {
+  const { db } = mongoose.connection;
+  const { keyCharacteristics: found } = await db.admin().command({
+    analyzeShardKey: `${db.databaseName}.${Order.collection.name}`,
+    key,
+    keyCharacteristics: true,
+    readWriteDistribution: false,
+  });
+  return {
+    values: found.numDistinctValues,
+    largestGroup: found.mostCommonValues[0].frequency,
+    growth: found.monotonicity.type,
+  };
+}
+```
+
+কমান্ডটি আছে MongoDB ৭.০ থেকে, আর এর জন্য এমন একটি Index লাগে, যা ওই Field দিয়ে শুরু। পরীক্ষার ১,০০০ অর্ডারে `status`-এর মান মাত্র ৫ রকম, আর প্রতিটি মান আছে ২০০টি অর্ডারে। `{ "customer.phone": 1, _id: 1 }`-এর মান ১,০০০ রকম, আর তা সময়ের সঙ্গে বাড়ে না। একই ক্রেতার অর্ডারগুলোও এতে একসঙ্গে থাকে। Shard করা সার্ভারে এরপর লিখতে হয় `sh.shardCollection("shop.orders", { "customer.phone": 1, _id: 1 })`।
+
+<!-- mistake -->
+### সাধারণ ভুল: তারিখকে Shard Key বানানো
+
+`createdAt`-এর মান অনেক রকম, তাই এটিকে ভালোই মনে হয়। কিন্তু প্রতিটি নতুন অর্ডারের তারিখই সবচেয়ে নতুন, তাই সবগুলো একই Shard-এ যায়, আর বাকিগুলো বসে থাকে। `ObjectId`-ও এভাবেই বাড়ে। MongoDB ৫.০ থেকে `reshardCollection` দিয়ে Shard Key বদলানো যায়, তবে তাতে পুরো Collection কপি করতে হয়।

@@ -271,4 +271,89 @@ export default {
       why: ["Logs are kept for a long time and read by several people, so private data doesn't belong there.", "Log অনেক দিন জমা থাকে এবং একাধিক মানুষ পড়েন, তাই গোপন তথ্য সেখানে রাখা যায় না।"],
     },
   ],
+  asyncio: [
+    {
+      q: ["One line says `await ask(\"A\")`, the next one `await ask(\"B\")`. Each call takes one second. How long do both take?", "এক লাইনে আছে `await ask(\"A\")`, পরের লাইনে `await ask(\"B\")`। প্রতিটিতে এক সেকেন্ড লাগে। দুটিতে মোট কত সময় লাগবে?"],
+      a: [["Two seconds", "দুই সেকেন্ড"], ["One second", "এক সেকেন্ড"], ["Half a second", "আধা সেকেন্ড"]],
+      why: ["The second call starts only when the first one has finished. In a `TaskGroup`, both would wait at the same time.", "প্রথমটি শেষ হলে তবেই দ্বিতীয়টি শুরু হয়। `TaskGroup`-এ রাখলে দুটি একই সময়ে অপেক্ষা করত।"],
+    },
+    {
+      q: ["A program works out a sales forecast in plain Python code for minutes. What lets it use several processor cores?", "একটি প্রোগ্রাম সাধারণ Python কোড দিয়ে কয়েক মিনিট ধরে বিক্রির পূর্বাভাস হিসাব করে। প্রসেসরের একাধিক Core কাজে লাগাবেন কী দিয়ে?"],
+      a: [["Several processes", "একাধিক Process"], ["Several threads", "একাধিক Thread"], ["Several coroutines", "একাধিক Coroutine"]],
+      why: ["Because of the GIL, only one thread runs Python code at a time. Each process has its own Python.", "GIL-এর কারণে একবারে একটি Thread-ই Python কোড চালায়। প্রতিটি Process-এর নিজের আলাদা Python থাকে।"],
+    },
+    {
+      q: ["Three tasks run in a `TaskGroup`, and one raises an error. What happens to the other two?", "একটি `TaskGroup`-এ তিনটি কাজ চলছে, একটিতে ত্রুটি হলো। বাকি দুটির কী হবে?"],
+      a: [["They are cancelled", "বাতিল হয়ে যাবে"], ["They run to the end", "শেষ পর্যন্ত চলবে"], ["They start again", "আবার শুরু হবে"]],
+      why: ["The group gives up as a whole and reports the error. With `asyncio.gather`, the other two would go on.", "পুরো দলটিই থেমে যায় এবং ত্রুটিটি জানায়। `asyncio.gather` হলে বাকি দুটি চলতে থাকত।"],
+    },
+  ],
+  "protocols-and-generics": [
+    {
+      q: ["`HasValue` is a Protocol with one property, `value`. What does your class `GiftCard` need so that it fits?", "`HasValue` একটি Protocol, যাতে শুধু `value` আছে। আপনার `GiftCard` Class-কে মানিয়ে যেতে কী লাগবে?"],
+      a: [["A `value` of the right type", "সঠিক Type-এর একটি `value`"], ["`HasValue` as its parent class", "মূল Class হিসেবে `HasValue`"], ["An entry in the settings of `mypy`", "`mypy`-র সেটিংয়ে একটি লাইন"]],
+      why: ["A Protocol looks only at what the class has. The class doesn't even have to know about it.", "Protocol শুধু দেখে Class-টিতে কী আছে। Class-এর তা জানারও দরকার নেই।"],
+    },
+    {
+      q: ["`def first(items: list[Item]) -> Item` uses a `TypeVar`. You pass a `list[Expense]`. Which type does your editor show for the result?", "`def first(items: list[Item]) -> Item` লেখায় `TypeVar` আছে। আপনি দিলেন `list[Expense]`। Editor ফলাফলের Type কী দেখাবে?"],
+      a: ["`Expense`", "`object`", "`list[Expense]`"],
+      why: ["`Item` stands for the type that you pass, so the same type comes back.", "আপনি যে Type দেন, `Item` তারই জায়গা ধরে রাখে। তাই ফেরতও আসে সেই Type।"],
+    },
+    {
+      q: ["`isinstance(card, HasValue)` raises a `TypeError`. What is missing above the Protocol?", "`isinstance(card, HasValue)` লিখলে `TypeError` হয়। Protocol-এর ওপরে কী লেখা নেই?"],
+      a: ["`@runtime_checkable`", "`@dataclass`", "`@property`"],
+      why: ["With it, Python can look for the names. It still doesn't check their types.", "এটি থাকলে Python নামগুলো খুঁজে দেখতে পারে। তবে সেগুলোর Type তখনো মেলায় না।"],
+    },
+  ],
+  "caching-with-functools": [
+    {
+      q: ["`@cache` stands above `stock_of(name)`. After a sale, the page still shows the old number. Why?", "`stock_of(name)`-এর ওপরে `@cache` আছে। বিক্রির পরও পাতায় আগের সংখ্যাটি দেখা যাচ্ছে। কেন?"],
+      a: [["The function didn't run again", "Function-টি আর চলেনি"], ["`@cache` can't keep numbers", "`@cache` সংখ্যা রাখতে পারে না"], ["The cache has no `maxsize`", "Cache-এর `maxsize` ঠিক করা নেই"]],
+      why: ["The argument is the same, so Python hands out the kept result. Don't cache values that change.", "Argument একই, তাই Python জমা রাখা ফলাফলটিই দেয়। যে মান বদলায়, তা Cache-এ রাখবেন না।"],
+    },
+    {
+      q: ["`total` has `@lru_cache`. Which call raises a `TypeError`?", "`total`-এর ওপরে `@lru_cache` আছে। কোনভাবে ডাকলে `TypeError` হবে?"],
+      a: ["`total([100, 250])`", "`total((100, 250))`", "`total(\"100, 250\")`"],
+      why: ["Arguments must be hashable. A list can change, so it isn't. A tuple is fine.", "Argument Hashable হতে হবে। List বদলানো যায়, তাই সেটি Hashable নয়। Tuple দিলে সমস্যা নেই।"],
+    },
+    {
+      q: ["`to_dhaka = partial(delivery_charge, \"Dhaka\")`. Which call does `to_dhaka(2)` stand for?", "`to_dhaka = partial(delivery_charge, \"Dhaka\")` লেখা আছে। `to_dhaka(2)` আসলে কোনটি চালায়?"],
+      a: ["`delivery_charge(\"Dhaka\", 2)`", "`delivery_charge(2, \"Dhaka\")`", "`delivery_charge(\"Dhaka\") * 2`"],
+      why: ["`partial` keeps the first argument and puts the new ones after it.", "`partial` প্রথম Argument-টি মনে রাখে, আর নতুনগুলো তার পরে বসায়।"],
+    },
+  ],
+  "descriptors-and-properties": [
+    {
+      q: ["The setter of the property `price` contains `self.price = value`. What happens when you set a price?", "`price` Property-র Setter-এর ভেতরে লেখা আছে `self.price = value`। দাম বসালে কী হবে?"],
+      a: [["The setter calls itself without end", "Setter নিজেকেই ডাকতে থাকবে"], ["The price is saved as usual", "দাম ঠিকমতো জমা হবে"], ["The old price stays without an error", "কোনো ত্রুটি ছাড়াই আগের দাম থেকে যাবে"]],
+      why: ["Python stops it with a `RecursionError`. Save the value under another name, such as `self._price`.", "শেষে Python `RecursionError` দিয়ে থামায়। মানটি অন্য নামে রাখুন, যেমন `self._price`।"],
+    },
+    {
+      q: ["A descriptor saves the price with `self.value = value`. You create a lamp for ৳900 and then a rug for ৳2,400. What does `lamp.price` show?", "একটি Descriptor দাম জমা রাখে `self.value = value` লিখে। আগে ৳900 দামের বাতি, পরে ৳2,400 দামের কার্পেট তৈরি করলেন। `lamp.price` কত দেখাবে?"],
+      a: ["`2400`", "`900`", "`None`"],
+      why: ["Both products share one descriptor, so the last price wins. Save the value in the product.", "দুটি পণ্যের Descriptor একটিই, তাই শেষ দামটিই থেকে যায়। মানটি পণ্যের ভেতরে রাখুন।"],
+    },
+    {
+      q: ["Your class needs one `profit`, worked out from the price and the cost. What do you write?", "আপনার Class-এ একটি `profit` দরকার, যা দাম ও খরচ থেকে হিসাব হবে। কী লিখবেন?"],
+      a: [["A `@property`", "`@property`"], ["A descriptor class", "Descriptor-এর একটি Class"], ["A metaclass", "Metaclass"]],
+      why: ["A property is enough for one value. Your own descriptor pays off when several attributes share a rule.", "একটি মানের জন্য Property-ই যথেষ্ট। কয়েকটি মানের নিয়ম একই হলে তবেই নিজের Descriptor কাজে লাগে।"],
+    },
+  ],
+  metaclasses: [
+    {
+      q: ["`Cash` is a normal class. What does `type(Cash)` give?", "`Cash` একটি সাধারণ Class। `type(Cash)` লিখলে কী পাওয়া যায়?"],
+      a: ["`type`", "`Cash`", "`object`"],
+      why: ["A class is an object as well, and `type` made it. `type(Cash())` would give `Cash`.", "Class-ও একটি Object, আর সেটি তৈরি করেছে `type`। `type(Cash())` লিখলে পাওয়া যেত `Cash`।"],
+    },
+    {
+      q: ["Every new subclass of `Payment` should be added to a dict. Which one is the easiest?", "`Payment`-এর প্রতিটি নতুন Subclass একটি Dict-এ যোগ করতে চান। সবচেয়ে সহজ কোনটি?"],
+      a: ["`__init_subclass__`", "`__init__`", ["A metaclass", "Metaclass"]],
+      why: ["Python calls it for each new subclass. `__init__` runs only when somebody creates an object.", "প্রতিটি নতুন Subclass-এর জন্য Python এটি চালায়। `__init__` চলে শুধু Object তৈরি করলে।"],
+    },
+    {
+      q: ["`class Shop(Base, Plugin):` fails with \"metaclass conflict\". What is the reason?", "`class Shop(Base, Plugin):` লিখলে \"metaclass conflict\" ত্রুটি আসে। কারণ কী?"],
+      a: [["The parents have different metaclasses", "মূল Class দুটির Metaclass আলাদা"], ["The parents have a method with the same name", "মূল Class দুটিতে একই নামের Method আছে"], ["A class can have only one parent", "একটি Class-এর মূল Class একটিই হতে পারে"]],
+      why: ["The new class can have only one metaclass, and Python can't choose between the two.", "নতুন Class-এর Metaclass হতে পারে একটিই, আর দুটির মধ্যে কোনটি নেবে Python তা ঠিক করতে পারে না।"],
+    },
+  ],
 };

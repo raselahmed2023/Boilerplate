@@ -305,4 +305,89 @@ export default {
       why: ["If one wall fails, the others still stop the request, and nobody notices the damage.", "একটি দেয়াল ভাঙলেও অন্যগুলো অনুরোধ আটকে দেয়। তাই ক্ষতিটি কারও চোখে পড়ে না।"],
     },
   ],
+  "plan-limits": [
+    {
+      q: ["The free plan has three seats, and two are taken. Two people accept their invitations at the same moment, and the code only counts before it saves. What can happen?", "বিনা মূল্যের প্ল্যানে জায়গা তিনটি, দুটি ভরা। দুজন একই মুহূর্তে আমন্ত্রণ গ্রহণ করলেন, আর কোড জমা রাখার আগে শুধু একবার গুনে নেয়। কী হতে পারে?"],
+      a: [["The workspace has four people", "Workspace-এ চারজন হয়ে যান"], ["Both people get an error message", "দুজনই ত্রুটির বার্তা পান"], ["The first member is removed again", "প্রথম সদস্য আবার বাদ পড়েন"]],
+      why: ["Both requests count two before either of them has saved. So both see a free seat.", "কোনোটি জমা হওয়ার আগেই দুটি অনুরোধ গুনে দুজন পায়। তাই দুটিই একটি খালি জায়গা দেখে।"],
+    },
+    {
+      q: ["`.where(eq(workspaces.id, workspaceId)).for(\"update\")` Who has to wait because of this lock?", "`.where(eq(workspaces.id, workspaceId)).for(\"update\")` এই Lock-এর কারণে কাকে অপেক্ষা করতে হয়?"],
+      a: [["Requests that lock the same workspace", "একই Workspace-এ Lock চাওয়া অনুরোধকে"], ["Every request to the whole database", "পুরো ডেটাবেসে পাঠানো প্রতিটি অনুরোধকে"], ["Everybody who only reads the workspace", "Workspace-টি শুধু পড়তে চাওয়া সবাইকে"]],
+      why: ["The lock belongs to one row. Other companies have other rows, and a normal `SELECT` doesn't wait.", "Lock বসে একটি সারিতে। অন্য প্রতিষ্ঠানের সারি আলাদা, আর সাধারণ `SELECT`-কে অপেক্ষা করতে হয় না।"],
+    },
+    {
+      q: ["Where does the limit for members really have to be checked?", "সদস্যসংখ্যার সীমা আসলে কোথায় যাচাই করতে হয়?"],
+      a: [["Where a person joins", "মানুষটি যেখানে যোগ দেন"], ["Only where people are invited", "শুধু যেখানে আমন্ত্রণ পাঠানো হয়"], ["In the website, before the click", "ওয়েবসাইটে, ক্লিক করার আগে"]],
+      why: ["Many invitations can be open at once. The number changes only when somebody joins.", "একসঙ্গে অনেক আমন্ত্রণ অপেক্ষায় থাকতে পারে। সংখ্যাটি বদলায় শুধু কেউ যোগ দিলে।"],
+    },
+  ],
+  "noisy-neighbors": [
+    {
+      q: ["One company sends requests from ten computers, each with its own IP address. Which limit holds it back as a whole?", "একটি প্রতিষ্ঠান দশটি কম্পিউটার থেকে অনুরোধ পাঠায়, প্রতিটির IP ঠিকানা আলাদা। কোন সীমা পুরো প্রতিষ্ঠানকে আটকায়?"],
+      a: [["A limit for each workspace", "প্রতিটি Workspace-এর জন্য সীমা"], ["A limit for each IP address", "প্রতিটি IP ঠিকানার জন্য সীমা"], ["A limit for each browser tab", "ব্রাউজারের প্রতিটি Tab-এর জন্য সীমা"]],
+      why: ["With a limit for each IP address, this company would get ten limits.", "IP ঠিকানা ধরে সীমা দিলে এই প্রতিষ্ঠান দশটি সীমা পেয়ে যেত।"],
+    },
+    {
+      q: ["The API answers `429` with `Retry-After: 12`. What should the other program do?", "API উত্তর দিল `429`, সঙ্গে `Retry-After: 12`। অন্য প্রোগ্রামটির এখন কী করা উচিত?"],
+      a: [["Wait 12 seconds and try again", "১২ সেকেন্ড পর আবার চেষ্টা করা"], ["Send the request 12 more times", "অনুরোধটি পরপর আরও ১২ বার পাঠানো"], ["Log in again within 12 minutes", "১২ মিনিটের মধ্যে আবার লগইন করা"]],
+      why: ["`429` means \"too many requests\", and the header gives the waiting time in seconds.", "`429` মানে \"অনেক বেশি অনুরোধ\", আর Header-টি জানায় কত সেকেন্ড অপেক্ষা করতে হবে।"],
+    },
+    {
+      q: ["Why does the counter stand behind the guard of the workspace?", "গোনার কোডটি Workspace-এর Guard-এর পরে থাকে কেন?"],
+      a: [["So that strangers can't use up the limit", "যাতে বাইরের কেউ সীমা শেষ না করেন"], ["Because the guard deletes old counters", "কারণ Guard পুরোনো হিসাব মুছে দেয়"], ["So that owners are never counted at all", "যাতে মালিকের অনুরোধ কখনো গোনা না হয়"]],
+      why: ["The id of a workspace isn't a secret. The guard first makes sure that the person belongs to it.", "Workspace-এর `id` গোপন নয়। মানুষটি সেখানকার সদস্য কি না, Guard আগে তা নিশ্চিত করে।"],
+    },
+  ],
+  "audit-log": [
+    {
+      q: ["The code changes a task, commits the transaction and then writes the audit line. What is wrong with that?", "কোড একটি কাজ বদলায়, Transaction শেষ করে, তারপর Audit Log-এ লাইনটি লেখে। এতে সমস্যা কী?"],
+      a: [["A change can happen without a line", "লাইন ছাড়াই পরিবর্তন হয়ে যেতে পারে"], ["The line then gets the wrong workspace", "লাইনটি ভুল Workspace-এ চলে যায়"], ["PostgreSQL refuses the second statement", "PostgreSQL দ্বিতীয় কাজটি করতে দেয় না"]],
+      why: ["If the server stops between the two steps, nobody finds out who changed the task.", "দুই ধাপের মাঝখানে সার্ভার থেমে গেলে কাজটি কে বদলেছেন, তা আর জানা যায় না।"],
+    },
+    {
+      q: ["`GRANT SELECT, INSERT ON audit_log TO workspace_data` What can this role do with an old line?", "`GRANT SELECT, INSERT ON audit_log TO workspace_data` পুরোনো একটি লাইন নিয়ে এই Role কী করতে পারে?"],
+      a: [["Only read it", "শুধু পড়তে পারে"], ["Read and change it", "পড়তে ও বদলাতে পারে"], ["Delete, but not change it", "মুছতে পারে, বদলাতে পারে না"]],
+      why: ["`UPDATE` and `DELETE` aren't in the list, so PostgreSQL refuses them.", "তালিকায় `UPDATE` ও `DELETE` নেই, তাই PostgreSQL সেগুলো করতে দেয় না।"],
+    },
+    {
+      q: ["Where should the name of the person in the audit log come from?", "Audit Log-এ মানুষটির পরিচয় কোথা থেকে আসা উচিত?"],
+      a: [["From the login", "লগইন থেকে"], ["From a field in the request", "অনুরোধের একটি ঘর থেকে"], ["From the title of the task", "কাজের শিরোনাম থেকে"]],
+      why: ["Anybody can write any name into a request. The login has already been checked.", "অনুরোধে যে কেউ যেকোনো নাম লিখতে পারেন। লগইন আগেই যাচাই করা হয়ে গেছে।"],
+    },
+  ],
+  outbox: [
+    {
+      q: ["Why isn't it enough to save the task first and then call the webhook?", "আগে কাজটি জমা রেখে তারপর Webhook পাঠানোই যথেষ্ট নয় কেন?"],
+      a: [["The server may stop in between", "মাঝখানে সার্ভার থেমে যেতে পারে"], ["A webhook can't contain a task's id", "Webhook-এ কাজের `id` দেওয়া যায় না"], ["Saving is always slower than sending", "জমা রাখতে সব সময় বেশি সময় লাগে"]],
+      why: ["Then the task is done, but nobody ever hears about it.", "তখন কাজটি শেষ হয়ে যায়, অথচ কেউ কোনো দিন তা জানতে পারে না।"],
+    },
+    {
+      q: ["The receiver gets message 41 twice. What should it do the second time?", "প্রাপক ৪১ নম্বর বার্তাটি দুবার পেল। দ্বিতীয়বার তার কী করা উচিত?"],
+      a: [["Accept it, but do nothing", "গ্রহণ করে আর কিছু না করা"], ["Do the same work again", "একই কাজ আবার প্রথম থেকে করা"], ["Report an error every time", "প্রতিবার ত্রুটির বার্তা পাঠানো"]],
+      why: ["With at-least-once delivery, repeats are normal. After an error, the worker would send it a third time.", "At-least-once Delivery-তে একই বার্তা আবার আসা স্বাভাবিক। ত্রুটি জানালে Worker তৃতীয়বারও পাঠাত।"],
+    },
+    {
+      q: ["Two workers run at once. What does `.for(\"update\", { skipLocked: true })` do?", "দুটি Worker একসঙ্গে চলছে। `.for(\"update\", { skipLocked: true })` কী করে?"],
+      a: [["Each takes a different message", "প্রত্যেকে আলাদা বার্তা নেয়"], ["The second worker shuts down", "দ্বিতীয় Worker বন্ধ হয়ে যায়"], ["Both send the same message", "দুজনই একই বার্তা পাঠায়"]],
+      why: ["The first one locks its row. The second one skips this row and takes the next.", "প্রথমটি নিজের সারিতে Lock বসায়। দ্বিতীয়টি সেই সারি বাদ দিয়ে পরেরটি নেয়।"],
+    },
+  ],
+  "exporting-a-workspace": [
+    {
+      q: ["What belongs in the export of a workspace?", "Workspace-এর নামিয়ে দেওয়া তথ্যে কোনটি থাকবে?"],
+      a: [["The names and roles of its members", "সদস্যদের নাম ও ভূমিকা"], ["The password hashes of its members", "সদস্যদের পাসওয়ার্ডের Hash"], ["The tokens of its open invitations", "অপেক্ষায় থাকা আমন্ত্রণের Token"]],
+      why: ["Hashes and tokens are secrets of the login. The company doesn't need them, and a thief could use them.", "Hash ও Token লগইনের গোপন তথ্য। প্রতিষ্ঠানের এগুলো লাগে না, কিন্তু চোরের কাজে লাগতে পারে।"],
+    },
+    {
+      q: ["`const rows = await tx.select().from(users); rows.forEach((row) => delete row.passwordHash);` What is the danger here?", "`const rows = await tx.select().from(users); rows.forEach((row) => delete row.passwordHash);` এতে বিপদ কোথায়?"],
+      a: [["A new secret column goes out unnoticed", "নতুন গোপন কলাম অজান্তেই বাইরে যায়"], ["The passwords are deleted from the database", "ডেটাবেস থেকে সবার পাসওয়ার্ড মুছে যায়"], ["Nobody can log in while the export is running", "কাজটি চলার সময় কেউ লগইন করতে পারেন না"]],
+      why: ["The code also asks for all people of all companies. Name the columns, and stay inside one workspace.", "কোডটি আবার সব প্রতিষ্ঠানের সব মানুষের তথ্যও আনে। কলামের নাম লিখুন, আর একটি Workspace-এর ভেতরেই থাকুন।"],
+    },
+    {
+      q: ["People keep working during the export. What does `repeatable read` change?", "তথ্য নামানোর সময়ও মানুষ কাজ করে চলেছেন। `repeatable read` দিলে কী বদলায়?"],
+      a: [["All queries show the same moment", "সব Query একই মুহূর্তের ছবি দেখায়"], ["Nobody can save anything meanwhile", "ততক্ষণ কেউ কিছু জমা রাখতে পারেন না"], ["The export runs again until it fits", "না মেলা পর্যন্ত কাজটি বারবার চলে"]],
+      why: ["Without it, each query sees the newest state, and the parts of the file may not fit together.", "এটি না থাকলে প্রতিটি Query তখনকার নতুন অবস্থা দেখে, আর ফাইলের অংশগুলো একটির সঙ্গে আরেকটি না-ও মিলতে পারে।"],
+    },
+  ],
 };

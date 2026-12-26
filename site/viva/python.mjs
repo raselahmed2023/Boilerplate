@@ -160,4 +160,54 @@ export default {
       a: ["From low to high, the main ones are `DEBUG`, `INFO`, `WARNING` and `ERROR`. I set one with `logging.basicConfig(level=...)`, and Python shows that level and everything above it. Normally I use `WARNING`, and `DEBUG` while I look for a problem.", "নিচ থেকে ওপরে প্রধান স্তরগুলো হলো `DEBUG`, `INFO`, `WARNING` ও `ERROR`। `logging.basicConfig(level=...)` দিয়ে একটি ঠিক করি, তখন সেটি ও তার ওপরের সব বার্তা দেখা যায়। সাধারণত `WARNING` রাখি, আর সমস্যা খোঁজার সময় `DEBUG` দিই।"],
     },
   ],
+  asyncio: [
+    {
+      q: ["What happens when Python reaches an `await`?", "Python কোনো `await`-এ পৌঁছালে কী ঘটে?"],
+      a: ["My coroutine pauses there, and the **event loop**, the part of asyncio that decides what runs next, lets other coroutines continue. When the result is there, mine goes on from the same place. All of this happens in one thread. So a long calculation without `await` still blocks everything else.", "আমার Coroutine সেখানে থেমে যায়। এরপর কোনটি চলবে তা ঠিক করে asyncio-র একটি অংশ, যার নাম **Event Loop**। সে তখন অন্য Coroutine চালায়। ফলাফল এলে আমারটি ঠিক সেই জায়গা থেকে আবার শুরু হয়। সবকিছু ঘটে একটি Thread-এ, তাই `await` ছাড়া লম্বা হিসাব চললে বাকি সবাই আটকে থাকে।"],
+    },
+    {
+      q: ["How do you choose between asyncio, threads and processes?", "asyncio, Thread ও Process-এর মধ্যে কোনটি নেবেন, তা কীভাবে ঠিক করেন?"],
+      a: ["If the program waits for many servers and the library supports `await`, I use asyncio. If the library has no `await`, I run it in threads. For long calculations in Python, I use processes, because the GIL lets only one thread run Python code at a time. Processes need more memory, so I don't use them for work that only waits.", "প্রোগ্রাম অনেক সার্ভারের জন্য অপেক্ষা করলে এবং Library-তে `await` থাকলে asyncio নিই। `await` না থাকলে কাজটি চালাই Thread-এ। Python-এ লম্বা হিসাবের জন্য নিই Process, কারণ GIL একবারে একটি Thread-কেই Python কোড চালাতে দেয়। Process-এ মেমোরি বেশি লাগে, তাই শুধু অপেক্ষার কাজে সেটি ব্যবহার করি না।"],
+    },
+  ],
+  "protocols-and-generics": [
+    {
+      q: ["What is the difference between a Protocol and an abstract base class?", "Protocol ও Abstract Base Class-এর মধ্যে পার্থক্য কী?"],
+      a: ["Other classes must extend an abstract base class, and Python refuses to create an object if a method is missing. A Protocol only describes what an object must have. A class fits without knowing about it, even one from a library that I can't change. The check is done by `mypy` or the editor, not by Python itself.", "Abstract Base Class ব্যবহার করতে হলে অন্য Class-গুলোকে সেটি থেকেই তৈরি করতে হয়, আর কোনো Method বাদ পড়লে Python Object তৈরি করতে দেয় না। Protocol শুধু জানায় কী কী থাকতে হবে। কোনো Class তা না জেনেও মানিয়ে যেতে পারে, এমনকি অন্যের লেখা Library-র Class-ও। যাচাইটি করে `mypy` বা Editor, Python নিজে নয়।"],
+    },
+    {
+      q: ["What is a generic function, and why don't you write `Any` instead?", "Generic Function কী, আর তার বদলে `Any` লেখেন না কেন?"],
+      a: ["A generic function has a stand-in for a type, such as `Item`. If I pass a list of expenses, my editor knows that an expense comes back. With `Any`, the check stops: a misspelled attribute isn't reported, and I notice it only when the program runs. A generic function is just as flexible, but keeps the type.", "Generic Function-এ একটি Type-এর জায়গা ফাঁকা রাখা হয়, যেমন `Item`। খরচের একটি List দিলে Editor জানে যে একটি খরচই ফেরত আসবে। `Any` লিখলে যাচাই বন্ধ হয়ে যায়: নামের বানান ভুল হলেও কেউ জানায় না, ধরা পড়ে প্রোগ্রাম চলার সময়। Generic Function-ও সমান নমনীয়, তবে Type-টি হারায় না।"],
+    },
+  ],
+  "caching-with-functools": [
+    {
+      q: ["When is it wrong to cache the result of a function?", "কখন একটি Function-এর ফলাফল Cache-এ রাখা ভুল?"],
+      a: ["When the same arguments can give another result later, like the stock of a product. The cache would show old numbers. It is also wrong when the function does something, such as sending an email, because the second call would do nothing. And I'm careful with lists, because all callers get the same one and could change it.", "একই Argument দিয়েও পরে অন্য ফলাফল আসতে পারলে, যেমন পণ্যের মজুত। তখন Cache পুরোনো সংখ্যা দেখায়। Function-টি কোনো কাজ করলেও ভুল, যেমন ইমেইল পাঠানো, কারণ দ্বিতীয়বার ডাকলে কিছুই হবে না। List নিয়েও সাবধান থাকি, কারণ সবাই একই List পায় এবং যে কেউ সেটি বদলে ফেলতে পারে।"],
+    },
+    {
+      q: ["What is the difference between `@cache` and `@lru_cache`?", "`@cache` ও `@lru_cache`-এর মধ্যে পার্থক্য কী?"],
+      a: ["`@cache` keeps every result, so it suits a small number of different arguments. `@lru_cache` has a limit, 128 results if I write nothing else, and forgets the one that wasn't used for longest. In a server that runs for weeks, I prefer the limit, or the memory keeps growing. With `cache_info()`, I check whether the cache really helps.", "`@cache` সব ফলাফল রেখে দেয়, তাই অল্প কয়েক রকম Argument হলে এটি মানায়। `@lru_cache`-এর একটি সীমা আছে, কিছু না লিখলে ১২৮টি, আর যেটি সবচেয়ে বেশি সময় ব্যবহার হয়নি সেটি মুছে দেয়। সপ্তাহের পর সপ্তাহ চলা সার্ভারে সীমা রাখাই ভালো, নইলে মেমোরি বাড়তেই থাকে। Cache সত্যিই কাজে লাগছে কি না, তা দেখি `cache_info()` দিয়ে।"],
+    },
+  ],
+  "descriptors-and-properties": [
+    {
+      q: ["What is a descriptor, and where do you use one without noticing it?", "Descriptor কী, আর না জেনেই এটি কোথায় ব্যবহার করেন?"],
+      a: ["It is an object in a class that has `__get__`, `__set__` or `__delete__`. Python calls these methods when I read, change or delete the attribute. I use descriptors all the time, because `@property`, `@classmethod` and even normal functions are descriptors. The `__get__` of a function ties it to the object, and that is where `self` comes from.", "এটি Class-এর ভেতরের এমন একটি Object, যার `__get__`, `__set__` বা `__delete__` আছে। কোনো মান পড়া, বদলানো বা মোছার সময় Python এগুলো চালায়। সব সময়ই আমি এটি ব্যবহার করি, কারণ `@property`, `@classmethod`, এমনকি সাধারণ Function-ও Descriptor। Function-এর `__get__` তাকে Object-এর সঙ্গে বেঁধে দেয়, আর `self` আসে সেখান থেকেই।"],
+    },
+    {
+      q: ["When do you write your own descriptor instead of a property?", "কখন Property-র বদলে নিজের Descriptor লেখেন?"],
+      a: ["A property belongs to one attribute. If the price, the cost and the discount must all be more than zero, I would have to write the same setter three times. With a descriptor, I write the rule once and use it for all three, and in other classes too. For a single attribute, I stay with the property, because it is easier to read.", "একটি Property শুধু একটি মানের জন্য। দাম, খরচ ও ছাড়, তিনটিই শূন্যের বেশি হতে হলে একই Setter তিনবার লিখতে হতো। Descriptor-এ নিয়মটি একবার লিখে তিনটিতেই ব্যবহার করি, অন্য Class-এও কাজে লাগাই। মান একটি হলে Property-ই রাখি, কারণ সেটি পড়া সহজ।"],
+    },
+  ],
+  metaclasses: [
+    {
+      q: ["What is a metaclass?", "Metaclass কী?"],
+      a: ["It is the class of a class. A class makes objects, and the metaclass makes the class, which is normally the work of `type`. With a metaclass of my own, I can decide what happens when a class is created and how the class itself behaves. `Enum` has one, and that's why I can loop over an enum class.", "এটি হলো Class-এর Class। Class তৈরি করে Object, আর Class-টিকে তৈরি করে Metaclass, সাধারণত কাজটি `type`-ই করে। নিজের Metaclass থাকলে Class তৈরির সময় কী হবে এবং Class নিজে কেমন আচরণ করবে, তা ঠিক করা যায়। `Enum`-এর এমন একটি আছে, তাই Enum Class-এর ওপর Loop চালানো যায়।"],
+    },
+    {
+      q: ["How can classes sign themselves up in a list without a metaclass?", "Metaclass ছাড়া Class-গুলো কীভাবে নিজেরাই একটি তালিকায় যোগ হতে পারে?"],
+      a: ["I write `__init_subclass__` in the parent class. Python calls it each time a subclass is defined, and there I add the new class to a dict. One thing is easy to forget: the file with the subclass must be imported somewhere. Otherwise Python never reads the class, and it is missing from the dict.", "মূল Class-এ `__init_subclass__` লিখি। নতুন কোনো Subclass লেখা হলেই Python এটি চালায়, আর সেখানে আমি নতুন Class-টি একটি Dict-এ যোগ করি। একটি কথা ভুলে যাওয়া সহজ: যে ফাইলে Subclass-টি আছে, সেটি কোথাও import করতে হবে। নইলে Python সেই Class পড়েই না, আর Dict-এও সেটি থাকে না।"],
+    },
+  ],
 };

@@ -203,4 +203,89 @@ export default {
       why: ["On the first start, PostgreSQL prepares its data first. Without this, the check could say “ready” too early.", "প্রথমবার চালু হলে PostgreSQL আগে নিজের তথ্য গুছিয়ে নেয়। এটি না লিখলে যাচাই আগেভাগেই “প্রস্তুত” বলতে পারত।"],
     },
   ],
+  "signals-and-pid-1": [
+    {
+      q: ["`docker stop` takes ten seconds every time. What does this usually mean?", "`docker stop` চালালে প্রতিবার দশ সেকেন্ড লাগে। সাধারণত এর অর্থ কী?"],
+      a: [["The program doesn't react to `SIGTERM`", "প্রোগ্রামটি `SIGTERM`-এ সাড়া দেয় না"], ["Docker saves the volumes during this time", "Docker তখন Volume-এর তথ্য জমা রাখে"], ["The image is too large for the computer", "Image-টি এই কম্পিউটারের জন্য বেশি বড়"]],
+      why: ["Docker waits ten seconds for a clean end. Then it sends `SIGKILL`.", "ঠিকভাবে থামার জন্য Docker দশ সেকেন্ড অপেক্ষা করে। তারপর `SIGKILL` পাঠায়।"],
+    },
+    {
+      q: ["Which line makes `node` the process that gets the signal, without a shell in between?", "কোন লাইনে মাঝখানে কোনো Shell ছাড়াই `node` নিজে সংকেত পায়?"],
+      a: ["`CMD [\"node\", \"server.js\"]`", "`CMD node server.js`", "`CMD \"node server.js\"`"],
+      why: ["Only the form with square brackets starts the program directly. The other two go through `/bin/sh -c`.", "শুধু বন্ধনী দেওয়া রূপটি প্রোগ্রাম সরাসরি চালু করে। বাকি দুটি চলে `/bin/sh -c`-এর মাধ্যমে।"],
+    },
+    {
+      q: ["What does `init: true` add in a Compose file?", "Compose ফাইলে `init: true` লিখলে কী যোগ হয়?"],
+      a: [["A small first process that passes signals on", "সংকেত পৌঁছে দেওয়ার ছোট Process"], ["A script that fills the database at the start", "শুরুতে ডেটাবেস ভরার একটি Script"], ["A longer waiting time before the hard stop", "জোর করে থামানোর আগে আরও বেশি সময়"]],
+      why: ["It runs as PID 1, passes `SIGTERM` to your program and cleans up finished processes.", "এটি PID 1 হিসেবে চলে, আপনার প্রোগ্রামকে `SIGTERM` পৌঁছে দেয় এবং শেষ হওয়া Process পরিষ্কার করে।"],
+    },
+  ],
+  "container-security": [
+    {
+      q: ["An API runs with `read_only: true`, but it has to write temporary files. What do you add?", "একটি API চলে `read_only: true` দিয়ে, কিন্তু তাকে অস্থায়ী ফাইল লিখতে হয়। কী যোগ করবেন?"],
+      a: [["A `tmpfs` for `/tmp`", "`/tmp`-এর জন্য `tmpfs`"], ["`privileged: true`", "`privileged: true`"], ["`USER root`", "`USER root`"]],
+      why: ["Then there is exactly one place for writing, and it's gone when the container stops.", "তখন লেখার জায়গা থাকে ঠিক একটি, আর Container থামলে সেটিও মুছে যায়।"],
+    },
+    {
+      q: ["What does `cap_drop: [ALL]` take away?", "`cap_drop: [ALL]` কী সরিয়ে নেয়?"],
+      a: [["Special rights that belong to root", "root-এর বিশেষ অধিকারগুলো"], ["All ports that are open to the network", "নেটওয়ার্কে খোলা সব Port"], ["All environment variables with passwords", "পাসওয়ার্ড থাকা সব Environment Variable"]],
+      why: ["Linux splits the power of root into single capabilities. Most web programs need none of them.", "Linux root-এর ক্ষমতাকে আলাদা আলাদা Capability-তে ভাগ করে। বেশির ভাগ ওয়েব প্রোগ্রামের একটিও লাগে না।"],
+    },
+    {
+      q: ["A `Dockerfile` has `ENV API_KEY=abc123`, and the image is on Docker Hub. Who can read the key?", "একটি `Dockerfile`-এ আছে `ENV API_KEY=abc123`, আর Image-টি Docker Hub-এ রাখা। Key-টি কে পড়তে পারে?"],
+      a: [["Everybody who can pull the image", "Image-টি যে নামাতে পারে, সে-ই"], ["Only the user `node` in the container", "শুধু Container-এর ব্যবহারকারী `node`"], ["Nobody, because images are encrypted", "কেউ না, কারণ Image এনক্রিপ্ট করা থাকে"]],
+      why: ["`ENV` is part of the image. Give the key to the container when it starts.", "`ENV` Image-এরই অংশ। Key দিন Container চালু করার সময়।"],
+    },
+  ],
+  "resource-limits": [
+    {
+      q: ["A container has ended with code 137. What do you know for certain?", "একটি Container শেষ হয়েছে ১৩৭ দিয়ে। নিশ্চিতভাবে কী জানা গেল?"],
+      a: [["`SIGKILL` ended the program", "`SIGKILL` তাকে বন্ধ করেছে"], ["The memory limit is too low", "মেমোরির সীমা খুব কম ছিল"], ["The program finished its work", "প্রোগ্রাম তার কাজ শেষ করেছে"]],
+      why: ["137 is 128 + 9, and 9 is `SIGKILL`. Memory is only one possible reason, so check `OOMKilled`.", "১৩৭ মানে ১২৮ + ৯, আর ৯ হলো `SIGKILL`। মেমোরি একটি সম্ভাব্য কারণ মাত্র, তাই `OOMKilled` দেখুন।"],
+    },
+    {
+      q: ["A container with `cpus: 0.5` has a lot of work. What happens?", "`cpus: 0.5` দেওয়া একটি Container-এর হাতে অনেক কাজ। কী হবে?"],
+      a: [["It works more slowly", "সে ধীরে কাজ করবে"], ["It ends with an error", "সে ত্রুটি দিয়ে থেমে যাবে"], ["It borrows memory", "সে বাড়তি মেমোরি ধার নেবে"]],
+      why: ["Processor time can be shared out in small pieces. Memory can't, so there the kernel has to kill a process.", "প্রসেসরের সময় অল্প অল্প করে ভাগ করা যায়। মেমোরি যায় না, তাই সেখানে Kernel-কে একটি Process বন্ধ করতে হয়।"],
+    },
+    {
+      q: ["No limit is set, and one container has a memory leak. What is the risk?", "কোনো সীমা দেওয়া নেই, আর একটি Container-এ Memory Leak আছে। ঝুঁকি কী?"],
+      a: [["Other programs on the computer may be killed", "অন্য প্রোগ্রামও বন্ধ হয়ে যেতে পারে"], ["Docker moves the container to another computer", "Docker তাকে অন্য কম্পিউটারে সরিয়ে নেয়"], ["Its image on the disk becomes larger every day", "ডিস্কে তার Image প্রতিদিন বড় হতে থাকে"]],
+      why: ["If the whole computer runs out of memory, the kernel may kill any process, even Docker itself.", "পুরো কম্পিউটারের মেমোরি ফুরিয়ে গেলে Kernel যেকোনো Process বন্ধ করতে পারে, এমনকি Docker-ও।"],
+    },
+  ],
+  "build-secrets-and-cache": [
+    {
+      q: ["Why is `ARG NPM_TOKEN` a bad way to give a token to the build?", "Image তৈরির সময় `ARG NPM_TOKEN` দিয়ে Token দেওয়া ঠিক নয় কেন?"],
+      a: [["`docker history` can show it", "`docker history`-তে তা দেখা যায়"], ["`ARG` works only for numbers", "`ARG` শুধু সংখ্যার জন্যই কাজ করে"], ["It slows down every later build", "পরের প্রতিটি Build ধীর হয়ে যায়"]],
+      why: ["Use a secret mount. Its file exists only while the step runs.", "তার বদলে Secret Mount ব্যবহার করুন। সেই ফাইল থাকে শুধু ধাপটি চলার সময়।"],
+    },
+    {
+      q: ["`RUN --mount=type=secret,id=token cat /run/secrets/token > .env` Is the token safe?", "`RUN --mount=type=secret,id=token cat /run/secrets/token > .env` এতে Token কি নিরাপদ?"],
+      a: [["No, `.env` is now part of the layer", "না, `.env` এখন স্তরের অংশ"], ["Yes, because the mount protects it", "হ্যাঁ, Mount সেটিকে রক্ষা করে"], ["Yes, if a later step deletes `.env`", "হ্যাঁ, পরের ধাপে `.env` মুছে দিলে"]],
+      why: ["The mount disappears, but the copy stays. Deleting it later doesn't change the earlier layer.", "Mount চলে যায়, কিন্তু কপিটি থাকে। পরে মুছলেও আগের স্তর বদলায় না।"],
+    },
+    {
+      q: ["`package-lock.json` has changed. How does `type=cache` for `/root/.npm` help?", "`package-lock.json` বদলেছে। `/root/.npm`-এর জন্য `type=cache` কীভাবে সাহায্য করে?"],
+      a: [["Only new packages are downloaded", "শুধু নতুন Package ডাউনলোড হয়"], ["`npm ci` doesn't have to run again", "`npm ci` আর চালাতে হয় না"], ["The packages go into the final image", "Package-গুলো চূড়ান্ত Image-এ যায়"]],
+      why: ["The layer has to be built again, but the downloads from last time are still in the cache folder.", "স্তরটি নতুন করে তৈরি হয়, তবে আগেরবারের ডাউনলোডগুলো Cache-এর ফোল্ডারে রয়ে গেছে।"],
+    },
+  ],
+  "multi-platform-images": [
+    {
+      q: ["You build an image on a new Mac, and the amd64 server reports `exec format error`. What is the reason?", "নতুন Mac-এ একটি Image তৈরি করলেন, আর amd64 সার্ভার দেখাল `exec format error`। কারণ কী?"],
+      a: [["The image was built for arm64", "Image-টি arm64-এর"], ["The server has too little memory", "সার্ভারে মেমোরি কম"], ["The `Dockerfile` has no `EXPOSE`", "`Dockerfile`-এ `EXPOSE` নেই"]],
+      why: ["Without `--platform`, the build uses the processor of your own computer.", "`--platform` না লিখলে আপনার নিজের কম্পিউটারের প্রসেসরের জন্যই Image তৈরি হয়।"],
+    },
+    {
+      q: ["What is in a manifest list?", "Manifest List-এ কী থাকে?"],
+      a: [["Which version belongs to which platform", "কোন সংস্করণ কোন Platform-এর জন্য"], ["Which containers are running at the moment", "এই মুহূর্তে কোন কোন Container চলছে"], ["Which users may download the image", "কোন কোন মানুষ Image-টি নামাতে পারেন"]],
+      why: ["Docker reads the list when it pulls the image, and takes the version that fits.", "Image নামানোর সময় Docker তালিকাটি পড়ে এবং যে সংস্করণটি মেলে সেটি নেয়।"],
+    },
+    {
+      q: ["Why can a build for `linux/amd64,linux/arm64` take much longer than usual?", "`linux/amd64,linux/arm64`-এর জন্য Image তৈরি করতে অনেক বেশি সময় লাগতে পারে কেন?"],
+      a: [["The foreign processor is imitated", "অন্য প্রসেসরটির নকল করতে হয়"], ["Docker tests both on real servers", "Docker দুটিকেই সত্যিকারের সার্ভারে পরীক্ষা করে"], ["Every file is stored without layers", "প্রতিটি ফাইল কোনো স্তর ছাড়া জমা হয়"]],
+      why: ["QEMU translates each instruction of the other processor. That's easy to use, but slow.", "QEMU অন্য প্রসেসরের প্রতিটি নির্দেশ অনুবাদ করে। এটি ব্যবহার করা সহজ, কিন্তু ধীর।"],
+    },
+  ],
 };

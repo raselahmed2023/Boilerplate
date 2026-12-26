@@ -169,4 +169,89 @@ export default {
       why: ["When two orders collide, MongoDB may start it again. The customer would then get the email twice.", "দুটি অর্ডারে সংঘাত হলে MongoDB এটি আবার চালাতে পারে। তখন ক্রেতা একই ইমেইল দুবার পাবেন।"],
     },
   ],
+  "compound-indexes": [
+    {
+      q: ["`find({ status: \"shipped\", total: { $gte: 5000 } }).sort({ createdAt: -1 })` Which index fits best?", "`find({ status: \"shipped\", total: { $gte: 5000 } }).sort({ createdAt: -1 })` এর জন্য কোন Index সবচেয়ে মানানসই?"],
+      a: ["`{ status: 1, createdAt: -1, total: 1 }`", "`{ status: 1, total: 1, createdAt: -1 }`", "`{ total: 1, createdAt: -1, status: 1 }`"],
+      why: ["Equality, sort, range. If `total` stands before `createdAt`, MongoDB has to sort in memory.", "Equality, Sort, Range। `createdAt`-এর আগে `total` থাকলে MongoDB-কে মেমোরিতে সাজাতে হয়।"],
+    },
+    {
+      q: ["`explain(\"executionStats\")` shows `totalDocsExamined: 0`, but 42 results. How is this possible?", "`explain(\"executionStats\")` দেখাচ্ছে `totalDocsExamined: 0`, অথচ ফলাফল ৪২টি। কীভাবে সম্ভব?"],
+      a: [["Everything needed was in the index", "দরকারি সবকিছু Index-এই ছিল"], ["The results came from an earlier query", "ফলাফল এসেছে আগের একটি Query থেকে"], ["The collection was read from the end", "Collection-টি শেষ দিক থেকে পড়া হয়েছে"]],
+      why: ["This is a covered query. MongoDB answers from the index and doesn't open any document.", "এটি Covered Query। MongoDB Index থেকেই উত্তর দেয়, কোনো Document খোলে না।"],
+    },
+    {
+      q: ["You have separate indexes on `status`, on `createdAt` and on `total`. How does a query with all three fields use them?", "`status`, `createdAt` ও `total`-এর তিনটি আলাদা Index আছে। তিনটি Field-ই আছে এমন Query সেগুলো কীভাবে ব্যবহার করে?"],
+      a: [["It normally uses only one of them", "সাধারণত একটিই ব্যবহার করে"], ["It joins them into a compound index", "সেগুলো জুড়ে একটি Compound Index বানায়"], ["It always uses all three in order", "সব সময় পরপর তিনটিই ব্যবহার করে"]],
+      why: ["The other two only cost space and time when you write. One compound index serves the whole query.", "বাকি দুটি শুধু জায়গা নেয় আর লেখার সময় বাড়ায়। একটি Compound Index-ই পুরো Query-র কাজে লাগে।"],
+    },
+  ],
+  "advanced-aggregation": [
+    {
+      q: ["You want the revenue of each day and, next to it, the total up to that day. Which stage adds the second value?", "প্রতিদিনের বিক্রি আর তার পাশে সেদিন পর্যন্ত মোট বিক্রি দেখাতে চান। দ্বিতীয় মানটি যোগ করবে কোন ধাপ?"],
+      a: ["`$setWindowFields`", "`$group`", "`$facet`"],
+      why: ["It keeps one document for each day and adds the running total to it. A second `$group` would merge the days.", "এটি প্রতিটি দিনের Document রেখে দিয়ে তাতে এ পর্যন্ত মোট যোগ করে। আরেকটি `$group` দিনগুলোকেই এক করে ফেলত।"],
+    },
+    {
+      q: ["`$lookup` with `as: \"product\"` finds exactly one product. What is in the field `product`?", "`as: \"product\"` দিয়ে `$lookup` ঠিক একটি পণ্য পেল। `product` Field-এ কী থাকবে?"],
+      a: [["A list with one product", "একটি পণ্যের তালিকা"], ["The product itself", "পণ্যটি নিজেই"], ["The `_id` of the product", "পণ্যটির `_id`"]],
+      why: ["The result is always a list. `{ $first: \"$product.stock\" }` takes the value out of it.", "ফলাফল সব সময় তালিকা। `{ $first: \"$product.stock\" }` দিয়ে তার ভেতর থেকে মানটি নেওয়া যায়।"],
+    },
+    {
+      q: ["A page shows ten products and the number of all matches. What does `$facet` help with?", "একটি পাতায় দশটি পণ্য আর মোট কয়টি মিলেছে তা দেখানো হয়। এখানে `$facet` কী কাজে লাগে?"],
+      a: [["Both answers come from one query", "দুটি উত্তরই আসে এক Query থেকে"], ["Both answers come without an index", "দুটি উত্তরই আসে Index ছাড়া"], ["Both answers come as one number", "দুটি উত্তরই আসে একটি সংখ্যা হয়ে"]],
+      why: ["One pipeline inside `$facet` takes the page, the other one counts. Both get the same documents.", "`$facet`-এর ভেতরে একটি Pipeline পাতাটি নেয়, অন্যটি গোনে। দুটিই একই Document-গুলো পায়।"],
+    },
+  ],
+  "change-streams": [
+    {
+      q: ["Your program was off for ten minutes. How does it get the changes from that time?", "আপনার প্রোগ্রাম দশ মিনিট বন্ধ ছিল। ওই সময়ের পরিবর্তনগুলো কীভাবে পাবে?"],
+      a: [["With the last resume token that it saved", "জমা রাখা শেষ Resume Token দিয়ে"], ["With a second change stream on the same collection", "একই Collection-এ দ্বিতীয় একটি Change Stream খুলে"], ["With `fullDocument: \"updateLookup\"`", "`fullDocument: \"updateLookup\"` দিয়ে"]],
+      why: ["`resumeAfter` continues behind that event. It works as long as the oplog still holds the changes.", "`resumeAfter` ওই খবরের পর থেকে শুরু করে। Oplog-এ পরিবর্তনগুলো থাকা পর্যন্ত এটি কাজ করে।"],
+    },
+    {
+      q: ["`Product.watch()` gives an error on a single MongoDB server that isn't a replica set. Why?", "Replica Set নয় এমন একটিমাত্র MongoDB সার্ভারে `Product.watch()` ত্রুটি দেয়। কেন?"],
+      a: [["Change streams read the oplog, which is missing there", "Change Stream পড়ে Oplog, যা সেখানে নেই"], ["Change streams need a database with three collections", "Change Stream-এর জন্য অন্তত তিনটি Collection লাগে"], ["Change streams work in the browser, not in Node.js", "Change Stream চলে ব্রাউজারে, Node.js-এ নয়"]],
+      why: ["The oplog exists so that servers can copy changes from each other. One server can be a replica set of its own.", "সার্ভারগুলো যাতে একে অপরের পরিবর্তন কপি করতে পারে, সে জন্যই Oplog। একটিমাত্র সার্ভারও Replica Set হতে পারে।"],
+    },
+    {
+      q: ["Three copies of your app each open the same change stream and send an email. How many emails does one event cause?", "আপনার অ্যাপের তিনটি কপি একই Change Stream খুলে ইমেইল পাঠায়। একটি ঘটনায় কয়টি ইমেইল যাবে?"],
+      a: [["3", "৩টি"], ["1", "১টি"], ["0", "০টি"]],
+      why: ["Every open stream gets every event. Let one program listen, or save which events are done.", "খোলা প্রতিটি Stream সব খবরই পায়। একটি প্রোগ্রামকে শুনতে দিন, অথবা কোন কাজ শেষ তা জমা রাখুন।"],
+    },
+  ],
+  "replication-and-concerns": [
+    {
+      q: ["What does `writeConcern: { w: \"majority\" }` wait for?", "`writeConcern: { w: \"majority\" }` কিসের জন্য অপেক্ষা করে?"],
+      a: [["More than half of the servers have the change", "অর্ধেকের বেশি সার্ভারে পরিবর্তনটি পৌঁছানোর জন্য"], ["Every single server has the change", "প্রতিটি সার্ভারে পরিবর্তনটি পৌঁছানোর জন্য"], ["Most of the customers have seen the change", "বেশির ভাগ ক্রেতা পরিবর্তনটি দেখার জন্য"]],
+      why: ["Then the change survives, even if the primary fails right after it.", "তাহলে ঠিক এর পরেই Primary নষ্ট হলেও পরিবর্তনটি টিকে থাকে।"],
+    },
+    {
+      q: ["Saving an order ends with a `MongoWriteConcernError` after two seconds. What do you know?", "একটি অর্ডার জমা দিতে গিয়ে দুই সেকেন্ড পর এল `MongoWriteConcernError`। এ থেকে কী বোঝা যায়?"],
+      a: [["The order may well be saved", "অর্ডারটি জমা হয়ে থাকতে পারে"], ["The order was surely undone", "অর্ডারটি নিশ্চয়ই বাতিল হয়েছে"], ["The order had invalid fields", "অর্ডারের কোনো Field ভুল ছিল"]],
+      why: ["Only the waiting ended. The primary already has the change, so look before you save it a second time.", "শেষ হয়েছে শুধু অপেক্ষা। Primary-তে পরিবর্তনটি আছে, তাই আবার জমা দেওয়ার আগে দেখে নিন।"],
+    },
+    {
+      q: ["A customer pays and then opens the order page. Why shouldn't this page read with `secondaryPreferred`?", "ক্রেতা টাকা দিয়ে সঙ্গে সঙ্গে অর্ডারের পাতাটি খুললেন। এই পাতায় `secondaryPreferred` দিয়ে পড়া ঠিক নয় কেন?"],
+      a: [["The secondary may not have the payment yet", "Secondary-তে টাকা দেওয়ার তথ্য তখনো না-ও থাকতে পারে"], ["The secondary can't answer any reads", "Secondary কোনো পড়ার অনুরোধের উত্তর দিতে পারে না"], ["The secondary would delete the payment", "Secondary টাকা দেওয়ার তথ্য মুছে ফেলবে"]],
+      why: ["Secondaries copy a moment later. That is fine for a report, but not for something that was just changed.", "Secondary একটু পরে কপি করে। প্রতিবেদনের জন্য তা ঠিক আছে, কিন্তু এইমাত্র বদলানো তথ্যের জন্য নয়।"],
+    },
+  ],
+  sharding: [
+    {
+      q: ["When does a shop need sharding?", "একটি দোকানের কখন Sharding লাগে?"],
+      a: [["When one server can't do the work any more", "যখন একটি সার্ভারে আর কাজ কুলায় না"], ["When the data must survive a broken server", "যখন সার্ভার নষ্ট হলেও তথ্য রক্ষা করতে হয়"], ["When a collection has more than one index", "যখন কোনো Collection-এ একাধিক Index থাকে"]],
+      why: ["For safety against a broken server, a replica set is enough. Try better indexes before you use shards.", "সার্ভার নষ্ট হওয়া থেকে বাঁচতে Replica Set-ই যথেষ্ট। Sharding-এর আগে ভালো Index দিয়ে চেষ্টা করুন।"],
+    },
+    {
+      q: ["The shard key is `createdAt`. Where do today's new orders go?", "Shard Key হলো `createdAt`। আজকের নতুন অর্ডারগুলো কোথায় যাবে?"],
+      a: [["All to the same shard", "সবগুলো একই Shard-এ"], ["Evenly to all shards", "সমান ভাগে সব Shard-এ"], ["To the emptiest shard", "সবচেয়ে খালি Shard-এ"]],
+      why: ["The latest dates belong to one range, and one shard holds it. The other shards have nothing to do.", "সবচেয়ে নতুন তারিখগুলো একই সীমার মধ্যে পড়ে, আর সেটি থাকে একটি Shard-এ। বাকিগুলো বসে থাকে।"],
+    },
+    {
+      q: ["The shard key begins with `customer.phone`. Which query has to ask every shard?", "Shard Key শুরু হয়েছে `customer.phone` দিয়ে। কোন Query-তে সব Shard-কে জিজ্ঞেস করতে হবে?"],
+      a: ["`find({ status: \"pending\" })`", "`find({ \"customer.phone\": \"01712345678\" })`", "`find({ \"customer.phone\": \"01712345678\", status: \"pending\" })`"],
+      why: ["Without the beginning of the key, `mongos` can't know where the documents are.", "Shard Key-র শুরুর অংশ না থাকলে Document-গুলো কোথায় আছে, `mongos` তা জানতে পারে না।"],
+    },
+  ],
 };

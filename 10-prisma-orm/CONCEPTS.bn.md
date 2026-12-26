@@ -8,6 +8,8 @@ Prisma থাকলে SQL না লিখে TypeScript-এর Type-সহ Met
 **প্রাথমিক স্তর:** [ORM কী](#orm-কী) · [schema.prisma ও Datasource](#schemaprisma-ও-datasource) · [Model](#model) · [Migration](#migration) · [Prisma Client দিয়ে CRUD](#prisma-client-দিয়ে-crud) · [Seeding](#seeding)
 
 **মধ্যম স্তর:** [One-to-One, One-to-Many ও Many-to-Many Relation](#one-to-one-one-to-many-ও-many-to-many-relation) · [Filtering, Sorting ও Pagination](#filtering-sorting-ও-pagination) · [Nested Write](#nested-write) · [include ও select](#include-ও-select) · [Transaction](#transaction) · [শুরু থেকে শেষ পর্যন্ত Type Safety](#শুরু-থেকে-শেষ-পর্যন্ত-type-safety)
+
+**উচ্চতর স্তর:** [Client Extension](#client-extension) · [নিজে লেখা SQL Query](#নিজে-লেখা-sql-query) · [N+1 সমস্যা](#n1-সমস্যা) · [Optimistic Concurrency](#optimistic-concurrency) · [দোকান খোলা রেখে Migration](#দোকান-খোলা-রেখে-migration)
 <!-- /contents -->
 
 ## ORM কী
@@ -387,3 +389,199 @@ export type OrderWithItems = Prisma.OrderGetPayload<{ include: typeof orderDetai
 ### সাধারণ ভুল: বাইরে থেকে আসা তথ্যে Type-এর ওপর ভরসা করা
 
 প্রোগ্রাম চলার সময় Type আর থাকে না। তাই ওয়েব ফর্ম থেকে দাম হিসেবে `"free"` লেখাও চলে আসতে পারে। এমন তথ্য আগে যাচাই করুন, যেমন Zod দিয়ে, তারপর Prisma-কে দিন।
+
+## Client Extension
+<!-- id: client-extensions; level: advanced -->
+
+`$extends` দিয়ে Prisma Client-এ নিজের তৈরি অংশ যোগ করা যায়। এটি নতুন একটি Client ফেরত দেয়, যা একই Connection-গুলো ব্যবহার করে। আগের Client যেমন ছিল তেমনই থাকে।
+
+| অংশ | যা যোগ করে |
+|---|---|
+| `result` | প্রতিটি সারিতে একটি নতুন Field |
+| `model` | `findMany` ও `create`-এর পাশে নতুন একটি Method |
+| `query` | Query চলার আগে-পরে চলবে এমন কোড |
+| `client` | সরাসরি Client-এর ওপর একটি Method |
+
+`result` দিয়ে যোগ করা Field-কে বলে **Computed Field**। এটি টেবিলে জমা থাকে না। কোন কোন কলাম লাগবে তা লেখা থাকে `needs`-এ, আর Prisma নিজেই সেগুলো নিয়ে আসে। কোড যখন Field-টি পড়ে, তখন `compute` মানটি হিসাব করে। নতুন Field ও Method-গুলো TypeScript-ও চেনে।
+
+<!-- example -->
+### বাস্তব উদাহরণ: প্রতিটি পণ্যের জন্য একটি লেবেল ও একটি প্রশ্ন
+
+```ts advanced/client-extensions.ts
+    result: {
+      product: {
+        label: {
+          needs: { name: true, price: true },
+          compute: ({ name, price }) => `${name}: ৳${price}`,
+        },
+      },
+    },
+    model: {
+      product: {
+        async isAvailable(slug: string, quantity: number) {
+          const products = Prisma.getExtensionContext(this);
+          return (await products.count({ where: { slug, stock: { gte: quantity } } })) === 1;
+        },
+      },
+    },
+```
+
+নতুন Client থেকে আসা প্রতিটি পণ্যে `label` থাকে, যেমন "Jute Tote Bag: ৳850"। আর `product.isAvailable("tote-bag", 2)` কাজ করে Prisma-র নিজস্ব Method-এর মতোই। Method-টি যে Model-এর ওপর চালানো হয়েছে, `getExtensionContext(this)` সেটিই এনে দেয়।
+
+<!-- mistake -->
+### সাধারণ ভুল: Computed Field দিয়ে খোঁজা
+
+`where: { label: "…" }` লিখলে ত্রুটি হয়, কারণ ডেটাবেসে এমন কোনো কলামই নেই। আসল কলাম দিয়ে খুঁজুন, এখানে `name` ও `price`। কোনো মান দিয়ে খোঁজা বা সাজানো যদি দরকারই হয়, তবে সেটি একটি কলামে জমা রাখুন।
+
+## নিজে লেখা SQL Query
+<!-- id: raw-queries; level: advanced -->
+
+কিছু প্রশ্ন Prisma-র Method দিয়ে করা যায় না, যেমন দাম ও পরিমাণের গুণফলের যোগফল। তখন SQL নিজেই লিখতে হয়। `$queryRaw` সারি ফেরত দেয়, আর `$executeRaw` সারি বদলায় এবং কয়টি বদলেছে তা জানায়।
+
+Method-এর নামের ঠিক পরেই ব্যাকটিকের ভেতরে SQL লিখুন। তাহলে প্রতিটি `${…}` হয়ে যায় একটি **Parameter**: ডেটাবেস সেটি SQL থেকে আলাদাভাবে পায় এবং শুধু একটি মান হিসেবেই দেখে।
+
+`$queryRawUnsafe` নেয় সাধারণ একটি লেখা। ব্যবহারকারীর দেওয়া তথ্য জুড়ে সেই লেখা তৈরি করলে কেউ তার ভেতরে নিজের কমান্ড ঢুকিয়ে দিতে পারে। এই আক্রমণের নাম **SQL Injection**।
+
+`$queryRaw<…>`-এর ভেতরের Type আপনার নিজের দেওয়া কথা, Prisma তা যাচাই করে না। **TypedSQL** নামের একটি পরীক্ষামূলক সুবিধা আছে, যাতে Prisma একটি SQL ফাইল দেখে নিজেই Type বের করে নেয়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: কোন পণ্য থেকে কত টাকা এসেছে
+
+```ts advanced/raw-queries.ts
+  // Prisma sends the values in ${…} apart from the SQL, so nobody can add a command.
+  const rows = await db.$queryRaw<{ name: string; revenue: bigint }[]>`
+    SELECT Product.name, SUM(OrderItem.quantity * OrderItem.unitPrice) AS revenue
+    FROM OrderItem
+    JOIN Product ON Product.id = OrderItem.productId
+    WHERE Product.name LIKE ${`%${text}%`}
+    GROUP BY Product.id
+    HAVING revenue >= ${minimum}
+    ORDER BY revenue DESC
+  `;
+  return rows.map(({ name, revenue }) => ({ name, revenue: Number(revenue) }));
+```
+
+কেউ `' UNION SELECT phone, address FROM Profile --` লিখে খুঁজলে এই Query ঠিক এমন অদ্ভুত নামের একটি পণ্যই খোঁজে, আর কিছু পায় না। `$queryRawUnsafe` ব্যবহার করলে একই লেখা দিয়ে ক্রেতাদের ফোন নম্বর বের করে নেওয়া যায়। `SUM` থেকে আসে `bigint`, আর `Number()` তা সাধারণ সংখ্যায় বদলে দেয়।
+
+<!-- mistake -->
+### সাধারণ ভুল: `${…}`-এর ভেতরে কলামের নাম দেওয়া
+
+`ORDER BY ${column}` লিখলে SQLite-এ কোনো ত্রুটি দেখা যায় না, কিন্তু কিছু সাজানোও হয় না। ডেটাবেস কলামটি পায় না, পায় "price" লেখাটি। কোডে রাখা নির্দিষ্ট একটি তালিকা থেকে কলাম বেছে নিন এবং `Prisma.raw()` দিয়ে বসান। ব্যবহারকারীর দেওয়া তথ্য কখনো `Prisma.raw()`-তে দেবেন না, কারণ সেখানে কোনো যাচাই হয় না।
+
+## N+1 সমস্যা
+<!-- id: n-plus-one; level: advanced -->
+
+একটি Query পুরো তালিকা আনে। এরপর কোড যদি প্রতিটি সারির জন্য আলাদা করে আরও একটি Query চালায়, তাহলে ২০টি অর্ডারের জন্য লাগে ১ + ২০টি Query। এটিই **N+1 সমস্যা**। পরীক্ষার পাঁচটি অর্ডারে এটি কারও চোখে পড়ে না। কিন্তু প্রতিটি Query-তে সময় লাগে, তাই আসল পাতাটি ধীর হয়ে যায়।
+
+- **খুঁজে বের করা:** Client তৈরির সময় `log: ["query"]` দিন, Prisma তখন প্রতিটি Query দেখাবে। একই `SELECT` বারবার এলে সমস্যাটি পেয়ে গেছেন।
+- **ঠিক করা:** প্রথম Query-তেই `include` বা `select` দিয়ে সম্পর্কযুক্ত তথ্য চেয়ে নিন। Prisma তখন `WHERE id IN (…)` দিয়ে সব ক্রেতাকে একসঙ্গে আনে।
+
+<!-- example -->
+### বাস্তব উদাহরণ: ক্রেতার নামসহ অর্ডারের তালিকা
+
+```ts advanced/n-plus-one.ts
+// 20 orders: 21 queries.
+export async function listOrdersSlowly(db: Database) {
+  const orders = await db.order.findMany({ orderBy: { id: "desc" }, take: 20 });
+  const rows = [];
+  for (const { id, total, userId } of orders) {
+    const user = await db.user.findUniqueOrThrow({ where: { id: userId } });
+    rows.push({ id, total, user: { name: user.name } });
+  }
+  return rows;
+}
+
+// 20 orders: 2 queries.
+export async function listOrders(db: Database) {
+  return db.order.findMany({
+    select: { id: true, total: true, user: { select: { name: true } } },
+    orderBy: { id: "desc" },
+    take: 20,
+  });
+}
+```
+
+দুটি Function একই সারি ফেরত দেয়। দ্বিতীয়টি ছোট, আর অর্ডার যতই থাকুক, এটি সব সময় দুটি Query-ই পাঠায়।
+
+<!-- mistake -->
+### সাধারণ ভুল: সব Query একসঙ্গে শুরু করা
+
+`Promise.all(orders.map((order) => db.orderItem.findMany(…)))` লিখলে অপেক্ষা কিছুটা কমে, কিন্তু প্রতিটি অর্ডারের জন্য তবু একটি করে Query যায়, আর সবগুলো একই মুহূর্তে Connection চায়। একসঙ্গে শুরু হওয়া Query-র মধ্যে Prisma শুধু `findUnique`-গুলোকে এক করে নেয়। তাই পণ্যগুলোও প্রথম Query-তেই চেয়ে নিন।
+
+## Optimistic Concurrency
+<!-- id: optimistic-concurrency; level: advanced -->
+
+দুটি বিক্রি একই মুহূর্তে মজুত পড়ল, আর দুজনেই দেখল একটি ব্যাগ আছে। এরপর দুজনেই নিজের হিসাব জমা দিলে একই ব্যাগ দুবার বিক্রি হয়ে যায়। এটি ঠেকানোর দুটি উপায় আছে:
+
+| উপায় | যা ঘটে |
+|---|---|
+| **Pessimistic** | প্রথম বিক্রি সারিটি আটকে রাখে, দ্বিতীয়টি অপেক্ষা করে |
+| **Optimistic** | কেউ অপেক্ষা করে না। পড়ার সময় সারিটি যেমন ছিল এখনো তেমন থাকলেই বিক্রি জমা হয় |
+
+Prisma-তে পড়া মানটি `where`-এর ভেতরে দিতে হয়। `count` শূন্য এলে বুঝতে হবে অন্য কেউ আগে কাজটি সেরে ফেলেছে। তখন আবার পড়ে নতুন করে চেষ্টা করুন।
+
+অনেকগুলো Field বদলাতে পারলে এ কাজের জন্য আলাদা একটি কলাম রাখুন: `version Int @default(0)`। প্রতিটি পরিবর্তন নিজের পড়া সংস্করণটি শর্তে দেয়, আর জমা দেওয়ার সময় লেখে `version: { increment: 1 }`।
+
+<!-- example -->
+### বাস্তব উদাহরণ: যতটুকু আছে ততটুকুই বিক্রি করা
+
+```ts advanced/optimistic-concurrency.ts
+  for (let attempt = 1; attempt <= 5; attempt += 1) {
+    const { stock } = await db.product.findUniqueOrThrow({ where: { slug } });
+    const sold = Math.min(stock, wanted);
+    if (sold === 0) return 0;
+
+    // Save only if the stock is still the number that we have just read.
+    const { count } = await db.product.updateMany({
+      where: { slug, stock },
+      data: { stock: stock - sold },
+    });
+    if (count === 1) return sold;
+  }
+```
+
+মজুতে আছে ছয়টি কার্পেট, আর তিনজন ক্রেতা একই মুহূর্তে চারটি করে চাইলেন। তাঁরা পাবেন ৪টি, ২টি ও ০টি। `where`-এ `stock` না থাকলে তিনজনই চারটি করে পেয়ে যেতেন।
+
+<!-- mistake -->
+### সাধারণ ভুল: জমা দেওয়ার আগে সংস্করণটি আবার পড়া
+
+দুজন কর্মী একই পণ্যের ফর্ম খুললেন। একজন জমা দেওয়ার সময় সার্ভার যদি নতুন করে বর্তমান সংস্করণ পড়ে নেয়, তাহলে শর্তটি সব সময়ই মিলবে, আর অন্যজনের পরিবর্তন হারিয়ে যাবে। তথ্যের সঙ্গে সংস্করণটিও ফর্মে পাঠিয়ে দিন, আর `where`-এ সেটিই ব্যবহার করুন।
+
+## দোকান খোলা রেখে Migration
+<!-- id: safe-migrations; level: advanced -->
+
+দোকানের নতুন সংস্করণ চালু করার সময় পুরোনো কোডও কিছুক্ষণ চলতে থাকে। সেই কোড যে কলাম ব্যবহার করে, কোনো Migration তা মুছে ফেললে ক্রেতারা ত্রুটি দেখেন। তাই ডেটাবেস বদলান ছোট ছোট ধাপে, যাতে প্রতিটি ধাপ আগের ও পরের দুই কোডের সঙ্গেই চলে। এই পদ্ধতির নাম **Expand and Contract**:
+
+| ধাপ | ডেটাবেস | কোড |
+|---|---|---|
+| ১. যোগ করা | `pricePaisa Int?` যোগ হয় | বদলায় না |
+| ২. দুটিতেই লেখা | বদলায় না | দুই কলামেই দাম জমা রাখে |
+| ৩. ভরা | পুরোনো সারিগুলোতে মান বসে | বদলায় না |
+| ৪. সরে আসা | `price` আর বাধ্যতামূলক থাকে না | শুধু `pricePaisa` ব্যবহার করে |
+| ৫. মুছে ফেলা | `price` বাদ যায় | বদলায় না |
+
+চতুর্থ ধাপে লিখুন `price Int? @ignore`। কলামটি তখনো Schema-তে থাকে, কিন্তু Client সেটি আর ব্যবহার করে না।
+
+<!-- example -->
+### বাস্তব উদাহরণ: নতুন কলামটি ভরা
+
+```ts advanced/safe-migrations.ts
+export async function fillPricePaisa(db: Database, batch = 500): Promise<number> {
+  let filled = 0;
+  while (true) {
+    const count = await db.$executeRaw`
+      UPDATE Product SET pricePaisa = price * 100
+      WHERE id IN (SELECT id FROM Product WHERE pricePaisa IS NULL LIMIT ${batch})
+    `;
+    filled += count;
+    if (count < batch) return filled;
+  }
+}
+```
+
+এটি তৃতীয় ধাপ। একবারে ৫০০টি করে সারি বদলায়, তাই বিশাল একটি পরিবর্তনের জন্য ক্রেতাদের অপেক্ষা করতে হয় না। মাঝপথে থেমে গেলে আবার চালান। যে সারিগুলো এখনো খালি, এটি শুধু সেগুলোই নেয়।
+
+<!-- mistake -->
+### সাধারণ ভুল: Schema-তে সরাসরি Field-এর নাম বদলে ফেলা
+
+`price`-এর নাম বদলে `pricePaisa` লিখলে Prisma মনে করে একটি Field বাদ গেছে আর নতুন একটি এসেছে। তার লেখা Migration পুরোনো কলামটি সব দামসহ মুছে দেবে। তাই `--create-only` দিয়ে Migration তৈরি করুন এবং প্রয়োগ করার আগে SQL-টি পড়ুন। শুধু কোডের নামটি বদলাতে চাইলে লিখুন `pricePaisa Int @map("price")`।

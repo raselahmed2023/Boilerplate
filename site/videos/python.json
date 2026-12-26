@@ -14,5 +14,10 @@
   "decorators": {"id":"FsAPt_9Bf3U","title":"Python Tutorial: Decorators - Dynamically Alter The Functionality Of Your Functions","channel":"Corey Schafer"},
   "generators": {"id":"tmeKsb2Fras","title":"Python Generators","channel":"mCoding"},
   "decimal": {"id":"-4XI4B39k_U","title":"Decimal Module in Python For Accurate Floats","channel":"NeuralNine"},
-  "logging": {"id":"-ARI4Cz-awo","title":"Python Tutorial: Logging Basics - Logging to Files, Setting Levels, and Formatting","channel":"Corey Schafer"}
+  "logging": {"id":"-ARI4Cz-awo","title":"Python Tutorial: Logging Basics - Logging to Files, Setting Levels, and Formatting","channel":"Corey Schafer"},
+  "asyncio": {"id":"Qb9s3UiMSTA","title":"Asyncio in Python - Full Tutorial","channel":"Tech With Tim"},
+  "protocols-and-generics": {"id":"dryNwWvSd4M","title":"Protocols vs ABCs in Python - When to Use Which One?","channel":"ArjanCodes"},
+  "caching-with-functools": {"id":"W6b6J1svbj8","title":"How “lru_cache” Can Make Your Functions Over 100X FASTER In Python","channel":"Indently"},
+  "descriptors-and-properties": {"id":"mMbVs17Vmo4","title":"8 things in Python you didn't realize are descriptors","channel":"mCoding"},
+  "metaclasses": {"id":"gu8WI3Xs5iU","title":"Metaclasses in Python are Awesome","channel":"Indently"}
 }

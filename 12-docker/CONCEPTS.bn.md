@@ -8,6 +8,8 @@ Docker একটি প্রোগ্রামকে তার প্রয়�
 **প্রাথমিক স্তর:** [Image বনাম Container](#image-বনাম-container) · [Dockerfile-এর গঠন](#dockerfile-এর-গঠন) · [.dockerignore](#dockerignore) · [Port Mapping](#port-mapping) · [Environment Variable](#environment-variable) · [Log](#log)
 
 **মধ্যম স্তর:** [Layer Caching](#layer-caching) · [Multi-Stage Build](#multi-stage-build) · [Volume](#volume) · [Docker Network](#docker-network) · [Docker Compose](#docker-compose) · [Healthcheck](#healthcheck)
+
+**উচ্চতর স্তর:** [ঠিকভাবে থামা: Signal ও PID 1](#ঠিকভাবে-থামা-signal-ও-pid-1) · [কম অধিকারের Container](#কম-অধিকারের-container) · [মেমোরি ও CPU-র সীমা](#মেমোরি-ও-cpu-র-সীমা) · [Image তৈরির সময় গোপন তথ্য ও Cache](#image-তৈরির-সময়-গোপন-তথ্য-ও-cache) · [নানা প্রসেসরের জন্য একই Image](#নানা-প্রসেসরের-জন্য-একই-image)
 <!-- /contents -->
 
 ## Image বনাম Container
@@ -344,3 +346,165 @@ API-র Container-এর ভেতরে `localhost` মানে API নিজ�
 ### সাধারণ ভুল: `unhealthy` Container নিজে থেকেই আবার চালু হবে ভাবা
 
 প্রোগ্রাম বন্ধ হয়ে গেলে `restart: unless-stopped` কাজে লাগে। কিন্তু Container চলছে অথচ `unhealthy`, এমন হলে এটি কিছুই করে না। নিজে অবস্থার খোঁজ রাখুন, অথবা Docker Swarm-এর মতো এমন ব্যবস্থা নিন যা এতে সাড়া দেয়। Kubernetes এই যাচাইটি দেখে না। তার নিজস্ব যাচাই আছে, যার নাম Probe।
+
+## ঠিকভাবে থামা: Signal ও PID 1
+<!-- id: signals-and-pid-1; level: advanced -->
+
+`docker stop` প্রথমে `SIGTERM` নামের একটি সংকেত বা Signal পাঠায়। এর অর্থ "কাজ গুছিয়ে থামো"। দশ সেকেন্ড পরও Container চলতে থাকলে `SIGKILL` তাকে জোর করে বন্ধ করে, আর হাতে থাকা অনুরোধগুলো হারিয়ে যায়।
+
+সংকেতটি পায় শুধু Container-এর প্রথম Process। তার নম্বর ১, তাই নাম **PID 1**। এখানে সাধারণত দুটি সমস্যা হয়:
+
+- **সংকেত পৌঁছায় না।** `CMD node dist/server.js` লেখাকে বলে **Shell Form**। তাতে আপনার প্রোগ্রাম চলে একটি Shell-এর অধীনে, যে সংকেত পৌঁছে দেয় না। বন্ধনী দেওয়া রূপটির নাম **Exec Form**। তাতে সরাসরি `node` চালু হয়।
+- **প্রোগ্রাম সাড়া দেয় না।** Linux-এ PID 1 আলাদা সুরক্ষা পায়। প্রোগ্রামে আলাদা কোড না থাকলে `SIGTERM`-এ তার কিছুই হয় না।
+
+Compose-এ `init: true` লিখলে খুব ছোট একটি প্রোগ্রাম PID 1 হিসেবে চালু হয়। সে সংকেত পৌঁছে দেয় এবং শেষ হয়ে যাওয়া Process-গুলো পরিষ্কার করে।
+
+<!-- example -->
+### বাস্তব উদাহরণ: হাতে থাকা অর্ডার শেষ করে থামা
+
+```ts api/src/server.ts
+// "docker stop" sends SIGTERM. Finish the open requests, then stop.
+function shutDown(signal: string) {
+  console.log(`${signal} received, shutting down`);
+  server.close(async () => {
+    await pool.end();
+    process.exit(0);
+  });
+}
+process.on("SIGTERM", shutDown);
+process.on("SIGINT", shutDown);
+```
+
+এই প্রকল্পে তিনটি ব্যবস্থাই আছে: `Dockerfile`-এ Exec Form, `docker-compose.yml`-এ `init: true`, আর এই কোড। তাই `docker compose stop api` চালালে পুরো দশ সেকেন্ড অপেক্ষা করতে হয় না।
+
+<!-- mistake -->
+### সাধারণ ভুল: শুধু সময় বাড়িয়ে দেওয়া
+
+`stop_grace_period: 1m` লিখলে Docker দশ সেকেন্ডের বদলে এক মিনিট অপেক্ষা করে। সংকেত যদি প্রোগ্রামের কাছে না-ই পৌঁছায়, তাহলে জোর করে বন্ধ হওয়ার আগে শুধু বেশি সময় নষ্ট হয়। আগে নিশ্চিত করুন প্রোগ্রামটি সাড়া দিচ্ছে। সত্যিই লম্বা কোনো কাজ শেষ করার থাকলে তবেই বাড়তি সময় কাজে লাগে।
+
+## কম অধিকারের Container
+<!-- id: container-security; level: advanced -->
+
+Container যে কম্পিউটারে চলে, তার Kernel-ই ব্যবহার করে। কোনো আক্রমণকারী আপনার প্রোগ্রামে ঢুকে পড়লে ক্ষতি কতটা হবে, তা নির্ভর করে Container-টির কী কী করার অধিকার আছে তার ওপর। তাই যা দরকার নেই, তা কেড়ে নিন:
+
+| সেটিং | যা করে |
+|---|---|
+| `Dockerfile`-এ `USER node` | প্রোগ্রাম root হিসেবে চলে না |
+| `read_only: true` | Container-এর নিজের ফাইলগুলো কেউ বদলাতে পারে না |
+| `cap_drop: [ALL]` | **Capability**, অর্থাৎ root-এর আলাদা আলাদা অধিকার সরিয়ে দেয়, যেমন ফাইলের মালিক বদলানো |
+| `no-new-privileges=true` | কোনো Process পরে বাড়তি অধিকার নিতে পারে না |
+
+আর গোপন তথ্য কখনো Image-এ রাখবেন না। Image যার কাছে আছে, সে-ই তা পড়তে পারে।
+
+<!-- example -->
+### বাস্তব উদাহরণ: চারদিক থেকে আটকানো একটি API
+
+```yaml Compose
+services:
+  api:
+    build: ./api
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges=true
+```
+
+`tmpfs` প্রোগ্রামকে অস্থায়ী ফাইলের জন্য মেমোরিতে একটিমাত্র জায়গা দেয়। এমন সেটিং একটি একটি করে যোগ করুন এবং প্রতিবার পরীক্ষা করুন। অন্য Image-এর আরও কিছু লাগতে পারে। যেমন ডেটাবেসকে তার তথ্য একটি Volume-এ লিখতে হয়।
+
+<!-- mistake -->
+### সাধারণ ভুল: কিছু কাজ না করলেই `privileged: true` লেখা
+
+এতে Container সব Capability পেয়ে যায়, সঙ্গে কম্পিউটারের সব Device ব্যবহারের সুযোগও। দেয়াল বলতে তখন প্রায় কিছুই থাকে না। কোন অধিকারটির অভাবে কাজ আটকে আছে তা খুঁজে বের করুন, আর `cap_add` দিয়ে শুধু সেটিই দিন।
+
+## মেমোরি ও CPU-র সীমা
+<!-- id: resource-limits; level: advanced -->
+
+সীমা ঠিক করে না দিলে একটি Container কম্পিউটারের সবটুকু মেমোরি ও সব প্রসেসর ব্যবহার করে ফেলতে পারে। তখন একটি প্রোগ্রামের ভুলে বাকিগুলোও থেমে যেতে পারে।
+
+| Compose | `docker run` | সীমায় পৌঁছালে যা হয় |
+|---|---|---|
+| `mem_limit: 256m` | `--memory 256m` | Kernel ওই Container-এর একটি Process মেরে ফেলে |
+| `cpus: 0.5` | `--cpus 0.5` | প্রোগ্রাম চলতে থাকে, তবে ধীরে |
+
+আপনার প্রোগ্রামটি মারা পড়লে Container শেষ হয় **Exit Code 137** দিয়ে। এটি আসলে ১২৮ + ৯, আর `SIGKILL`-এর নম্বর ৯। প্রোগ্রাম কীভাবে শেষ হলো তা এই সংখ্যা থেকে জানা যায়, কেন হলো তা জানা যায় না। সেটি বলতে পারে `docker inspect`: মেমোরি ফুরিয়ে গিয়ে থাকলে `OOMKilled`-এর মান হয় `true` (OOM মানে Out of Memory)।
+
+<!-- example -->
+### বাস্তব উদাহরণ: যে রিপোর্টের মেমোরির খিদে মেটে না
+
+```bash Terminal
+docker run --name report --memory 64m --memory-swap 64m node:24-alpine \
+  node -e "const orders = []; for (;;) orders.push(Buffer.alloc(1000000, 1))"
+docker inspect --format '{{.State.ExitCode}} {{.State.OOMKilled}}' report
+docker rm report
+```
+
+প্রোগ্রামটি শুধু তথ্য জমাতেই থাকে, ঠিক যেন একটি রিপোর্ট সব অর্ডার একবারে পড়ছে। ৬৪ MB-তে পৌঁছালে Kernel তা বন্ধ করে দেয়। দ্বিতীয় কমান্ডে দেখা যায় Exit Code কত এবং কারণটি মেমোরি কি না। `--memory-swap` না লিখলে, কম্পিউটারে Swap থাকলে Container ডিস্কে আরও ৬৪ MB ব্যবহার করতে পারত।
+
+<!-- mistake -->
+### সাধারণ ভুল: ১৩৭ দেখলেই মেমোরি বাড়িয়ে দেওয়া
+
+`docker kill` চালালে, কিংবা `docker stop`-এর দশ সেকেন্ড পেরিয়ে গেলেও ১৩৭ আসে। তাই আগে `OOMKilled` দেখুন। আর মেমোরি যদি দিনের পর দিন বাড়তেই থাকে, তাহলে সীমা বাড়ালে সমস্যাটি শুধু এক সপ্তাহ পেছায়। তখন প্রোগ্রামের কোথায় মেমোরি আটকে থাকছে তা খুঁজুন।
+
+## Image তৈরির সময় গোপন তথ্য ও Cache
+<!-- id: build-secrets-and-cache; level: advanced -->
+
+কিছু Image তৈরি করতে গোপন তথ্য লাগে, যেমন নিজেদের ব্যক্তিগত একটি npm Package নামানোর Token। `ARG` তার জায়গা নয়, কারণ `docker history` চালালেই মানটি দেখা যায়। আর `ENV`-এর মান তো তৈরি Image-এর ভেতরেই থেকে যায়।
+
+Docker-এর যে অংশ Image তৈরি করে, তার নাম **BuildKit**। এর কাছে ভালো একটি উপায় আছে। `RUN --mount` কোনো কিছু শুধু একটিমাত্র ধাপকে দেয়:
+
+| Mount | ধাপটি যা পায় | Image-এ যা থেকে যায় |
+|---|---|---|
+| `type=secret` | গোপন তথ্যের একটি ফাইল | কিছুই না |
+| `type=cache` | এমন একটি ফোল্ডার, যা পরেরবারও থাকে | কিছুই না |
+
+[Layer Caching](#layer-caching) যেখানে আর কাজে আসে না, Cache-এর ফোল্ডার সাহায্য করে সেখানে। `package-lock.json` বদলালে `npm ci` আবার চালাতেই হয়, তবে তখন ডাউনলোড হয় শুধু নতুন Package-গুলো।
+
+<!-- example -->
+### বাস্তব উদাহরণ: একটি ব্যক্তিগত Package
+
+```dockerfile Dockerfile
+# Build it with: docker build --secret id=npmrc,src=$HOME/.npmrc ./api
+FROM node:24-alpine AS build
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN --mount=type=secret,id=npmrc,target=/root/.npmrc,required=true \
+    --mount=type=cache,target=/root/.npm \
+    npm ci
+```
+
+Token আসে আপনার নিজের কম্পিউটারের `.npmrc` ফাইল থেকে। npm সেটি পায় `/root/.npmrc` ঠিকানায়, তবে শুধু এই ধাপ চলার সময়। `required=true` থাকায় `--secret` লিখতে ভুলে গেলে কাজ সেখানেই থেমে যায়।
+
+<!-- mistake -->
+### সাধারণ ভুল: ধাপের ভেতরেই গোপন তথ্য কপি করে ফেলা
+
+সুরক্ষা পায় শুধু Mount করা ফাইলটি। ধাপটি যদি Token অন্য কোথাও লেখে, যেমন `cat /run/secrets/token >> .env` দিয়ে, তাহলে সেই কপি স্তরের অংশ হয়ে যায়। তাই যে প্রোগ্রামের Token লাগবে, তাকে সরাসরি Mount থেকেই পড়তে দিন।
+
+## নানা প্রসেসরের জন্য একই Image
+<!-- id: multi-platform-images; level: advanced -->
+
+Intel ও AMD-র প্রসেসরকে বলা হয় **amd64**। নতুন Mac, Raspberry Pi এবং ক্লাউডের অনেক সার্ভারে থাকে **arm64**। একটির জন্য তৈরি প্রোগ্রাম অন্যটিতে চলে না। বেশির ভাগ সময় `exec format error` লেখা একটি বার্তা দেখিয়ে থেমে যায়।
+
+**Multi-platform Image**-এ একটি নামের পেছনে প্রতিটি প্রসেসরের জন্য আলাদা সংস্করণ থাকে। নামটি নিয়ে যায় একটি **Manifest List**-এ। এটি ছোট একটি সূচিপত্রের মতো, যেখানে লেখা থাকে কোন সংস্করণ `linux/amd64`-এর আর কোনটি `linux/arm64`-এর। Image নামানোর সময় Docker নিজেই ঠিক সংস্করণটি বেছে নেয়।
+
+`docker buildx build` একটি কমান্ডেই সব সংস্করণ তৈরি করে। যে প্রসেসর আপনার কম্পিউটারে নেই, **QEMU** দিয়ে তার নকল করা হয়। এতে `Dockerfile` বদলাতে হয় না, তবে সময় অনেক বেশি লাগতে পারে।
+
+<!-- example -->
+### বাস্তব উদাহরণ: ল্যাপটপ ও সার্ভারের জন্য একই নাম
+
+```bash Terminal
+docker buildx build --platform linux/amd64,linux/arm64 \
+  --tag goldenfibre/shop-api:1.0 --push ./api
+docker buildx imagetools inspect goldenfibre/shop-api:1.0
+```
+
+`--push` সব সংস্করণ একই নামে Registry-তে পাঠায়। দ্বিতীয় কমান্ডটি Manifest List দেখায়, যেখানে প্রতিটি সংস্করণের জন্য `Platform:` লেখা একটি লাইন থাকে। `goldenfibre`-এর জায়গায় Docker Hub-এ আপনার নিজের নাম লিখুন। Docker Engine ২৯-এর চেয়ে পুরোনো হলে, কিংবা পুরোনো সংস্করণ থেকে আপগ্রেড করা হলে, আগে `docker buildx create --driver docker-container --use` চালাতে হয়।
+
+<!-- mistake -->
+### সাধারণ ভুল: নতুন Mac-এ amd64 সার্ভারের Image তৈরি করা
+
+`--platform` না লিখলে Image হয় সেই কম্পিউটারের প্রসেসরের জন্য, যেখানে তা তৈরি হচ্ছে। তাই সেটি Mac-এ চলে, কিন্তু সার্ভারে চলে না। সার্ভারের Platform লিখে দিন: `--platform linux/amd64`।

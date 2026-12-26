@@ -8,6 +8,8 @@
 **প্রাথমিক স্তর:** [SaaS, Tenant ও Workspace](#saas-tenant-ও-workspace) · [চাহিদা থেকে টেবিল](#চাহিদা-থেকে-টেবিল) · [তথ্য আলাদা রাখার তিন উপায়](#তথ্য-আলাদা-রাখার-তিন-উপায়) · [সদস্যপদ](#সদস্যপদ) · [Workspace তৈরি করা](#workspace-তৈরি-করা) · [এক Workspace থেকে অন্যটিতে যাওয়া](#এক-workspace-থেকে-অন্যটিতে-যাওয়া)
 
 **মধ্যম স্তর:** [Workspace-এর Guard](#workspace-এর-guard) · [Workspace-এর ভেতরের ভূমিকা](#workspace-এর-ভেতরের-ভূমিকা) · [প্রতিটি Query-তে Workspace-এর নাম](#প্রতিটি-query-তে-workspace-এর-নাম) · [Workspace-সহ Key](#workspace-সহ-key) · [Row-Level Security](#row-level-security) · [আমন্ত্রণ পাঠানো](#আমন্ত্রণ-পাঠানো) · [আমন্ত্রণ গ্রহণ করা](#আমন্ত্রণ-গ্রহণ-করা) · [সদস্য বাদ দেওয়া](#সদস্য-বাদ-দেওয়া) · [মালিকানা হস্তান্তর](#মালিকানা-হস্তান্তর) · [Workspace মুছে ফেলা](#workspace-মুছে-ফেলা) · [অনেক Workspace-এও দ্রুত Query](#অনেক-workspace-এও-দ্রুত-query) · [দেয়ালগুলোর পরীক্ষা](#দেয়ালগুলোর-পরীক্ষা)
+
+**উচ্চতর স্তর:** [প্ল্যানের সীমা](#প্ল্যানের-সীমা) · [প্রতিটি Workspace-এর জন্য ন্যায্য সীমা](#প্রতিটি-workspace-এর-জন্য-ন্যায্য-সীমা) · [কাজের খাতা বা Audit Log](#কাজের-খাতা-বা-audit-log) · [বার্তা না হারানোর উপায়: Transactional Outbox](#বার্তা-না-হারানোর-উপায়-transactional-outbox) · [Workspace-এর তথ্য নামিয়ে দেওয়া](#workspace-এর-তথ্য-নামিয়ে-দেওয়া)
 <!-- /contents -->
 
 ## SaaS, Tenant ও Workspace
@@ -498,3 +500,195 @@ Workspace-এর ভেতরে যত রকম অনুরোধ সম্�
 ### সাধারণ ভুল: মাত্র একটি প্রতিষ্ঠান দিয়ে পরীক্ষা করা
 
 ডেটাবেসে একটিমাত্র Workspace থাকলে `WHERE` ছাড়া Query-ও সঠিক উত্তর দেয়। তাই সব সময় দুটি তৈরি করুন, যাদের জিনিসপত্রের নাম একই কিন্তু মালিক আলাদা।
+
+## প্ল্যানের সীমা
+<!-- id: plan-limits; level: advanced -->
+
+অনেক পণ্যে বিনা মূল্যের একটি **প্ল্যান** থাকে, যার কিছু সীমা আছে। যেমন, প্রতিটি Workspace-এ তিনজন মানুষ। যাচাইটি সহজ মনে হয়: সদস্য গুনে দেখুন, জায়গা থাকলে নতুন মানুষটিকে যোগ করুন।
+
+কিন্তু দুজন মানুষ একই মুহূর্তে আমন্ত্রণ গ্রহণ করতে পারেন। দুটি অনুরোধই গুনে দুজন সদস্য পায়, দুটিই একটি খালি জায়গা দেখে, আর শেষে মানুষ হয়ে যান চারজন। এটি একটি [Race Condition](../15-express-auth-api/CONCEPTS.bn.md#একই-মুহূর্তে-দুটি-অনুরোধ)। Unique Index এটি ঠেকাতে পারে না, কারণ সে তিন পর্যন্ত গুনতে জানে না।
+
+তাই অনুরোধগুলোকে লাইনে দাঁড় করাতে হয়। প্রথমটি `FOR UPDATE` দিয়ে Workspace-এর সারিতে **Lock** বসায়। প্রথমটির কাজ শেষ না হওয়া পর্যন্ত দ্বিতীয়টি সেখানেই অপেক্ষা করে, গোনে তার পরে। অন্য প্রতিষ্ঠানকে অপেক্ষা করতে হয় না, কারণ প্রতিটি Workspace-এর সারি আলাদা।
+
+<!-- example -->
+### বাস্তব উদাহরণ: একটি জায়গা নেওয়া
+
+```ts advanced/plan-limits.ts
+// Call it in the same transaction that adds the person.
+export async function claimSeat(tx: Database, workspaceId: string, seats = FREE_SEATS): Promise<void> {
+  // Locks the workspace: a second request waits here until this transaction ends.
+  const [workspace] = await tx.select().from(workspaces).where(eq(workspaces.id, workspaceId)).for("update");
+  if (!workspace) throw notFound("This workspace");
+
+  const taken = await tx.$count(members, eq(members.workspaceId, workspaceId));
+  if (taken >= seats) throw conflict("plan_full", `This plan has room for ${seats} people.`);
+}
+```
+
+প্ল্যানে জায়গা না থাকলে ত্রুটিটি Transaction শেষ করে দেয় এবং কিছুই জমা হয় না। তাই প্রতিষ্ঠানটি বড় প্ল্যান নেওয়ার পর একই আমন্ত্রণ আবার কাজ করে।
+
+<!-- mistake -->
+### সাধারণ ভুল: শুধু আমন্ত্রণ পাঠানোর সময় যাচাই করা
+
+ধরুন জায়গা আছে একটি, আর আমন্ত্রণ অপেক্ষায় আছে তিনটি। শুধু আমন্ত্রণ পাঠানোর সময় যাচাই করলে তিনজনই ঢুকে পড়বেন। সংখ্যাটি যেখানে সত্যিই বদলায়, অর্থাৎ মানুষটি যখন যোগ দেন, সীমা যাচাই করুন সেখানেই। আমন্ত্রণের সময়ের যাচাই শুধু আগেভাগে জানিয়ে দেওয়ার জন্য।
+
+## প্রতিটি Workspace-এর জন্য ন্যায্য সীমা
+<!-- id: noisy-neighbors; level: advanced -->
+
+সব প্রতিষ্ঠান একই সার্ভার ব্যবহার করে। একটি কুরিয়ার প্রতিষ্ঠান প্রোগ্রাম দিয়ে হাজার হাজার অনুরোধ পাঠালে ছাপাখানাকে অপেক্ষা করতে হয়। এটিই Noisy Neighbor সমস্যা।
+
+[প্রতিটি IP ঠিকানার জন্য সীমা](../15-express-auth-api/CONCEPTS.bn.md#অনুরোধের-সীমা-ও-নিরাপত্তার-header) লগইনকে রক্ষা করে, কিন্তু এই সমস্যার সমাধান করে না:
+
+| পরিস্থিতি | IP ঠিকানা ধরে সীমা | Workspace ধরে সীমা |
+|---|---|---|
+| দুটি প্রতিষ্ঠান একই ইন্টারনেট সংযোগ ব্যবহার করে | একে অপরের সীমা শেষ করে ফেলে | প্রত্যেকের সীমা আলাদা |
+| একটি প্রতিষ্ঠান দশটি কম্পিউটার থেকে অনুরোধ পাঠায় | দশ গুণ সুযোগ পায় | একটিই সীমা পায় |
+
+তাই প্রতিটি Workspace-এর অনুরোধও আলাদা করে গুনুন। সীমা পেরোলে উত্তর যায় `429`, আর কত সেকেন্ড অপেক্ষা করতে হবে তা লেখা থাকে `Retry-After` নামের Header-এ।
+
+<!-- example -->
+### বাস্তব উদাহরণ: মিনিটে ৩০০টি অনুরোধ
+
+```ts advanced/fair-use.ts
+export function fairUse({ limit = 300, seconds = 60 } = {}): RequestHandler {
+  const windows = new Map<string, { used: number; endsAt: number }>();
+
+  return (req, res, next) => {
+    const { workspaceId } = currentMembership(res);
+    const now = Date.now();
+    let window = windows.get(workspaceId);
+    if (!window || window.endsAt <= now) {
+      window = { used: 0, endsAt: now + seconds * 1000 };
+      windows.set(workspaceId, window);
+    }
+
+    window.used += 1;
+    if (window.used > limit) {
+      res.set("Retry-After", String(Math.ceil((window.endsAt - now) / 1000)));
+      throw new AppError(429, "too_many_requests", "This workspace has sent too many requests. Please wait a moment.");
+    }
+    next();
+  };
+}
+```
+
+এই কোড থাকে [Guard](#workspace-এর-guard)-এর পরে। আগে থাকলে বাইরের মানুষও একটি প্রতিষ্ঠানের সীমা শেষ করে দিতে পারতেন, কারণ Workspace-এর `id` গোপন কিছু নয়।
+
+<!-- mistake -->
+### সাধারণ ভুল: প্রতিটি সার্ভারে আলাদা করে গোনা
+
+এই সংখ্যাগুলো থাকে একটিমাত্র সার্ভারের মেমোরিতে। সার্ভার তিনটি হলে প্রতিটি নিজের মতো গোনে, আর একটি প্রতিষ্ঠান তিন গুণ অনুরোধ পাঠাতে পারে। একাধিক সার্ভার চালু করলে সংখ্যাগুলো এমন এক জায়গায় রাখুন, যেখানে সবাই পৌঁছাতে পারে, যেমন Redis।
+
+## কাজের খাতা বা Audit Log
+<!-- id: audit-log; level: advanced -->
+
+"এই অর্ডারটি কে শেষ বলে চিহ্নিত করেছে?" আজ হোক কাল হোক, কোনো ক্রেতা এমন প্রশ্ন করবেনই। এর উত্তর থাকে **Audit Log**-এ। প্রতিটি গুরুত্বপূর্ণ কাজের জন্য সেখানে একটি লাইন থাকে: কে করেছেন, কী করেছেন এবং কখন।
+
+তিনটি নিয়ম মানলে এর ওপর ভরসা করা যায়:
+
+- **একই Transaction।** পরিবর্তন ও তার লাইন একসঙ্গে জমা হয়, তাই একটি ছাড়া অন্যটি থাকে না।
+- **শুধু যোগ করা।** Workspace-এর ভেতরে প্রোগ্রাম এই টেবিলে পায় শুধু `GRANT SELECT, INSERT`। `UPDATE` ও `DELETE` করতে গেলে PostgreSQL বাধা দেয়।
+- **শুধু নিজেরটুকু দেখা।** অন্য প্রতিষ্ঠানের লাইন আড়াল করে রাখে [Row-Level Security](#row-level-security)।
+
+<!-- example -->
+### বাস্তব উদাহরণ: কাজ বদলালে একটি লাইন লেখা হয়
+
+```ts advanced/audit-log.ts
+export async function changeTask(db: Database, me: Membership, id: number, changes: tasks.TaskChanges): Promise<Task> {
+  return inWorkspace(db, me.workspaceId, async (scope) => {
+    const task = await tasks.change(scope, id, changes);
+    if (!task) throw notFound("This task");
+    // The same transaction: if this line can't be saved, the task doesn't change either.
+    await record(scope, me.userId, "task.changed", { id, ...changes });
+    return task;
+  });
+}
+```
+
+`me` আসে লগইন থেকে, অনুরোধ থেকে নয়। না হলে কেউ সহকর্মীর নামে কাজ করে ফেলতে পারতেন।
+
+<!-- mistake -->
+### সাধারণ ভুল: প্রোগ্রাম নিজেই তার খাতার মালিক
+
+আপনি যে অনুমতিই দিন, টেবিলের মালিক সব সময় সেটি বদলাতে পারে। অনুশীলনের এই প্রকল্পে সব কাজ হয় ডেটাবেসের একজন ব্যবহারকারী দিয়ে। সত্যিকারের সার্ভারে টেবিল তৈরি করুন আলাদা একজন ব্যবহারকারী দিয়ে, আর প্রোগ্রামকে দিন শুধু দরকারি অনুমতি। তাহলে কেউ প্রোগ্রামটি দখল করলেও নিজের চিহ্ন মুছতে পারবে না।
+
+## বার্তা না হারানোর উপায়: Transactional Outbox
+<!-- id: outbox; level: advanced -->
+
+ছাপার কাজ শেষ হলে কুরিয়ার প্রতিষ্ঠানের প্রোগ্রামকে তা জানাতে হয়। জানানো হয় **Webhook** দিয়ে, অর্থাৎ তাদের দেওয়া ঠিকানায় একটি অনুরোধ পাঠিয়ে। কিন্তু নেটওয়ার্ক কখনো Transaction-এর অংশ হতে পারে না। আগে জমা রাখলে, আর তারপরই সার্ভার থেমে গেলে, বার্তাটি হারিয়ে যায়। আগে বার্তা পাঠালে, আর তারপর জমা রাখা ব্যর্থ হলে, এমন কিছু জানানো হয় যা ঘটেইনি।
+
+**Transactional Outbox** এর সমাধান করে দুই ভাগে:
+
+1. পরিবর্তন ও তার বার্তা একই Transaction-এ জমা হয়। বার্তাটি `outbox` টেবিলে একটি সারি হয়ে অপেক্ষা করে।
+2. আড়ালে চলা ছোট একটি প্রোগ্রাম, যাকে বলে **Worker**, অপেক্ষায় থাকা সারিগুলো নিয়ে পাঠায় এবং পাঠানো হয়েছে বলে চিহ্ন দেয়।
+
+ইমেইলও একইভাবে পাঠানো যায়।
+
+<!-- example -->
+### বাস্তব উদাহরণ: Worker একটি বার্তা পাঠায়
+
+```ts advanced/outbox.ts
+    const [message] = await tx
+      .select()
+      .from(outbox)
+      .where(and(isNull(outbox.sentAt), lte(outbox.tryAt, sql`now()`)))
+      .orderBy(asc(outbox.id))
+      .limit(1)
+      // A second worker skips this message and takes the next one.
+      .for("update", { skipLocked: true });
+    if (!message) return false;
+
+    const sent = await send(message).then(() => true, () => false);
+    const later = sql`now() + interval '1 minute' * ${2 ** message.attempts}`;
+    await tx
+      .update(outbox)
+      .set(sent ? { sentAt: sql`now()` } : { attempts: message.attempts + 1, tryAt: later })
+      .where(eq(outbox.id, message.id));
+    return true;
+```
+
+পাঠানো ব্যর্থ হলে বার্তাটি থেকে যায়। আবার চেষ্টা হয় এক মিনিট পর, তারপর দুই মিনিট পর, তারপর চার মিনিট পর।
+
+<!-- mistake -->
+### সাধারণ ভুল: প্রতিটি বার্তা ঠিক একবারই আসবে ভাবা
+
+কখনো বার্তা পৌঁছে যায়, কিন্তু উত্তরটি পথে হারিয়ে যায়। Worker তা জানতে পারে না, তাই বার্তাটি আবার পাঠায়। একে বলে **At-least-once Delivery**, অর্থাৎ অন্তত একবার পৌঁছানো। তাই বার্তার সঙ্গে তার `id`-ও পাঠান। যে `id`-র কাজ একবার হয়ে গেছে, প্রাপক যেন সেটি বাদ দেয়।
+
+## Workspace-এর তথ্য নামিয়ে দেওয়া
+<!-- id: exporting-a-workspace; level: advanced -->
+
+তথ্যের মালিক ক্রেতা নিজে। একটি প্রতিষ্ঠান নিজের কাছে রাখার জন্য একটি কপি চাইতে পারে, আবার চলে যাওয়ার সময় সবকিছু সঙ্গে নিতে চাইতে পারে। ইউরোপের GDPR-এর মতো আইনও মানুষকে নিজের তথ্যের কপি পাওয়ার অধিকার দেয়।
+
+আবার এখানে একটি ভুল হলেই পুরো একটি প্রতিষ্ঠানের তথ্য বাইরে চলে যায়। তাই কাজটি শুধু মালিক করতে পারেন, আর কী কী যাবে তা ঠিক করেন আপনি:
+
+| যা থাকবে | যা কখনো থাকবে না |
+|---|---|
+| সদস্যদের নাম, ইমেইল ও ভূমিকা | পাসওয়ার্ডের Hash ও লগইনের Session |
+| অপেক্ষায় থাকা আমন্ত্রণের ঠিকানা ও ভূমিকা | আমন্ত্রণের Token, এমনকি তার Hash-ও নয় |
+| প্রকল্প ও কাজ | একই মানুষদের অন্য Workspace-এর কথা |
+
+<!-- example -->
+### বাস্তব উদাহরণ: এক মুহূর্তের ছবি, একটি প্রতিষ্ঠানের তথ্য
+
+```ts advanced/export-workspace.ts
+      const people = {
+        members: await members.list(tx, workspaceId),
+        invitations: await invitations.list(tx, workspaceId),
+      };
+      // From here on, row-level security hides the rows of every other company.
+      const work = await inWorkspace(tx, workspaceId, async (scope) => ({
+        projects: await projects.list(scope),
+        tasks: await tasks.list(scope, {}),
+      }));
+      return { exportedAt: new Date(), workspace, ...people, ...work };
+    },
+    // All parts show the same moment, although other people keep working.
+    { isolationLevel: "repeatable read", accessMode: "read only" },
+```
+
+`repeatable read` থাকায় সব Query ডেটাবেসকে শুরুর মুহূর্তের অবস্থাতেই দেখে। না হলে ফাইলে এমন কাজ থাকতে পারত, যার প্রকল্পটি তালিকায় নেই।
+
+<!-- mistake -->
+### সাধারণ ভুল: সব কলাম নিয়ে পরে গোপনগুলো বাদ দেওয়া
+
+সব কলাম এনে তারপর `passwordHash` মুছে দেয়, এমন কোড আজ ঠিকই কাজ করে। আগামী মাসে কেউ গোপন আরেকটি কলাম যোগ করলে পরের ফাইলে সেটিও চলে যাবে। তার বদলে যে কলামগুলো বাইরে যেতে পারে, শুধু সেগুলোর নাম লিখুন। `invitations.service.ts` ফাইলের `PUBLIC` ঠিক এটিই করে।

@@ -23,5 +23,5 @@
     // Check only
     "noEmit": true
   },
-  "include": ["src", "tests"]
+  "include": ["src", "advanced", "tests"]
 }

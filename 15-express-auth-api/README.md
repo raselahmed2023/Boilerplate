@@ -94,7 +94,8 @@ Then read how a login works:
 | `src/db/` | Opens the database and runs the migrations |
 | `src/features/` | One folder each for logins, users, doctors and appointments |
 | `src/shared/` | Errors, logs, mail and checks that every feature uses |
-| `tests/` | 26 tests that send real requests |
+| `advanced/` | One small, working example for each advanced topic. The API itself doesn't use them |
+| `tests/` | 26 tests of the API that send real requests, and 12 for `advanced/` |
 | `CONCEPTS.md` | Every idea used here, explained |
 
 ## Try it

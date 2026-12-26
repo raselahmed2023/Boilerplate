@@ -8,6 +8,8 @@ PostgreSQL is a free and very widely used database. These concepts come from the
 **Beginner:** [Tables, Rows and Columns](#tables-rows-and-columns) · [PostgreSQL and psql](#postgresql-and-psql) · [Data Types](#data-types) · [Constraints](#constraints) · [Primary, Candidate and Foreign Keys](#primary-candidate-and-foreign-keys) · [SELECT, WHERE and ORDER BY](#select-where-and-order-by) · [NULL and COALESCE](#null-and-coalesce) · [INSERT, UPDATE and DELETE](#insert-update-and-delete) · [ER Diagrams](#er-diagrams)
 
 **Intermediate:** [Normalization](#normalization) · [Deleting Related Rows](#deleting-related-rows) · [Joins](#joins) · [GROUP BY and HAVING](#group-by-and-having) · [Dates and Time Zones](#dates-and-time-zones) · [Subqueries and WITH](#subqueries-and-with) · [Transactions and Locks](#transactions-and-locks) · [Views](#views) · [Functions and Procedures](#functions-and-procedures) · [Triggers](#triggers) · [Indexes and EXPLAIN](#indexes-and-explain) · [ALTER TABLE](#alter-table) · [Roles and Privileges](#roles-and-privileges) · [Pools and Safe Queries from Node.js](#pools-and-safe-queries-from-nodejs)
+
+**Advanced:** [Window Functions](#window-functions) · [Recursive Queries](#recursive-queries) · [JSONB](#jsonb) · [Full-Text Search](#full-text-search) · [Isolation Levels](#isolation-levels) · [Partitioning](#partitioning)
 <!-- /contents -->
 
 ## Tables, Rows and Columns
@@ -678,3 +680,219 @@ Create one pool when the program starts and use it everywhere. `searchBooks` in 
 ### Common mistake: `BEGIN` on the pool
 
 `pool.query("BEGIN")` may use one connection and the next query another, so the transaction protects nothing. Take one connection with `pool.connect()`, use it for all the steps, and call `release()` in `finally`. `transaction` in `src/db.ts` does this for you.
+
+## Window Functions
+<!-- id: window-functions; level: advanced -->
+
+`GROUP BY` turns many rows into one. A **window function** also looks at many rows, but every row stays in the result. You recognize it by `OVER (…)`, which says which rows to look at:
+
+- `OVER ()` means all rows of the result.
+- `PARTITION BY member_id` makes a separate group for each member.
+- `ORDER BY borrowed_on` puts the rows of each group in order. A sum then becomes a running total.
+
+| Function | What it gives |
+|---|---|
+| `row_number()` | 1, 2, 3, 4 |
+| `rank()` | 1, 2, 2, 4: equal rows share a place |
+| `dense_rank()` | 1, 2, 2, 3: the same, without a gap |
+| `lag(x)`, `lead(x)` | The value from the row before or after |
+
+<!-- example -->
+### Real-world example: how soon do members come back?
+
+```sql queries/11-window-functions.sql
+SELECT
+  members.name,
+  loans.borrowed_on,
+  row_number() OVER per_member AS visit,
+  loans.borrowed_on - lag(loans.borrowed_on) OVER per_member AS days_later
+FROM loans
+JOIN members ON members.id = loans.member_id
+WINDOW per_member AS (PARTITION BY loans.member_id ORDER BY loans.borrowed_on)
+ORDER BY members.name, visit;
+```
+
+Nusrat came back after 20 days each time, and Mim once after 62. The first loan of each member has no row before it, so `days_later` is `NULL` there. `WINDOW` gives the rule a name, so you write it only once.
+
+<!-- mistake -->
+### Common mistake: a window function in `WHERE`
+
+`WHERE row_number() OVER (…) = 1` gives an error, because window functions are calculated after `WHERE`. Put the query into a `WITH` and filter outside it. The last query in the file finds the latest loan of each member this way.
+
+## Recursive Queries
+<!-- id: recursive-queries; level: advanced -->
+
+The categories of a shop, the folders on a disk and the replies to a comment all form a **tree**: each row points to its parent in the same table. With normal joins, you need one join for each level, and you don't know how many levels there are.
+
+`WITH RECURSIVE` does this in two parts, with `UNION ALL` between them:
+
+1. The first part finds the rows to begin with, such as the sections at the top.
+2. The second part uses the name of the query itself. It takes the rows that were found last, and looks for their children.
+
+PostgreSQL repeats the second part until it finds no more rows.
+
+<!-- example -->
+### Real-world example: the sections of the library
+
+```sql queries/12-recursive-queries.sql
+WITH RECURSIVE tree AS (
+  SELECT id, name, 1 AS level, name AS path
+  FROM sections
+  WHERE parent_id IS NULL
+  UNION ALL
+  SELECT child.id, child.name, tree.level + 1, tree.path || ' > ' || child.name
+  FROM tree
+  JOIN sections AS child ON child.parent_id = tree.id
+)
+SELECT level, name, path
+FROM tree
+ORDER BY path;
+```
+
+For Technology, `path` is `Knowledge > Science > Technology`. Websites show such a path above a page. If you begin with one section instead of all those at the top, you get that section and everything below it.
+
+<!-- mistake -->
+### Common mistake: a circle in the data
+
+If section A is inside B, and B is inside A, the query never ends. `CYCLE id SET is_circle USING way`, written after the closing bracket, stops at a row that it has seen before and marks it. It's even better if your program refuses such a change.
+
+## JSONB
+<!-- id: jsonb; level: advanced -->
+
+Some facts exist for only a few books: an award, a translator, a list of topics. A `jsonb` column holds such facts as JSON, and you can search inside it. What every book has, such as the title, belongs in a normal column. There you get types, constraints and foreign keys.
+
+| Operator | What it does |
+|---|---|
+| `facts -> 'awards'` | Gives the value as JSON |
+| `facts ->> 'language'` | Gives the value as text |
+| `facts @> '{"language": "Bangla"}'` | Asks whether this is inside |
+| `facts ? 'awards'` | Asks whether there is such a key |
+
+A **GIN index** lists every key and every value inside the JSON, with the rows where they occur. So `@>` and `?` find their rows without reading the whole table.
+
+<!-- example -->
+### Real-world example: 100 Urdu books among 50,000
+
+```sql queries/13-jsonb.sql
+CREATE INDEX archive_facts_idx ON archive USING gin (facts);
+
+ANALYZE archive;
+
+-- A GIN index knows every key and value inside the JSON, and @> can use it.
+EXPLAIN (ANALYZE, BUFFERS OFF)
+SELECT * FROM archive WHERE facts @> '{"language": "Urdu"}';
+```
+
+The plan says `Bitmap Index Scan`: PostgreSQL goes straight to the 100 rows. The queries before this one in the file show the other operators, and how to change a single key.
+
+<!-- mistake -->
+### Common mistake: searching with `->>` and expecting the index to help
+
+`facts ->> 'language' = 'Urdu'` finds the same books, but it reads all 50,000 rows, because the GIN index doesn't know this operator. Write the condition with `@>`. If you always ask for the same key, a normal index on `(facts ->> 'language')` works too.
+
+## Full-Text Search
+<!-- id: full-text-search; level: advanced -->
+
+`ILIKE '%writing%'` compares letters, so it doesn't find "writes". **Full-text search** compares words:
+
+- A **tsvector** is a text that is ready to be searched. It holds the basic form of each word, so "writes" and "writing" both become `write`. Words such as "the" are left out.
+- A **tsquery** is the question. `websearch_to_tsquery` makes one from whatever people type. As in a search engine, quotes keep words together, and a minus excludes a word.
+- `@@` asks whether the two match.
+- `ts_rank` says how well they match, so that the best result can come first.
+
+A GIN index on the tsvector keeps the search fast in a large table.
+
+<!-- example -->
+### Real-world example: searching the summaries
+
+```sql queries/14-full-text-search.sql
+SELECT
+  title,
+  round(ts_rank(search, query)::numeric, 2) AS score,
+  ts_headline('english', body, query) AS found
+FROM summaries, websearch_to_tsquery('english', 'programming') AS query
+WHERE search @@ query
+ORDER BY score DESC, title;
+```
+
+`search` is a **generated column**: PostgreSQL fills it from the title and the text, and words in the title count more. So *The C Programming Language* comes before *The Pragmatic Programmer*, which only mentions "programs" in its text. `ts_headline` marks the words that were found.
+
+<!-- mistake -->
+### Common mistake: searching Bangla texts with `'english'`
+
+`'english'` knows only the word forms of English, and PostgreSQL has no dictionary for Bangla. Use `'simple'` for Bangla texts. It keeps every word as it is, so a search for `বই` doesn't find `বইগুলো`. If that matters to your readers, you need another tool.
+
+## Isolation Levels
+<!-- id: isolation-levels; level: advanced -->
+
+While your transaction runs, others commit their changes. The **isolation level** decides which of them you see:
+
+| Level | What your queries see |
+|---|---|
+| Read Committed (the default) | Each query sees what was committed before it began |
+| Repeatable Read | All queries see the moment of the first one |
+| Serializable | The same, and the result is as if the transactions had run one after another |
+
+This works because an `UPDATE` doesn't overwrite the row. It writes a new version, and the old one stays for those who still need it. This is called **MVCC** (multi-version concurrency control), and it's why a normal `SELECT` doesn't wait for an `UPDATE`.
+
+The two stricter levels have a price. PostgreSQL may stop your transaction with error `40001`, a **serialization failure**. Then you have to run it again.
+
+<!-- example -->
+### Real-world example: one copy has to stay
+
+```ts src/retry.ts
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await db.transaction(async (tx) => {
+        await tx.run("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE");
+        return work(tx);
+      });
+    } catch (error) {
+      const { code = "" } = error as { code?: string };
+      if (attempt === attempts || !TRY_AGAIN.includes(code)) throw error;
+```
+
+The library has two copies of a book, and one of them must always stay. Two desks each lend a different copy at the same moment, and each still sees the other copy on the shelf. No row is changed twice, so only Serializable notices the problem. It stops one desk with `40001`. That desk tries again, sees a single copy and refuses.
+
+You need two connections to watch this. `queries/15-isolation-levels.sql` shows what one connection can see: the old and the new version of a row.
+
+<!-- mistake -->
+### Common mistake: repeating only the last query
+
+After `40001`, the whole transaction is undone, and what it read before may be out of date. Begin again with the first query. Send messages only after the `COMMIT`, or a member gets the same SMS twice.
+
+## Partitioning
+<!-- id: partitioning; level: advanced -->
+
+A table with many millions of rows is hard to look after. Its indexes are huge, and deleting old rows takes hours. **Partitioning** stores one table as several smaller ones, the partitions. You still read and write the one table.
+
+`PARTITION BY RANGE` divides by periods, such as years. `LIST` divides by fixed values, such as branches, and `HASH` divides evenly.
+
+- A query with the date in `WHERE` reads only the partitions that it needs. This is called **partition pruning**.
+- Old data goes at once, with one `DROP TABLE`.
+- The primary key must contain the column that divides the table.
+
+Most tables never need this. The PostgreSQL manual suggests it for tables that are larger than the memory of the server.
+
+<!-- example -->
+### Real-world example: the visits of each year
+
+```sql queries/16-partitioning.sql
+CREATE TEMPORARY TABLE visits (
+  id         bigint NOT NULL,
+  member_id  integer NOT NULL,
+  visited_on date NOT NULL,
+  PRIMARY KEY (id, visited_on)
+) PARTITION BY RANGE (visited_on);
+
+-- The first day belongs to the partition, the last one doesn't.
+CREATE TEMPORARY TABLE visits_2024 PARTITION OF visits
+  FOR VALUES FROM ('2024-01-01') TO ('2025-01-01');
+```
+
+`visits` itself holds no rows. `INSERT INTO visits` puts each row into the right year. The tables are temporary only because this is a practice file. In a real project, leave out `TEMPORARY`.
+
+<!-- mistake -->
+### Common mistake: no partition for the next year
+
+On 1 January, every `INSERT` then fails with "no partition of relation "visits" found for row". Create the next partitions early, with a job that runs by itself. A `DEFAULT` partition catches rows that fit nowhere, but look into it often, because it should stay empty.

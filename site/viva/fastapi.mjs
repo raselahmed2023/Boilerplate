@@ -120,4 +120,54 @@ export default {
       a: ["A fixture prepares something that tests need, such as a client or a sample order. I write it once, and each test gets a fresh copy, so one test can't spoil the data of another. If the setup changes, I change it in one place only.", "পরীক্ষার জন্য যা লাগে, যেমন একটি Client বা নমুনা অর্ডার, Fixture তা প্রস্তুত করে দেয়। এটি একবার লিখলেই হয়, আর প্রতিটি পরীক্ষা নতুন করে তা পায়। তাই এক পরীক্ষা অন্যটির তথ্য নষ্ট করে না, আর প্রস্তুতি বদলাতে হলে এক জায়গায় বদলালেই চলে।"],
     },
   ],
+  lifespan: [
+    {
+      q: ["What do you prepare when the server starts, and what not?", "সার্ভার চালু হওয়ার সময় কী কী তৈরি রাখেন, আর কী রাখেন না?"],
+      a: ["I prepare things that are slow to open and that all requests can share: a pool of database connections, an HTTP client or a large file in memory. Things that belong to one request, such as a transaction, don't fit there. I also don't save important data only at shutdown, because after a crash that part never runs.", "যা খুলতে সময় লাগে এবং সব অনুরোধ ভাগ করে ব্যবহার করতে পারে, তা তৈরি রাখি: ডেটাবেসের সংযোগগুলো, HTTP Client বা মেমোরিতে রাখা বড় ফাইল। যা একটি অনুরোধের নিজস্ব, যেমন Transaction, তা সেখানে মানায় না। জরুরি তথ্যও শুধু বন্ধ হওয়ার সময় জমা রাখি না, কারণ সার্ভার হঠাৎ থেমে গেলে ওই অংশ আর চলে না।"],
+    },
+    {
+      q: ["You start the API with four processes. What does that mean for the lifespan?", "API-টি চারটি Process-এ চালালেন। Lifespan-এর বেলায় এর মানে কী?"],
+      a: ["Each process is a program of its own, so the startup runs four times and there are four clients or pools. I count that: four pools with ten connections each can open forty connections to the database. Work that must happen only once, such as changing the tables, doesn't belong there. I run it before I start the server.", "প্রতিটি Process আলাদা একটি প্রোগ্রাম, তাই চালু হওয়ার কোড চলে চারবার, আর Client বা সংযোগের ভান্ডারও হয় চারটি। এটি হিসাবে রাখি: প্রতিটিতে দশটি করে হলে ডেটাবেসে চল্লিশটি সংযোগ খুলতে পারে। যে কাজ একবারই করতে হবে, যেমন টেবিলের গঠন বদলানো, তা সেখানে রাখি না। সার্ভার চালু করার আগেই তা সেরে নিই।"],
+    },
+  ],
+  "dependencies-with-yield": [
+    {
+      q: ["What is the difference between `return` and `yield` in a dependency?", "Dependency-তে `return` ও `yield`-এর মধ্যে পার্থক্য কী?"],
+      a: ["With `return`, the dependency is finished as soon as my function has the value. With `yield`, it only pauses and goes on later, so it can close a connection or a file. I write that part in `finally`, and then it runs even if the request fails. It is the same idea as a context manager in Python.", "`return` লিখলে মানটি দেওয়ার সঙ্গে সঙ্গেই Dependency-র কাজ শেষ। `yield` লিখলে সেটি শুধু থামে এবং পরে আবার চলে, তাই সংযোগ বা ফাইল বন্ধ করতে পারে। ওই অংশ রাখি `finally`-তে, তাহলে অনুরোধ ব্যর্থ হলেও সেটি চলে। Python-এর Context Manager-ও ঠিক এভাবেই কাজ করে।"],
+    },
+    {
+      q: ["How do you keep your tests away from the real database?", "পরীক্ষার সময় আসল ডেটাবেসে যেন হাত না পড়ে, তা কীভাবে নিশ্চিত করেন?"],
+      a: ["The app gets its database through a dependency. In the tests, I put another function into `app.dependency_overrides`, for example one that returns the path of a temporary file. The rest of the code doesn't change and is really tested. Afterwards, I clear the overrides, so that the next test isn't affected.", "App তার ডেটাবেস পায় একটি Dependency থেকে। পরীক্ষায় আমি `app.dependency_overrides`-এ অন্য একটি Function বসাই, যেমন যেটি অস্থায়ী একটি ফাইলের পথ ফেরত দেয়। বাকি কোড একই থাকে, তাই সেটির সত্যিকারের পরীক্ষাই হয়। শেষে বসানো Function-গুলো মুছে দিই, যাতে পরের পরীক্ষায় তার প্রভাব না পড়ে।"],
+    },
+  ],
+  "background-tasks": [
+    {
+      q: ["How do background tasks work in FastAPI?", "FastAPI-তে Background Task কীভাবে কাজ করে?"],
+      a: ["I add a parameter with the type `BackgroundTasks` and call `add_task` with a function and its values. FastAPI sends the answer and then runs the tasks one after the other in the same process. A normal `def` function runs in a thread. If one task raises an error, the ones after it don't run, so I catch errors inside each task.", "`BackgroundTasks` Type-এর একটি Parameter যোগ করি এবং `add_task`-এ একটি Function ও তার মানগুলো দিই। FastAPI উত্তর পাঠিয়ে তারপর একই Process-এ কাজগুলো একটির পর একটি করে। সাধারণ `def` Function চলে আলাদা Thread-এ। একটি কাজে ত্রুটি হলে পরেরগুলো আর চলে না, তাই প্রতিটি কাজের ভেতরেই ত্রুটি ধরি।"],
+    },
+    {
+      q: ["When do you need a queue such as Celery?", "কখন Celery-র মতো Queue দরকার হয়?"],
+      a: ["When the work must not get lost, takes minutes or needs a second try. Background tasks live in the server's memory, so a crash deletes them. A queue stores them elsewhere, for example in Redis, and workers carry them out, even on another computer. For a short SMS that may fail now and then, a background task is enough.", "যে কাজ হারানো চলবে না, কয়েক মিনিট লাগে বা আবার চেষ্টা করতে হতে পারে, তার জন্য। Background Task থাকে সার্ভারের মেমোরিতে, তাই সার্ভার হঠাৎ বন্ধ হলে মুছে যায়। Queue সেগুলো অন্য জায়গায় রাখে, যেমন Redis-এ, আর Worker সেগুলো করে, চাইলে অন্য কম্পিউটারেও। ছোট একটি SMS মাঝেমধ্যে না গেলেও চললে Background Task-ই যথেষ্ট।"],
+    },
+  ],
+  websockets: [
+    {
+      q: ["Why use a WebSocket instead of asking the server every few seconds?", "কয়েক সেকেন্ড পরপর সার্ভারকে জিজ্ঞেস না করে WebSocket ব্যবহার করবেন কেন?"],
+      a: ["If the browser keeps asking, most answers say that nothing has changed, and a change still arrives late. With a WebSocket, the server sends the change at once. In return, it has to look after every open connection. If only the server sends something, Server-Sent Events are often enough. They use normal HTTP, and the browser connects again by itself.", "ব্রাউজার বারবার জিজ্ঞেস করলে বেশির ভাগ উত্তরই হয় \"কিছু বদলায়নি\", আবার পরিবর্তনের খবরও আসে দেরিতে। WebSocket-এ সার্ভার সঙ্গে সঙ্গেই খবরটি পাঠায়। তবে প্রতিটি খোলা সংযোগের দেখাশোনাও তাকে করতে হয়। শুধু সার্ভারই খবর পাঠালে অনেক সময় Server-Sent Events যথেষ্ট। সেটি সাধারণ HTTP-তে চলে, আর সংযোগ কেটে গেলে ব্রাউজার নিজেই আবার যুক্ত হয়।"],
+    },
+    {
+      q: ["How do you decide who may connect to a WebSocket?", "কে WebSocket-এ যুক্ত হতে পারবে, তা কীভাবে ঠিক করেন?"],
+      a: ["CORS doesn't help, because browsers let any website open a WebSocket. So I check the visitor before `accept()`. JavaScript in the browser can't add an `Authorization` header here, so I often use the login cookie and then also compare the `Origin` header with my website. If something is wrong, I raise a `WebSocketException`.", "CORS এখানে কাজে আসে না, কারণ ব্রাউজার যেকোনো ওয়েবসাইটকেই WebSocket খুলতে দেয়। তাই `accept()`-এর আগেই যাচাই করি। ব্রাউজারের JavaScript এখানে `Authorization` Header যোগ করতে পারে না। সে জন্য সাধারণত লগইনের Cookie দেখি, আর `Origin` Header আমার ওয়েবসাইটের সঙ্গে মেলে কি না তা-ও দেখি। কিছু না মিললে `WebSocketException` দিই।"],
+    },
+  ],
+  "streaming-responses": [
+    {
+      q: ["Why does a `StreamingResponse` need so little memory?", "`StreamingResponse`-এ এত কম মেমোরি লাগে কেন?"],
+      a: ["It takes a generator, and each `yield` hands over a small part of the answer. The server sends this part and can then forget it, so the memory never holds the whole file. But the data must also arrive in small pieces, for example row by row from the database. If I load everything into a list first, nothing is saved.", "এটি একটি Generator নেয়, আর প্রতিটি `yield` উত্তরের ছোট একটি অংশ দেয়। সার্ভার অংশটি পাঠিয়ে ভুলে যেতে পারে, তাই পুরো ফাইল কখনোই মেমোরিতে থাকে না। তবে তথ্যও আসতে হবে অল্প অল্প করে, যেমন ডেটাবেস থেকে এক সারি এক সারি করে। আগে সব একটি List-এ তুলে নিলে কোনো লাভ হয় না।"],
+    },
+    {
+      q: ["What do you do about errors in the middle of a stream?", "পাঠানোর মাঝপথে ত্রুটি হলে কী করেন?"],
+      a: ["The status and the headers go out before the first part, so I can't send a `500` later. The connection breaks off, and the client has half a file. That's why I check the login, the filters and the database connection first. For an important export, I would rather create the whole file with a queue and offer it for download afterwards.", "প্রথম অংশের আগেই Status ও Header চলে যায়, তাই পরে আর `500` পাঠানো যায় না। সংযোগ কেটে যায়, আর Client-এর হাতে থাকে অর্ধেক ফাইল। তাই লগইন, বাছাইয়ের মান ও ডেটাবেসের সংযোগ আগেই যাচাই করি। জরুরি রিপোর্ট হলে Queue দিয়ে আগে পুরো ফাইলটি তৈরি করি, তারপর ডাউনলোড করতে দিই।"],
+    },
+  ],
 };

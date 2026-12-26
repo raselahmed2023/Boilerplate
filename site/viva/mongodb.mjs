@@ -160,4 +160,84 @@ export default {
       ],
     },
   ],
+  "compound-indexes": [
+    {
+      q: ["What is the ESR rule?", "ESR নিয়ম কী?"],
+      a: [
+        "It is a rule for the order of the fields in a compound index: equality, sort, range. First come the fields that must have one exact value, then the ones I sort by, and last the ones with a condition such as `$gte`. In this order, MongoDB reads the entries already sorted. Otherwise it has to sort them in memory. I check it with `explain()`.",
+        "এটি Compound Index-এ Field-এর ক্রম ঠিক করার নিয়ম: Equality, Sort, Range। প্রথমে থাকে যেসব Field-এর মান হুবহু মিলতে হবে, এরপর যেগুলো ধরে সাজাই, শেষে `$gte`-এর মতো শর্তের Field। এই ক্রমে MongoDB তথ্যগুলো সাজানো অবস্থাতেই পড়ে। নইলে মেমোরিতে সাজাতে হয়। `explain()` দিয়ে তা মিলিয়ে দেখি।",
+      ],
+    },
+    {
+      q: ["What is a covered query, and is it always a good goal?", "Covered Query কী, আর সব সময় কি এটিই লক্ষ্য হওয়া উচিত?"],
+      a: [
+        "A covered query finds everything it needs in the index, so MongoDB opens no documents. That is very fast. But I don't aim for it everywhere. Every extra field makes the index larger and writing slower. I use it for a query that runs very often and needs only a few small fields, such as a list of dates and totals.",
+        "যে Query-র দরকারি সবকিছু Index-এই থাকে, সেটি Covered Query। MongoDB তখন কোনো Document খোলে না, তাই এটি খুব দ্রুত। তবে সবখানে এর পেছনে ছুটি না। প্রতিটি বাড়তি Field Index-কে বড় করে আর লেখার গতি কমায়। যে Query খুব ঘন ঘন চলে আর অল্প কয়েকটি ছোট Field চায়, যেমন তারিখ ও মোট দামের তালিকা, সেখানেই এটি কাজে লাগাই।",
+      ],
+    },
+  ],
+  "advanced-aggregation": [
+    {
+      q: ["What is the difference between `$group` and `$setWindowFields`?", "`$group` ও `$setWindowFields`-এর পার্থক্য কী?"],
+      a: [
+        "`$group` puts many documents together, and only the groups are left. `$setWindowFields` keeps every document and adds a value that depends on its neighbours, such as a running total, a rank or the average of the last seven days. I often use both: first I group the orders by day, then I add the running total to each day.",
+        "`$group` অনেক Document এক করে, শেষে থাকে শুধু দলগুলো। `$setWindowFields` প্রতিটি Document রেখে দেয় এবং আশপাশের Document দেখে একটি মান যোগ করে, যেমন এ পর্যন্ত মোট, ক্রম বা শেষ সাত দিনের গড়। প্রায়ই দুটিই লাগে: আগে দিন ধরে অর্ডারগুলো এক করি, তারপর প্রতিটি দিনে এ পর্যন্ত মোট যোগ করি।",
+      ],
+    },
+    {
+      q: ["MongoDB has `$lookup`. Why don't you store everything in separate collections, as in SQL?", "MongoDB-তে তো `$lookup` আছে। তাহলে SQL-এর মতো সবকিছু আলাদা Collection-এ রাখেন না কেন?"],
+      a: [
+        "Because `$lookup` costs time in every query, once for each document that arrives. MongoDB is at its best when data that is read together is stored together. So I embed the items in the order. I use `$lookup` for reports, or for data that changes on its own, such as the current stock. The field on the other side needs an index.",
+        "কারণ `$lookup` প্রতিটি Query-তেই সময় নেয়, আসা প্রতিটি Document-এর জন্য একবার করে। যে তথ্য একসঙ্গে পড়া হয় তা একসঙ্গে রাখলেই MongoDB সবচেয়ে ভালো চলে। তাই পণ্যগুলো অর্ডারের ভেতরেই রাখি। `$lookup` ব্যবহার করি প্রতিবেদনে, অথবা যে তথ্য আলাদাভাবে বদলায় তার জন্য, যেমন বর্তমান মজুত। অন্য পাশের Field-এ Index থাকতে হয়।",
+      ],
+    },
+  ],
+  "change-streams": [
+    {
+      q: ["What is a change stream, and what would you use it for?", "Change Stream কী, আর কী কাজে ব্যবহার করবেন?"],
+      a: [
+        "A change stream sends my program an event whenever data in a collection changes. I use it to react at once without asking the database again and again, for example to tell the owner that a product is sold out, to refresh a cache or to update a search index. It needs a replica set, because it reads the oplog.",
+        "কোনো Collection-এর তথ্য বদলালে Change Stream আমার প্রোগ্রামে একটি খবর পাঠায়। ডেটাবেসকে বারবার জিজ্ঞেস না করে সঙ্গে সঙ্গে সাড়া দিতে এটি ব্যবহার করি। যেমন পণ্য শেষ হলে মালিককে জানানো, Cache নতুন করা বা খোঁজার Index হালনাগাদ করা। এর জন্য Replica Set লাগে, কারণ এটি Oplog পড়ে।",
+      ],
+    },
+    {
+      q: ["How do you make sure that no event is lost when your program restarts?", "প্রোগ্রাম আবার চালু হলে কোনো খবর যেন হারিয়ে না যায়, তা কীভাবে নিশ্চিত করেন?"],
+      a: [
+        "Every event has a resume token. After I have handled an event, I save its token in the database. When the program starts, it passes the last token as `resumeAfter` and gets everything after it. If it stops between the work and the saving, one event comes twice, so handling it twice must do no harm. And it mustn't be off for longer than the oplog reaches back.",
+        "প্রতিটি খবরে একটি Resume Token থাকে। কাজ শেষ হলে সেটি ডেটাবেসে জমা রাখি। প্রোগ্রাম চালু হলে শেষ Token-টি `resumeAfter` হিসেবে দিই, তখন তার পরের সব খবর আসে। কাজ শেষ ও Token জমার মাঝখানে প্রোগ্রাম থামলে একটি খবর দুবার আসতে পারে, তাতে যেন ক্ষতি না হয় সেভাবে কোড লিখি। আর Oplog যত দূর পেছনের তথ্য রাখে, তার চেয়ে বেশি সময় বন্ধ থাকা চলবে না।",
+      ],
+    },
+  ],
+  "replication-and-concerns": [
+    {
+      q: ["What happens in a replica set when the primary fails?", "Replica Set-এ Primary নষ্ট হলে কী ঘটে?"],
+      a: [
+        "The other servers notice that the primary doesn't answer. If more than half of all servers are still there, they elect a new primary, usually within seconds. During that time nobody can write, but the driver tries most writes once more by itself. Changes that a majority had are kept. Changes that only the old primary had can be lost.",
+        "বাকি সার্ভারগুলো টের পায় যে Primary আর সাড়া দিচ্ছে না। অর্ধেকের বেশি সার্ভার টিকে থাকলে তারা নতুন একটি Primary বেছে নেয়, সাধারণত কয়েক সেকেন্ডেই। ওই সময় কিছু লেখা যায় না, তবে Driver বেশির ভাগ লেখা নিজেই আরেকবার চেষ্টা করে। বেশির ভাগ সার্ভারে পৌঁছানো পরিবর্তন থেকে যায়। যা শুধু পুরোনো Primary-তে ছিল, তা হারিয়ে যেতে পারে।",
+      ],
+    },
+    {
+      q: ["When would you read from a secondary, and when not?", "কখন Secondary থেকে পড়বেন, আর কখন নয়?"],
+      a: [
+        "I read from a secondary for reports and statistics, where a few seconds of delay don't matter. That takes work off the primary. I don't do it for something that the customer has just changed, such as an order or a payment, because the secondary may not have it yet. Reads inside a transaction go to the primary anyway.",
+        "প্রতিবেদন ও পরিসংখ্যান পড়ি Secondary থেকে, যেখানে কয়েক সেকেন্ড দেরিতে কিছু যায় আসে না। এতে Primary-র কাজ কমে। কিন্তু ক্রেতা এইমাত্র যা বদলেছেন, যেমন অর্ডার বা টাকা দেওয়া, তা সেখান থেকে পড়ি না, কারণ Secondary-তে সেটি তখনো না-ও পৌঁছাতে পারে। আর Transaction-এর ভেতরের পড়াগুলো এমনিতেই Primary-তে যায়।",
+      ],
+    },
+  ],
+  sharding: [
+    {
+      q: ["What is the difference between replication and sharding?", "Replication ও Sharding-এর পার্থক্য কী?"],
+      a: [
+        "Replication puts the same data on several servers, so that the database survives when one of them fails. Sharding puts different parts of the data on different servers, so that together they can hold more and do more. They belong together, because each shard is itself a replica set. Most shops need replication, and only few need sharding.",
+        "Replication একই তথ্য কয়েকটি সার্ভারে রাখে, যাতে একটি নষ্ট হলেও ডেটাবেস টিকে থাকে। Sharding তথ্যের আলাদা আলাদা অংশ আলাদা সার্ভারে রাখে, যাতে সবাই মিলে বেশি তথ্য রাখা ও বেশি কাজ করা যায়। দুটি একসঙ্গেই চলে, কারণ প্রতিটি Shard নিজেই একটি Replica Set। বেশির ভাগ দোকানের Replication লাগে, Sharding লাগে অল্প কয়েকটির।",
+      ],
+    },
+    {
+      q: ["How do you choose a shard key for orders?", "অর্ডারের জন্য Shard Key কীভাবে বাছবেন?"],
+      a: [
+        "I look for many different values, no value that dominates, and no steady growth. The date fails because it only grows, and the status because it has five values. A hashed `_id` spreads the orders evenly, but then the orders of one customer are on all shards. So I take the phone number together with `_id`, because most queries ask for the orders of one customer.",
+        "দেখি মান অনেক রকম কি না, কোনো একটি মান খুব বেশি আছে কি না, আর মান শুধু বাড়তেই থাকে কি না। তারিখ বাদ, কারণ তা কেবল বাড়ে। `status` বাদ, কারণ তার মান মাত্র পাঁচ রকম। `_id`-র Hash নিলে অর্ডারগুলো সমান ভাগ হয়, কিন্তু এক ক্রেতার অর্ডার ছড়িয়ে যায় সব Shard-এ। তাই ফোন নম্বর ও `_id` একসঙ্গে নিই, কারণ বেশির ভাগ Query এক ক্রেতার অর্ডারই খোঁজে।",
+      ],
+    },
+  ],
 };

@@ -8,6 +8,8 @@ MongoDB is a database that stores data as documents, which look a lot like JavaS
 **Beginner:** [NoSQL and the Document Model](#nosql-and-the-document-model) · [BSON vs JSON](#bson-vs-json) · [Collections and CRUD](#collections-and-crud) · [Connection Handling](#connection-handling) · [Pagination and Filtering](#pagination-and-filtering)
 
 **Intermediate:** [Embedding vs Referencing](#embedding-vs-referencing) · [Schema Validation](#schema-validation) · [Indexing and Query Performance](#indexing-and-query-performance) · [Aggregation Pipeline](#aggregation-pipeline) · [Transactions](#transactions)
+
+**Advanced:** [Compound Indexes and the ESR Rule](#compound-indexes-and-the-esr-rule) · [Advanced Aggregation](#advanced-aggregation) · [Change Streams](#change-streams) · [Replication, Write Concern and Read Concern](#replication-write-concern-and-read-concern) · [Sharding and the Shard Key](#sharding-and-the-shard-key)
 <!-- /contents -->
 
 ## NoSQL and the Document Model
@@ -318,3 +320,202 @@ If the second product is sold out, the stock of the first goes back to what it w
 ### Common mistake: forgetting `session` in one query
 
 A query without `{ session }` runs outside the transaction, so it stays saved even when everything else is undone. Pass `session` to every query inside.
+
+## Compound Indexes and the ESR Rule
+<!-- id: compound-indexes; level: advanced -->
+
+In an index with several fields, the order decides how much it helps. The **ESR rule** gives a good order:
+
+1. **Equality**: fields that must have one exact value, such as `status`
+2. **Sort**: the fields that you sort by
+3. **Range**: fields with a condition such as `$gte` or `$lt`
+
+MongoDB then finds the entries in the right order. With the range before the sort, it has to collect all matches and sort them in memory.
+
+If the index holds every field that the query needs, MongoDB doesn't open the documents at all. This is a **covered query**. Leave `_id` out of the result, because it usually isn't in the index.
+
+`explain()` shows both: a `SORT` stage means sorting in memory, and `totalDocsExamined: 0` means covered.
+
+<!-- example -->
+### Real-world example: large orders, newest first
+
+```js advanced/compound-indexes.js
+// Equality (status), then sort (createdAt), then range (total).
+export const LARGE_ORDERS_INDEX = { status: 1, createdAt: -1, total: 1 };
+
+export function largeOrders(status, minimum) {
+  return Order.find({ status, total: { $gte: minimum } })
+    .sort({ createdAt: -1 })
+    .select({ _id: 0, createdAt: 1, total: 1 })
+    .lean();
+}
+```
+
+In a test with 1,000 orders, 42 match. With the index `{ status: 1, createdAt: -1 }`, MongoDB reads 200 documents to find them, because it can't see the total. With the new index, it reads none.
+
+<!-- mistake -->
+### Common mistake: one index for each field
+
+MongoDB normally uses one index for a query. Three separate indexes on `status`, `createdAt` and `total` don't work like one compound index, and each of them slows down writing. Build one index that fits the whole query.
+
+## Advanced Aggregation
+<!-- id: advanced-aggregation; level: advanced -->
+
+Three more stages answer larger questions:
+
+| Stage | What it does |
+|---|---|
+| `$lookup` | Adds the matching documents of another collection, like a `JOIN` |
+| `$facet` | Gives the same documents to several pipelines, one for each answer |
+| `$setWindowFields` | Works out a value from a document and its neighbours, such as a running total |
+
+`$group` makes one document out of many. `$setWindowFields` keeps every document and adds a field to it. The `window` says which documents count: `["unbounded", "current"]` means from the first one to this one.
+
+`$lookup` always gives you a list, even if there is only one match.
+
+<!-- example -->
+### Real-world example: a sales report with two answers
+
+```js advanced/sales-report.js
+const byDay = [
+  { $group: { _id: day, revenue: { $sum: "$total" } } },
+  {
+    $setWindowFields: {
+      sortBy: { _id: 1 },
+      output: { soFar: { $sum: "$revenue", window: { documents: ["unbounded", "current"] } } },
+    },
+  },
+];
+
+const byProduct = [
+  { $unwind: "$items" },
+  { $group: { _id: "$items.product", sold: { $sum: "$items.quantity" } } },
+  { $lookup: { from: "products", localField: "_id", foreignField: "_id", as: "product" } },
+  { $project: { sold: 1, left: { $first: "$product.stock" } } },
+  { $sort: { sold: -1, _id: 1 } },
+];
+```
+
+If the shop earns ৳960 on the first day and ৳2,020 on the next, `soFar` is 960 and then 2,980. `byProduct` puts the number sold next to the stock that is left. The stage `{ $facet: { byDay, byProduct } }` runs both on the same orders and returns one document with two lists.
+
+<!-- mistake -->
+### Common mistake: `$lookup` without an index
+
+For each document, MongoDB searches the other collection by `foreignField`. Without an index on that field, it may read the whole collection every time. Use `_id` or a field with an index, and put `$lookup` after `$group` or `$limit`, so that there is less to look up.
+
+## Change Streams
+<!-- id: change-streams; level: advanced -->
+
+A **change stream** tells your program about changes when they happen. It doesn't have to ask the database again every few seconds. `Product.watch()` opens one, and a pipeline lets only the changes through that you want.
+
+- It needs a replica set, because it reads the **oplog**. This is the list of changes that the servers of a replica set copy from each other.
+- It reports a change only after most of the servers have it.
+- Each event has an `_id`, the **resume token**. Save it. After a restart, `resumeAfter` continues behind that event, so you also get what happened in between, as long as the oplog still holds it.
+
+<!-- example -->
+### Real-world example: a message when a product is sold out
+
+```js advanced/change-streams.js
+const soldOut = [{ $match: { operationType: "update", "updateDescription.updatedFields.stock": 0 } }];
+
+// Pass the last saved token to continue where the program stopped.
+export function watchSoldOut(notify, token) {
+  const stream = Product.watch(soldOut, {
+    fullDocument: "updateLookup",
+    ...(token && { resumeAfter: token }),
+  });
+  stream.on("change", (change) => notify(change.fullDocument, change._id));
+  return stream;
+}
+```
+
+Only updates that set the stock to 0 get through. An event normally holds only the changed fields. `updateLookup` adds the whole product, as it is at that moment. `notify` sends the message and then saves the token.
+
+<!-- mistake -->
+### Common mistake: several servers that all react
+
+Every open change stream gets every event. If your app runs on three servers, the owner gets three messages for one product. Let one separate program listen, or write down in the database which events are already done.
+
+## Replication, Write Concern and Read Concern
+<!-- id: replication-and-concerns; level: advanced -->
+
+In a **replica set**, one server accepts all writes, the **primary**. The others, the **secondaries**, copy them a moment later. If the primary fails, the others elect a new one, usually within seconds.
+
+Three settings decide how safe and how fresh your data is:
+
+| Setting | Question | Default |
+|---|---|---|
+| **Write concern** | How many servers must have a change before it counts as saved? | `majority`, more than half |
+| **Read concern** | May I see a change that could still be lost? | `local`: yes |
+| **Read preference** | Which server answers? | `primary` |
+
+A change that only the primary has can disappear when it fails. A change that most servers have stays.
+
+<!-- example -->
+### Real-world example: safe orders and light reports
+
+```js advanced/concerns.js
+// Waits until enough servers have the change. "majority" survives the loss of the primary.
+export async function shipOrder(id, servers = "majority") {
+  const { modifiedCount } = await Order.updateOne(
+    { _id: id, status: "packed" },
+    { $set: { status: "shipped" } },
+    { writeConcern: { w: servers, wtimeoutMS: 2000 } },
+  );
+  return modifiedCount === 1;
+}
+
+// A report may be a moment behind, so a secondary can do the work.
+export function shippedOrders() {
+  return Order.find({ status: "shipped" })
+    .read("secondaryPreferred")
+    .readConcern("majority")
+    .lean();
+}
+```
+
+The test stops the primary after `shipOrder`. The new primary still has the order as `shipped`. The report reads from a secondary, so it takes work off the primary.
+
+<!-- mistake -->
+### Common mistake: treating a timeout as "not saved"
+
+`wtimeoutMS` limits only the waiting. When the time is over, you get a `MongoWriteConcernError`, but the change stays on the primary, and the other servers usually get it later. Load the order again before you repeat anything.
+
+## Sharding and the Shard Key
+<!-- id: sharding; level: advanced -->
+
+**Sharding** spreads one collection over several replica sets, the **shards**. You need it only when one server can't hold the data or do the work any more. Your app talks to a router, `mongos`, which passes each query on.
+
+The **shard key** is the field, or the fields, that decide where a document goes. A good key:
+
+- has many different values
+- has no value that a large part of the documents share
+- doesn't grow all the time
+- appears in your most common queries, so that `mongos` has to ask only one shard
+
+<!-- example -->
+### Real-world example: judging a key before you need it
+
+```js advanced/shard-key.js
+export async function judgeShardKey(key) {
+  const { db } = mongoose.connection;
+  const { keyCharacteristics: found } = await db.admin().command({
+    analyzeShardKey: `${db.databaseName}.${Order.collection.name}`,
+    key,
+    keyCharacteristics: true,
+    readWriteDistribution: false,
+  });
+  return {
+    values: found.numDistinctValues,
+    largestGroup: found.mostCommonValues[0].frequency,
+    growth: found.monotonicity.type,
+  };
+}
+```
+
+The command exists since MongoDB 7.0 and needs an index that begins with the key. For 1,000 test orders, `status` has only 5 values, and 200 orders share each of them. `{ "customer.phone": 1, _id: 1 }` has 1,000 values and doesn't grow. It also keeps the orders of one customer together. On a sharded cluster, this command then uses the key: `sh.shardCollection("shop.orders", { "customer.phone": 1, _id: 1 })`.
+
+<!-- mistake -->
+### Common mistake: a date as the shard key
+
+`createdAt` has many values, so it looks like a good key. But every new order has the latest date, so all of them go to the same shard, and the others have nothing to do. An `ObjectId` grows in the same way. Since MongoDB 5.0 you can change a key with `reshardCollection`, but this copies the whole collection.

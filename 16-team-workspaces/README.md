@@ -161,7 +161,8 @@ erDiagram
 | `src/app.ts`, `src/server.ts` | Put the parts together and start the server |
 | `src/demo.ts` | The story |
 | `drizzle/` | Migrations. The second one adds row-level security |
-| `tests/` | 22 tests that send real requests |
+| `advanced/` | The code of the advanced lessons: plan limits, fair use, audit log, outbox and export. The API doesn't use it |
+| `tests/` | 31 tests with a real API and database |
 | `CONCEPTS.md` | Every idea used here, explained |
 
 ## Try it

@@ -80,6 +80,7 @@ Follow one new order, `POST /api/orders`, through the code:
 | `src/middlewares/` | Logging, API key, validation and errors |
 | `src/utils/` | Error types, validators and the async wrapper |
 | `src/data/products.js` | The products |
+| `advanced/` | One small, working example for each advanced topic. The API itself doesn't use them |
 | `tests/` | Tests that send real requests |
 | `CONCEPTS.md` | Every Express concept used here, explained |
 

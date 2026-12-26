@@ -8,6 +8,8 @@ Almost every product has accounts, and mistakes there are expensive. These conce
 **Beginner:** [Folders and Layers](#folders-and-layers) · [Checking Requests with Zod](#checking-requests-with-zod) · [One Shape for Every Answer](#one-shape-for-every-answer) · [Authentication vs Authorization](#authentication-vs-authorization) · [Storing Passwords](#storing-passwords) · [Registration and Login](#registration-and-login) · [API Documentation](#api-documentation)
 
 **Intermediate:** [JSON Web Tokens (JWT)](#json-web-tokens-jwt) · [Where to Keep Tokens](#where-to-keep-tokens) · [Protected Routes](#protected-routes) · [Roles](#roles) · [Whose Data Is It?](#whose-data-is-it) · [Refresh Token Rotation](#refresh-token-rotation) · [Logging Out and Blocking](#logging-out-and-blocking) · [A Forgotten Password](#a-forgotten-password) · [Rate Limits and Security Headers](#rate-limits-and-security-headers) · [SOLID and Dependency Injection](#solid-and-dependency-injection) · [Two Requests at Once](#two-requests-at-once) · [Logs, Health and a Clean Stop](#logs-health-and-a-clean-stop) · [Testing Logins](#testing-logins)
+
+**Advanced:** [Login with Another Service (OAuth)](#login-with-another-service-oauth) · [Two-Factor Codes](#two-factor-codes) · [CSRF and XSS](#csrf-and-xss) · [Changing the Signing Key](#changing-the-signing-key) · [Who Has an Account?](#who-has-an-account)
 <!-- /contents -->
 
 ## Folders and Layers
@@ -544,3 +546,199 @@ The tests start the whole API on a free port and send real requests. The databas
 ### Common mistake: a test that can't fail
 
 A test that checks for `401` also passes if the route is broken for everybody. Always test the good case too. Then remove the protection for a moment, and see whether the test notices.
+
+## Login with Another Service (OAuth)
+<!-- id: oauth-and-pkce; level: advanced -->
+
+With "Log in with Google", you never see the patient's Google password. **OAuth 2.0** describes how one service gives another limited access. **OpenID Connect** adds who the person is.
+
+1. Your website sends the browser to Google, where the patient logs in.
+2. Google sends the browser back with a short-lived **code**.
+3. Your server exchanges it for a token and asks who the person is.
+
+Two random values protect this way:
+
+- **`state`** comes back with the code and shows that this browser started the login. Otherwise, a link from a stranger could log you in to their account.
+- **PKCE** ties the code to your server. First you send only the hash of a secret, and at the exchange the secret itself. A stolen code is worthless without it.
+
+<!-- example -->
+### Real-world example: the first step
+
+```ts advanced/oauth-and-pkce.ts
+export function startLogin(provider: Provider) {
+  const attempt = { state: createRandom(), verifier: createRandom() };
+  const query = new URLSearchParams({
+    response_type: "code",
+    client_id: provider.clientId,
+    redirect_uri: provider.callbackUrl,
+    scope: "openid email",
+    state: attempt.state,
+    code_challenge: toChallenge(attempt.verifier),
+    code_challenge_method: "S256",
+  });
+  return { url: `${provider.authorizeUrl}?${query}`, attempt };
+}
+```
+
+`attempt` waits in an `HttpOnly` cookie until the browser comes back. This cookie needs `sameSite: "lax"`. With `strict`, the browser would leave it out when it returns from another website. The next step, `finishLogin`, is in the same file.
+
+<!-- mistake -->
+### Common mistake: finding the account by its email address
+
+This API doesn't check at registration whether an address is really yours. So a stranger can register with it and choose a password. If you log in with Google later and the program connects the two by the address, the stranger is in your account. Save `sub`, the fixed id that Google gives each person, and connect an existing account only after its owner has logged in to it.
+
+## Two-Factor Codes
+<!-- id: two-factor-codes; level: advanced -->
+
+A stolen password alone shouldn't open an account. The **second factor** is something that the person has, such as a phone.
+
+An authenticator app and your server share a secret, which the app reads from a QR code once. From this secret and the time, both calculate the same six digits, and new ones every 30 seconds. This is called **TOTP**. The phone needs no internet for it.
+
+The server has to follow some rules:
+
+- Accept the code before and the one after too, because clocks differ a little.
+- Accept each code only once.
+- Limit the attempts, because there are only a million codes.
+- Encrypt the secret. A hash isn't possible, because the server has to calculate with it.
+
+<!-- example -->
+### Real-world example: a code that works once
+
+```ts advanced/two-factor-codes.ts
+  // The clock of a phone may be a little wrong, so the step before and the step after count too.
+  const current = Math.floor(now / 1000 / STEP_SECONDS);
+  const step = [current - 1, current, current + 1].find((each) => sameSecret(codeFor(row.secret, each), code));
+  if (step === undefined) return false;
+
+  // Works only if the step is newer than the last one, so nobody can use the same code again.
+  const used = await db.query(
+    "UPDATE two_factor SET last_step = $2 WHERE user_id = $1 AND last_step < $2 RETURNING user_id",
+    [userId, step],
+  );
+  return used.length === 1;
+```
+
+A step is a number that goes up by one every 30 seconds. The database saves it only if it's newer than the last one. So even if the same code arrives five times at the same moment, only one login works. `codeFor` calculates the digits, and a test compares them with the examples from the standard, RFC 6238.
+
+<!-- mistake -->
+### Common mistake: giving out the token before the code
+
+After the right password, the API already sends the access token, and only the website asks for the code. Anybody who calls the API directly skips the second step. After the password, send nothing but a short-lived token that is only good for entering the code.
+
+## CSRF and XSS
+<!-- id: csrf-and-xss; level: advanced -->
+
+The names look alike, but these are two different attacks:
+
+| | CSRF | XSS |
+|---|---|---|
+| What happens | Another website sends a request in your name | A foreign script runs inside your page |
+| In danger | Cookies, because the browser sends them by itself | Tokens in JavaScript, because the script can read them |
+| Protection | `SameSite`, and a header or a token | Escaping, `HttpOnly` and a CSP |
+
+[`SameSite`](#where-to-keep-tokens) treats all subdomains as one website, so a hacked `blog.clinic.example` could still attack. That's why you also ask for something that only your page can send: a header of your own, or a **CSRF token**, a random value that your server gave to the page.
+
+**Escaping** turns signs such as `<` into harmless text. A **Content-Security-Policy** (CSP) is the second wall: it tells the browser which scripts may run. `helmet()` already sends a simple one.
+
+<!-- example -->
+### Real-world example: one protection for each attack
+
+```ts advanced/csrf-and-xss.ts
+// Stands in front of every route that trusts a cookie.
+export const ownWebsiteOnly: RequestHandler = (req, res, next) => {
+  // A form on another website can't add this header, and a script there needs the permission of CORS first.
+  if (!READING.includes(req.method) && req.get("X-Clinic-Website") !== "1") {
+    throw forbidden("This request did not come from our website.");
+  }
+  next();
+};
+
+// Allows only scripts that carry this secret word. It is new for every answer, so nobody can write it in advance.
+export const onlyOurScripts: RequestHandler = (req, res, next) => {
+  const nonce = randomBytes(16).toString("base64");
+  res.locals["nonce"] = nonce;
+  res.set("Content-Security-Policy", `default-src 'self'; script-src 'nonce-${nonce}'; object-src 'none'; base-uri 'none'`);
+  next();
+};
+```
+
+A form can't add headers, and a script on another website needs the permission of CORS, which only our website has. The **nonce** is a random word. If a patient hides a script in a text, it doesn't have this word, and the browser doesn't run it.
+
+<!-- mistake -->
+### Common mistake: a CSRF token against XSS
+
+A script inside your own page can do everything that the page can. It reads the CSRF token and adds every header, so XSS breaks this protection too. Keep foreign scripts out first: show texts from people with `textContent`, and never with `innerHTML`.
+
+## Changing the Signing Key
+<!-- id: signing-key-rotation; level: advanced -->
+
+This API signs and checks its tokens with one `JWT_SECRET`. That is fine for a single program. But if a second one, such as a report service, should check tokens, it needs the secret too, and could then make tokens itself.
+
+An **asymmetric** algorithm such as `ES256` has two keys. The **private key** signs, and the **public key** can only check. All public keys stand in a list that everybody may read, the **JWKS**. Its usual address is `/.well-known/jwks.json`.
+
+Each key has an id. The token names it as `kid` in its header, so the reader knows which key to take. This lets you replace keys regularly without logging anybody out.
+
+<!-- example -->
+### Real-world example: three keys in turn
+
+```ts advanced/signing-key-rotation.ts
+  // The next key is public before it signs anything, and the last one stays until its tokens have expired.
+  let next = createKey();
+  let current = createKey();
+  let previous: typeof current | undefined;
+
+  return {
+    // Run this once a month, for example. Tokens and copies of the list must be younger than that.
+    rotate() {
+      [previous, current, next] = [current, next, createKey()];
+    },
+    sign: (userId: string) =>
+      jwt.sign({}, current.privateKey, {
+        algorithm: ALGORITHM,
+        keyid: current.id,
+        subject: userId,
+        issuer: ISSUER,
+        expiresIn: "15m",
+      }),
+```
+
+The public list contains all three keys. A program that loaded it yesterday already knows tomorrow's key. A token from before the change stays valid, because its key is still in the list. In a real project, all your servers must share the private keys, so keep them in a safe store for secrets and not only in memory.
+
+<!-- mistake -->
+### Common mistake: deleting the old key at once
+
+If you replace a key and delete the old one on the same day, all tokens that are still running stop working, and every request gets `401`. Leave the old public key in the list until its last token has expired. Only a stolen key must go at once.
+
+## Who Has an Account?
+<!-- id: account-enumeration; level: advanced -->
+
+For a clinic, it's already private that somebody is a patient. If a stranger can find out which addresses have an account, that is **account enumeration**. An attacker also learns where it's worth guessing passwords.
+
+An API can give it away in three ways:
+
+- **The text**: "We don't know this address"
+- **The status code**: `409` for one address, `201` for another
+- **The time**: a known address takes longer, because only then a slow hash is compared
+
+In this project, [login](#registration-and-login) and [forgotten passwords](#a-forgotten-password) already give one answer for both cases. Registration doesn't yet. This version closes the gap.
+
+<!-- example -->
+### Real-world example: a registration that keeps quiet
+
+```ts advanced/account-enumeration.ts
+    const { name, email } = parse(quietRegisterBody, req.body);
+    res.status(202).json({ data: { message: "Check your mail to go on." } });
+
+    // Nobody knows this password. If the address is taken, `add` changes nothing.
+    const passwordHash = await passwords.hash(createSecret());
+    await users.add(db, { name, email, passwordHash });
+    // New or not, the owner of the address gets a link to choose a password.
+    await auth.forgotPassword(email);
+```
+
+The answer leaves before the program looks into the database, so neither the text nor the time can depend on the result. The link in the mail also proves that the address belongs to the person. Put `limitAll` in front of this route, because every request sends a mail.
+
+<!-- mistake -->
+### Common mistake: comparing secrets with `===`
+
+`===` can stop at the first wrong character, so the time tells how much of a secret was right. `timingSafeEqual` from `node:crypto` always takes the same time. It throws an error if the two lengths differ. That's why `sameSecret` in the same file compares two hashes.

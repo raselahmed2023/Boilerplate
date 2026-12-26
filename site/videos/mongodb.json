@@ -5,8 +5,13 @@
   "connection-handling": {"id":"s0anSjEeua8","title":"MERN Stack Tutorial #4 - MongoDB Atlas & Mongoose","channel":"Net Ninja"},
   "pagination-filtering": {"id":"GCWjuAEcW6M","title":"How to Implement Mongoose Pagination with Expressjs API","channel":"Michael Kitas"},
   "embedding-vs-referencing": {"id":"QAqK-R9HUhc","title":"MongoDB Schema Design Best Practices","channel":"MongoDB"},
-  "schema-validation": {"id":"DZBGEVgL2eE","title":"Mongoose Crash Course - Beginner Through Advanced","channel":"Web Dev Simplified"},
+  "schema-validation": {"id":"8ID7sPJVmv0","title":"#88 Data Validators: Built-in validators | Using MongoDB with Express | A Complete NODE JS Course","channel":"procademy"},
   "indexing-performance": {"id":"Kzgm44qVt3c","title":"Optimize MongoDB Queries with Indexes | Explain Plan, COLLSCAN, IXSCAN","channel":"VisuaLeaf"},
   "aggregation-pipeline": {"id":"1XCo3Bd69KQ","title":"MongoDB Aggregation Pipelines Tutorial","channel":"Evan Gudmestad"},
-  "transactions": {"id":"unBUa29HJmw","title":"How to Do Database Transactions With Mongoose","channel":"Coding in Flow"}
+  "transactions": {"id":"bdS03tgD2QQ","title":"MongoDB & Node.js: Create an ACID Transaction (Part 3 of 4)","channel":"MongoDB"},
+  "compound-indexes": {"id":"2i415AGT1cs","title":"49. Create Compound Index and apply it for the multiple fields in the document - MongoDB","channel":"Leela Web Dev"},
+  "advanced-aggregation": {"id":"_U1x97FNhYw","title":"MongoDB Joins Made Easy: How to Use $lookup and $unwind","channel":"ProgrammingKnowledge"},
+  "change-streams": {"id":"9LA7_CSyZb8","title":"MongoDB & Node.js: Change Streams & Triggers (Part 4 of 4)","channel":"MongoDB"},
+  "replication-and-concerns": {"id":"uXdxhf5QiaU","title":"MongoDB Whiteboard: Write Concerns 101","channel":"Colin Talks Tech"},
+  "sharding": {"id":"NjvyFmuuRM4","title":"Chalk Talk: How to Choose the Perfect Shard Key (MongoDB World 2022)","channel":"MongoDB"}
 }

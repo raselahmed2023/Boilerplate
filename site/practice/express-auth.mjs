@@ -339,4 +339,89 @@ export default {
       why: ["For example a changed token, a link used twice, or a stranger's appointment.", "যেমন বদলে দেওয়া Token, দুবার ব্যবহার করা লিংক বা অন্য রোগীর তথ্য।"],
     },
   ],
+  "oauth-and-pkce": [
+    {
+      q: ["What does the random `state` protect you from?", "এলোমেলো `state` আপনাকে কী থেকে বাঁচায়?"],
+      a: [["From a login that a stranger started", "অন্য কারও শুরু করা লগইন থেকে"], ["From a weak password at the other service", "অন্য সেবার দুর্বল পাসওয়ার্ড থেকে"], ["From a token that has expired", "মেয়াদ ফুরানো Token থেকে"]],
+      why: ["If `state` doesn't match the one in the browser's cookie, this browser didn't start the login.", "ব্রাউজারের Cookie-তে রাখা মানের সঙ্গে `state` না মিললে বুঝতে হবে লগইনটি এই ব্রাউজার শুরু করেনি।"],
+    },
+    {
+      q: ["Somebody steals the code on its way back to your website. Why can't they use it, thanks to PKCE?", "ওয়েবসাইটে ফেরার পথে কেউ Code-টি চুরি করলেন। PKCE থাকায় তিনি সেটি ব্যবহার করতে পারেন না কেন?"],
+      a: [["They don't have the secret", "তাঁর কাছে গোপন মানটি নেই"], ["The code is encrypted with the password", "Code-টি পাসওয়ার্ড দিয়ে Encrypt করা"], ["The code works only on one phone", "Code-টি শুধু একটি ফোনেই কাজ করে"]],
+      why: ["The address held only the hash. The secret itself goes straight from your server to the other service.", "ঠিকানায় ছিল শুধু Hash। গোপন মানটি আপনার সার্ভার থেকে সরাসরি অন্য সেবার কাছে যায়।"],
+    },
+    {
+      q: ["Google sends `{ \"sub\": \"1096…\", \"email\": \"nusrat@example.com\" }`. By which value do you find the account later?", "Google পাঠাল `{ \"sub\": \"1096…\", \"email\": \"nusrat@example.com\" }`। পরে কোন মান দিয়ে অ্যাকাউন্টটি খুঁজবেন?"],
+      a: ["`sub`", "`email`", ["The name before the `@`", "`@`-এর আগের নাম"]],
+      why: ["`sub` stays the same for each person. An address can change, or belong to an account that a stranger made.", "প্রত্যেকের `sub` সব সময় একই থাকে। ঠিকানা বদলাতে পারে, আবার অচেনা কারও তৈরি অ্যাকাউন্টেও থাকতে পারে।"],
+    },
+  ],
+  "two-factor-codes": [
+    {
+      q: ["The phone is offline. Why does the authenticator app still show the right code?", "ফোনে ইন্টারনেট নেই। তবু Authenticator App ঠিক কোড দেখায় কেন?"],
+      a: [["It needs only the secret and the time", "তার লাগে শুধু গোপন মান আর সময়"], ["It has stored the codes for a whole year", "সে পুরো বছরের কোড জমিয়ে রেখেছে"], ["It gets the code in a text message", "সে কোডটি SMS-এ পায়"]],
+      why: ["The app and the server calculate the same code, each for itself.", "App ও সার্ভার আলাদা আলাদাভাবে একই কোড হিসাব করে।"],
+    },
+    {
+      q: ["Why does the server save the step of the last code?", "সার্ভার শেষ কোডের `step` জমা রাখে কেন?"],
+      a: [["So that the code works only once", "যাতে কোডটি একবারই কাজ করে"], ["So that it can send the code by mail", "যাতে কোডটি ইমেইলে পাঠাতে পারে"], ["So that the phone can set its clock", "যাতে ফোন তার ঘড়ি ঠিক করতে পারে"]],
+      why: ["Without it, somebody who watched you type could use the same code for some seconds more.", "এটি না থাকলে কোড লেখার সময় যিনি দেখে ফেলেছেন, তিনি আরও কিছু সেকেন্ড সেটি ব্যবহার করতে পারতেন।"],
+    },
+    {
+      q: ["After the right password, an API answers `{ \"accessToken\": \"…\", \"needsCode\": true }`. What is wrong?", "পাসওয়ার্ড ঠিক হওয়ার পর API উত্তর দিল `{ \"accessToken\": \"…\", \"needsCode\": true }`। ভুল কোথায়?"],
+      a: [["The token comes before the code", "কোডের আগেই Token দেওয়া হয়েছে"], ["The word `needsCode` is a secret", "`needsCode` কথাটি গোপন রাখার কথা"], ["The password must be asked twice", "পাসওয়ার্ড দুবার চাওয়ার কথা"]],
+      why: ["Whoever calls the API directly takes the token and never enters a code.", "যিনি সরাসরি API-তে অনুরোধ পাঠান, তিনি Token নিয়ে নেন, কোড আর দেন না।"],
+    },
+  ],
+  "csrf-and-xss": [
+    {
+      q: ["Your token is in a JavaScript variable and goes out in the `Authorization` header. Which attack can steal it?", "আপনার Token আছে JavaScript-এর একটি Variable-এ, আর যায় `Authorization` Header-এ। কোন আক্রমণ সেটি চুরি করতে পারে?"],
+      a: ["XSS", "CSRF", ["Both of them", "দুটিই"]],
+      why: ["Another website can't make the browser add this header. A script inside your page can read the variable.", "অন্য ওয়েবসাইট ব্রাউজারকে দিয়ে এই Header যোগ করাতে পারে না। কিন্তু পৃষ্ঠার ভেতরের Script Variable-টি পড়তে পারে।"],
+    },
+    {
+      q: ["The API refuses every `POST` without the header `X-Clinic-Website`. Why does that stop a form on another website?", "`X-Clinic-Website` Header ছাড়া কোনো `POST` এলে API ফিরিয়ে দেয়। এতে অন্য ওয়েবসাইটের ফর্ম আটকায় কেন?"],
+      a: [["A form can't add headers", "ফর্ম Header যোগ করতে পারে না"], ["A form can't send `POST`", "ফর্ম `POST` পাঠাতে পারে না"], ["The header is a secret password", "Header-টি একটি গোপন পাসওয়ার্ড"]],
+      why: ["The value needs no secret. Only a script can add the header, and on another website it needs the permission of CORS.", "মানটি গোপন হওয়ার দরকার নেই। Header যোগ করতে পারে শুধু Script, আর অন্য ওয়েবসাইট থেকে তার লাগে CORS-এর অনুমতি।"],
+    },
+    {
+      q: ["A patient writes `<script>…</script>` as the reason for a visit. What does the browser do under `script-src 'nonce-R4nd0m'`?", "রোগী সমস্যার ঘরে লিখলেন `<script>…</script>`। `script-src 'nonce-R4nd0m'` থাকলে ব্রাউজার কী করবে?"],
+      a: [["It doesn't run the script", "Script-টি চালাবে না"], ["It runs the script only once", "Script-টি একবারই চালাবে"], ["It closes the whole page", "পুরো পৃষ্ঠাটি বন্ধ করে দেবে"]],
+      why: ["The script doesn't carry the nonce of this answer. Escape the text as well, so that it never becomes a script.", "Script-টিতে এই উত্তরের Nonce নেই। লেখাটি Escape-ও করুন, যাতে তা কখনো Script হয়ে না ওঠে।"],
+    },
+  ],
+  "signing-key-rotation": [
+    {
+      q: ["A report service has to check your tokens. What do you give it?", "প্রতিবেদন তৈরির একটি প্রোগ্রাম আপনার Token যাচাই করবে। তাকে কী দেবেন?"],
+      a: [["The list of public keys", "Public Key-এর তালিকা"], ["The current private key", "এখনকার Private Key"], ["The `JWT_SECRET` of the API", "API-এর গোপন `JWT_SECRET`"]],
+      why: ["With the other two, it could also make tokens, for example one for an admin.", "বাকি দুটি দিয়ে সে নিজেও Token বানাতে পারত, যেমন একজন অ্যাডমিনের নামে।"],
+    },
+    {
+      q: ["The header of a token says `{ \"alg\": \"ES256\", \"kid\": \"k7\" }`. What is `kid` for?", "একটি Token-এর Header-এ আছে `{ \"alg\": \"ES256\", \"kid\": \"k7\" }`। `kid` কী কাজে লাগে?"],
+      a: [["It names the key to check with", "যাচাইয়ের Key কোনটি, তা জানায়"], ["It names the user of the token", "Token-টি কোন ব্যবহারকারীর, তা জানায়"], ["It contains the key itself", "এর ভেতরে Key-টিই থাকে"]],
+      why: ["The list holds several keys. The program takes the one with this id, and only from its own list.", "তালিকায় কয়েকটি Key থাকে। প্রোগ্রাম এই পরিচয়ের Key-টি নেয়, আর নেয় শুধু নিজের তালিকা থেকেই।"],
+    },
+    {
+      q: ["You changed the signing key at noon, and since then everybody gets `401`. What probably happened?", "দুপুরে স্বাক্ষরের Key বদলালেন, তারপর থেকে সবাই `401` পাচ্ছেন। সম্ভবত কী হয়েছে?"],
+      a: [["The old key was deleted at once", "পুরোনো Key সঙ্গে সঙ্গে মুছে ফেলা হয়েছে"], ["The new key was published too early", "নতুন Key আগেভাগে তালিকায় দেওয়া হয়েছে"], ["The list contains more than one key", "তালিকায় একাধিক Key আছে"]],
+      why: ["Tokens signed in the morning still need the old public key, until they expire.", "সকালে স্বাক্ষর করা Token-এর মেয়াদ থাকা পর্যন্ত পুরোনো Public Key লাগে।"],
+    },
+  ],
+  "account-enumeration": [
+    {
+      q: ["Both answers say \"The email address or the password is wrong\". One takes 5 ms and the other 250 ms. What does a stranger learn?", "দুটি উত্তরেই লেখা \"The email address or the password is wrong\"। একটি আসে ৫ ms-এ, অন্যটি ২৫০ ms-এ। অচেনা কেউ এতে কী জানতে পারেন?"],
+      a: [["Which address has an account", "কোন ঠিকানার অ্যাকাউন্ট আছে"], ["How long the password is", "পাসওয়ার্ডটি কত লম্বা"], ["Nothing, the texts are the same", "কিছুই না, দুটি লেখা তো একই"]],
+      why: ["Only for a real account was the slow hash compared. Do the same work in both cases.", "ধীর Hash মেলানো হয়েছে শুধু সত্যিকারের অ্যাকাউন্টের বেলায়। দুই ক্ষেত্রেই একই কাজ করুন।"],
+    },
+    {
+      q: ["Why does `quietRegister` answer before it looks into the database?", "`quietRegister` ডেটাবেস দেখার আগেই উত্তর দেয় কেন?"],
+      a: [["Then it can't depend on the result", "তাহলে তা ফলাফলের ওপর নির্ভর করে না"], ["Then the database can't be attacked", "তাহলে ডেটাবেসে আক্রমণ করা যায় না"], ["Then the mail arrives before the answer", "তাহলে উত্তরের অনেক আগেই ইমেইল পৌঁছায়"]],
+      why: ["Text, status code and time are the same for everybody. The mail tells the owner of the address the rest.", "লেখা, Status Code ও সময় সবার জন্য একই হয়। বাকিটা ইমেইল থেকে জানেন শুধু ঠিকানার মালিক।"],
+    },
+    {
+      q: ["`timingSafeEqual(Buffer.from(\"abc\"), Buffer.from(\"abcd\"))` What happens?", "`timingSafeEqual(Buffer.from(\"abc\"), Buffer.from(\"abcd\"))` লিখলে কী হবে?"],
+      a: [["It throws an error", "একটি ত্রুটি হবে"], ["It returns `false`", "`false` আসবে"], ["It compares three letters", "তিনটি অক্ষর মিলিয়ে দেখবে"]],
+      why: ["Both sides must have the same length. Compare two SHA-256 hashes, which are always 32 bytes long.", "দুই পাশের দৈর্ঘ্য সমান হতে হয়। তাই দুটি SHA-256 Hash মেলান, সেগুলো সব সময় ৩২ Byte লম্বা।"],
+    },
+  ],
 };

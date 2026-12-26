@@ -61,8 +61,9 @@ DATABASE_URL=postgres://USER:PASSWORD@localhost:5432/courses
 | `src/services/orders.ts` | Transaction-এর মাধ্যমে অর্ডার নেওয়া ও বাতিল করা |
 | `src/services/reports.ts` | Join ও মোট হিসাব |
 | `src/main.ts` | উদাহরণের প্রোগ্রাম |
+| `advanced/` | উচ্চতর স্তরের প্রতিটি বিষয়ের জন্য ছোট একটি ফাইল, যেমন Upsert ও সারিতে Lock দেওয়া |
 | `drizzle/` | Drizzle Kit-এর তৈরি করা Migration |
-| `tests/` | ১১টি পরীক্ষা |
+| `tests/` | ২১টি পরীক্ষা। একটির জন্য সত্যিকারের সার্ভার লাগে, না থাকলে সেটি বাদ যায়। |
 | `CONCEPTS.bn.md` | এখানে ব্যবহৃত Drizzle-এর প্রতিটি ধারণার ব্যাখ্যা |
 
 ## নিজে পরীক্ষা করুন

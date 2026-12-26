@@ -130,4 +130,54 @@ export default {
       a: ["Node.js already has what I need. `node:test` runs the tests, `node:assert` compares the values, and `fetch` sends the requests. I create a new app before each test, so that every test starts with the same data.", "যা লাগে তা Node.js-এই আছে। `node:test` পরীক্ষা চালায়, `node:assert` মান মেলায়, আর `fetch` অনুরোধ পাঠায়। প্রতিটি পরীক্ষার আগে নতুন App তৈরি করব, যাতে সব পরীক্ষা একই তথ্য দিয়ে শুরু হয়।"],
     },
   ],
+  streams: [
+    {
+      q: ["What is backpressure?", "Backpressure কী?"],
+      a: ["It is what happens when the sender is faster than the receiver. My server can read orders from the database faster than a phone can download them. The sender then has to wait, or the data piles up in memory. `res.write()` returns `false` to say so, and `pipeline()` waits by itself.", "যে পাঠায় সে যদি যে নেয় তার চেয়ে দ্রুত হয়, তখন যা ঘটে তা-ই Backpressure। একটি ফোন যত দ্রুত ডাউনলোড করতে পারে, আমার সার্ভার ডেটাবেস থেকে তার চেয়ে দ্রুত অর্ডার পড়ে। তখন থামতে হয়, না হলে তথ্য মেমোরিতে জমতে থাকে। `res.write()` তা জানাতে `false` দেয়, আর `pipeline()` নিজে থেকেই অপেক্ষা করে।"],
+    },
+    {
+      q: ["When would you send an answer as a stream, and when with `res.json()`?", "কখন Stream দিয়ে উত্তর পাঠাবেন, আর কখন `res.json()` দিয়ে?"],
+      a: ["For a page of ten orders, I use `res.json()`. It's simple, and an error can still become a proper `500`. For an export of all orders or a large file, I use a stream, because the memory stays small and the download starts at once. The price is that I can't change the status code once the first piece has been sent.", "দশটি অর্ডারের একটি পৃষ্ঠার জন্য `res.json()` ব্যবহার করি। এটি সহজ, আর সমস্যা হলে ঠিকমতো `500` পাঠানো যায়। সব অর্ডারের তালিকা বা বড় ফাইলের জন্য Stream নিই, কারণ মেমোরি কম লাগে এবং ডাউনলোড সঙ্গে সঙ্গে শুরু হয়। তবে প্রথম অংশ চলে যাওয়ার পর Status Code আর বদলানো যায় না।"],
+    },
+  ],
+  "http-caching": [
+    {
+      q: ["What is an ETag, and how does it lead to a `304`?", "ETag কী, আর এর মাধ্যমে `304` আসে কীভাবে?"],
+      a: ["An ETag is a short name for one version of an answer. The browser keeps the answer together with it. Next time, it sends the ETag in `If-None-Match`. If the version is still the same, the server answers `304 Not Modified` without a body, and the browser shows its own copy.", "ETag হলো উত্তরের একটি সংস্করণের ছোট নাম। ব্রাউজার উত্তরের সঙ্গে এটিও রেখে দেয়। পরেরবার `If-None-Match`-এ সেই ETag পাঠায়। সংস্করণ একই থাকলে সার্ভার কোনো তথ্য ছাড়া `304 Not Modified` জানায়, আর ব্রাউজার নিজের কপিটি দেখায়।"],
+    },
+    {
+      q: ["You cache the product list for 60 seconds, and a price changes. Is that a problem?", "পণ্যের তালিকা ৬০ সেকেন্ডের জন্য Cache করলেন, এর মধ্যে একটি দাম বদলাল। এতে কি সমস্যা হবে?"],
+      a: ["For up to a minute, some customers see the old price. For a list, I accept that, because the server has much less work. The order itself never uses the price from the page. It looks the price up again. If the old price must not appear at all, I use `no-cache`, so the browser asks each time.", "সর্বোচ্চ এক মিনিট কিছু ক্রেতা পুরোনো দাম দেখবেন। তালিকার বেলায় আমি এটি মেনে নিই, কারণ সার্ভারের কাজ অনেক কমে। অর্ডার কখনো পৃষ্ঠার দাম ব্যবহার করে না, নতুন করে দাম দেখে নেয়। পুরোনো দাম একেবারেই দেখানো না গেলে `no-cache` দিই, তখন ব্রাউজার প্রতিবার জিজ্ঞেস করে।"],
+    },
+  ],
+  "idempotency-keys": [
+    {
+      q: ["What does idempotent mean? Give an example.", "Idempotent মানে কী? একটি উদাহরণ দিন।"],
+      a: ["An operation is idempotent if repeating it changes nothing more. Setting an order to \"cancelled\" twice leaves it cancelled. Placing an order twice is different, because then there are two orders. `GET`, `PUT` and `DELETE` should be idempotent. For `POST`, I add an idempotency key.", "কোনো কাজ আবার করলে যদি নতুন কিছু না বদলায়, তাহলে সেটি Idempotent। একটি অর্ডার দুবার \"বাতিল\" করলেও সেটি বাতিলই থাকে। কিন্তু দুবার অর্ডার দিলে অর্ডার হয় দুটি। `GET`, `PUT` ও `DELETE` Idempotent হওয়া উচিত। `POST`-এর জন্য আমি Idempotency Key যোগ করি।"],
+    },
+    {
+      q: ["Where would you store idempotency keys in a real shop?", "সত্যিকারের দোকানে Idempotency Key কোথায় রাখবেন?"],
+      a: ["In the database, in a table with a unique rule on the key. I save the key and the order in the same transaction, so there is never one without the other. A Map in memory is lost at every restart, and a second server doesn't know it. I delete old keys after a day or so.", "ডেটাবেসে, এমন একটি টেবিলে যেখানে Key-এর ওপর Unique নিয়ম আছে। Key ও অর্ডার একই Transaction-এ জমা রাখি, যাতে একটি ছাড়া অন্যটি কখনো না থাকে। মেমোরির Map সার্ভার আবার চালু হলে হারিয়ে যায়, আর দ্বিতীয় সার্ভার সেটির কথা জানেই না। দিনখানেক পর পুরোনো Key মুছে দিই।"],
+    },
+  ],
+  "request-context": [
+    {
+      q: ["What is `AsyncLocalStorage` good for?", "`AsyncLocalStorage` কী কাজে লাগে?"],
+      a: ["It gives each request a small store of its own. Every function that runs for this request can read it, also after an `await`, without getting it as a parameter. I use it for the request id in the log. With it, I can find all lines of one failed order among thousands of others.", "এটি প্রতিটি অনুরোধকে ছোট একটি নিজস্ব ভান্ডার দেয়। ওই অনুরোধের জন্য চলা যেকোনো Function সেটি পড়তে পারে, `await`-এর পরেও, আর Parameter হিসেবে পাঠাতে হয় না। আমি এতে Log-এর জন্য Request Id রাখি। তাতে হাজারো লাইনের মধ্যে ব্যর্থ একটি অর্ডারের সব লাইন খুঁজে পাওয়া যায়।"],
+    },
+    {
+      q: ["Why not put everything into the context, such as the current order?", "চলতি অর্ডারের মতো সবকিছু এই Context-এ রাখলে অসুবিধা কী?"],
+      a: ["Then nobody can see what a function really needs. It works in a request and fails in a test, because the store is empty there. So I keep only things that accompany a request, such as its id. The order stays a normal parameter, and the function is easy to read and to test.", "তখন একটি Function-এর আসলে কী লাগে, তা দেখে বোঝা যায় না। অনুরোধের মধ্যে সেটি চলে, কিন্তু Test-এ ব্যর্থ হয়, কারণ সেখানে ভান্ডার ফাঁকা। তাই শুধু অনুরোধের সঙ্গে থাকা জিনিস রাখি, যেমন তার Id। অর্ডার থাকে সাধারণ Parameter হিসেবে, ফলে Function-টি পড়া ও পরীক্ষা করা সহজ হয়।"],
+    },
+  ],
+  "worker-threads": [
+    {
+      q: ["Node.js runs JavaScript in one thread. How can it serve many customers at once?", "Node.js JavaScript চালায় একটি Thread-এ। তাহলে একসঙ্গে অনেক ক্রেতাকে সামলায় কীভাবে?"],
+      a: ["Most requests spend their time waiting, for example for a database. Node.js doesn't stand still during that time. It goes on with other requests and returns when the answer is there. That works well as long as no code calculates for long. A calculation of four seconds stops everybody for four seconds.", "বেশির ভাগ অনুরোধের সময় কাটে অপেক্ষায়, যেমন ডেটাবেসের জন্য। Node.js তখন বসে থাকে না। অন্য অনুরোধের কাজ করে, আর উত্তর এলে আগেরটিতে ফিরে আসে। কোনো কোড লম্বা সময় হিসাব না করলে এটি ভালোই চলে। চার সেকেন্ডের একটি হিসাব সবাইকে চার সেকেন্ড আটকে রাখে।"],
+    },
+    {
+      q: ["Would you start a new worker for every request?", "প্রতিটি অনুরোধের জন্য কি নতুন Worker চালু করবেন?"],
+      a: ["No. Each start costs time and memory, and a hundred requests would mean a hundred threads for a few processor cores. I keep a fixed number of workers in a pool and let further jobs wait in a queue. I also limit the size of a job, so that one request can't calculate for hours.", "না। প্রতিবার চালু করতে সময় ও মেমোরি লাগে, আর একশ অনুরোধ মানে মাত্র কয়েকটি Processor Core-এর জন্য একশটি Thread। আমি একটি Pool-এ নির্দিষ্টসংখ্যক Worker রাখি, বাড়তি কাজ সারিতে অপেক্ষা করে। কাজের আকারও সীমিত রাখি, যাতে একটি অনুরোধ ঘণ্টার পর ঘণ্টা হিসাব না করে।"],
+    },
+  ],
 };

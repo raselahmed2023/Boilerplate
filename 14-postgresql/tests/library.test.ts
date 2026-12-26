@@ -3,7 +3,9 @@ import { readdir, readFile } from "node:fs/promises";
 import { after, before, beforeEach, test } from "node:test";
 
 import { openDatabase, type Database } from "../src/db.ts";
+import { LibraryError } from "../src/errors.ts";
 import { borrowCopies, returnCopy, searchBooks } from "../src/library.ts";
+import { serializable } from "../src/retry.ts";
 import { createLibrary, isLibraryReady, splitStatements } from "../src/sql-files.ts";
 
 // By default the tests use a PostgreSQL in memory. TEST_DATABASE_URL must name an empty database,
@@ -181,4 +183,49 @@ test("the index replaces the scan of the whole table", async () => {
     assert.match(plans[2]!, /Index (Only )?Scan Backward/);
     assert.doesNotMatch(plans[2]!, /Sort/);
   });
+});
+
+test("a transaction runs again after a conflict, but not after another error", async () => {
+  const fail = (code: string) => `DO $$ BEGIN RAISE EXCEPTION 'made for this test' USING ERRCODE = '${code}'; END; $$`;
+  let runs = 0;
+  const level = await serializable(db, async (tx) => {
+    runs += 1;
+    await tx.query("DELETE FROM fines");
+    if (runs < 3) await tx.run(fail("40001"));
+    const [row] = await tx.query("SHOW transaction_isolation");
+    return row!["transaction_isolation"];
+  });
+  assert.equal(level, "serializable");
+  assert.equal(runs, 3);
+
+  runs = 0;
+  const failing = (code: string) =>
+    serializable(db, async (tx) => {
+      runs += 1;
+      await tx.run(fail(code));
+    });
+  await assert.rejects(failing("40001"), { code: "40001" });
+  assert.equal(runs, 5);
+  await assert.rejects(failing("23505"), { code: "23505" });
+  assert.equal(runs, 6);
+});
+
+test("two desks can't lend both copies of a title when one has to stay", async () => {
+  // Each desk lends another copy, so they never touch the same row. Only SERIALIZABLE sees the conflict.
+  const lendUnlessLast = (member: number, code: string) =>
+    serializable(db, async (tx) => {
+      const free = await tx.query(`
+        SELECT copies.id FROM copies
+        JOIN books ON books.id = copies.book_id
+        WHERE books.title = 'Ekattorer Dinguli'
+          AND NOT EXISTS (SELECT 1 FROM loans WHERE loans.copy_id = copies.id AND loans.returned_on IS NULL)`);
+      if (free.length < 2) throw new LibraryError("NOT_AVAILABLE", "The last copy stays in the library");
+      await tx.query("INSERT INTO loans (copy_id, member_id) SELECT id, $1 FROM copies WHERE code = $2", [member, code]);
+    });
+  const [rafi, nusrat] = [await memberId("Rafi Islam"), await memberId("Nusrat Jahan")];
+  for (let round = 0; round < 10; round++) {
+    const results = await Promise.allSettled([lendUnlessLast(rafi, "C-004"), lendUnlessLast(nusrat, "C-005")]);
+    assert.deepEqual(results.map(({ status }) => status).sort(), ["fulfilled", "rejected"]);
+    await db.query("DELETE FROM loans WHERE returned_on IS NULL AND borrowed_on = CURRENT_DATE");
+  }
 });

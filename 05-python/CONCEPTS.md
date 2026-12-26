@@ -8,6 +8,8 @@ Python reads almost like plain English, which makes it a good language for every
 **Beginner:** [Virtual Environments](#virtual-environments) · [Modules and Packages](#modules-and-packages) · [Type Hints](#type-hints) · [f-strings](#f-strings) · [Collections](#collections) · [List and Dict Comprehensions](#list-and-dict-comprehensions) · [Exception Handling](#exception-handling) · [JSON and CSV Files](#json-and-csv-files)
 
 **Intermediate:** [\*args and \*\*kwargs](#args-and-kwargs) · [OOP and @dataclass](#oop-and-dataclass) · [Context Managers](#context-managers) · [Custom Exceptions](#custom-exceptions) · [Decorators](#decorators) · [Generators](#generators) · [Decimal for Money](#decimal-for-money) · [Logging](#logging)
+
+**Advanced:** [asyncio](#asyncio) · [Protocols and Generics](#protocols-and-generics) · [Caching with functools](#caching-with-functools) · [Properties and Descriptors](#properties-and-descriptors) · [Metaclasses](#metaclasses)
 <!-- /contents -->
 
 ## Virtual Environments
@@ -446,3 +448,223 @@ Normally the program stays quiet. With `--verbose`, it also shows how long each 
 ### Common mistake: logging private information
 
 Logs are often kept for a long time and read by several people. Never write passwords, card numbers or access keys to them.
+
+## asyncio
+<!-- id: asyncio; level: advanced -->
+
+A program that asks three couriers for their charges spends most of its time waiting. With **asyncio**, one thread can wait for many things at once.
+
+- `async def` creates a **coroutine**, a function that can pause.
+- `await` pauses it until a result is there. Meanwhile, other coroutines run.
+- A `TaskGroup` starts several coroutines and waits for all of them. If one fails, it cancels the others.
+- `asyncio.gather` is similar, but lets the others go on after an error.
+
+| Your program | What fits |
+|---|---|
+| Waits for many servers | `asyncio` |
+| Waits, but the library has no `await` | Threads, as with `asyncio.to_thread` |
+| Calculates for a long time | Several processes |
+
+Threads don't make calculations faster. The usual version of Python has a lock, the **GIL**, that lets only one thread run Python code at a time.
+
+<!-- example -->
+### Real-world example: asking three couriers at once
+
+```python Three couriers at once
+import asyncio
+
+async def ask_courier(name: str, seconds: float, charge: int) -> tuple[str, int]:
+    await asyncio.sleep(seconds)  # Stands in for a request over the internet
+    return name, charge
+
+async def main() -> None:
+    async with asyncio.TaskGroup() as group:
+        tasks = [
+            group.create_task(ask_courier("Padma", 1.0, 70)),
+            group.create_task(ask_courier("Meghna", 0.5, 60)),
+            group.create_task(ask_courier("Jamuna", 0.8, 85)),
+        ]
+
+    offers = [task.result() for task in tasks]
+    name, charge = min(offers, key=lambda offer: offer[1])
+    print(f"{name} is cheapest: ৳{charge}")  # Meghna is cheapest: ৳60
+
+asyncio.run(main())
+```
+
+All three wait at the same time. So the program needs about one second, and not 2.3 seconds as it would one after the other. After the `async with` block, every task has its result.
+
+<!-- mistake -->
+### Common mistake: calling a coroutine without `await`
+
+`ask_courier("Padma", 1.0, 70)` alone doesn't ask anybody. It only creates a coroutine object, and Python warns that it "was never awaited". Write `await` in front of it, or start it with `create_task`.
+
+## Protocols and Generics
+<!-- id: protocols-and-generics; level: advanced -->
+
+Python doesn't care which class an object comes from, as long as it has the method that you call. This is called **duck typing**. A **Protocol** writes down what an object must have, so that `mypy` and your editor can check it. The class doesn't have to mention the Protocol.
+
+A **generic** function works with many types and remembers which one it got. You write it with a `TypeVar`, which stands in for a type. `bound` says what this type must have.
+
+Since Python 3.12, there is a shorter form: `def most_valuable[Item: HasValue](items: Iterable[Item]) -> Item`. This project also supports 3.11, so it uses `TypeVar`, for example in `decorators.py`.
+
+<!-- example -->
+### Real-world example: the most valuable product in stock
+
+```python Anything that has a value
+from collections.abc import Iterable
+from decimal import Decimal
+from typing import Protocol, TypeVar
+
+from shop_manager.models import StockItem
+
+class HasValue(Protocol):
+    @property
+    def value(self) -> Decimal: ...
+
+Item = TypeVar("Item", bound=HasValue)
+
+def most_valuable(items: Iterable[Item]) -> Item:
+    return max(items, key=lambda item: item.value)
+
+stock = [StockItem("Lamp", Decimal(900), 4), StockItem("Rug", Decimal(2400), 2)]
+best = most_valuable(stock)
+print(best.name, best.quantity)  # Rug 2
+```
+
+`StockItem` fits, because it has a `value`. The result is a `StockItem` again, so your editor knows that it also has a `quantity`. With `-> HasValue`, this information would be lost.
+
+<!-- mistake -->
+### Common mistake: expecting a check while the program runs
+
+`isinstance(best, HasValue)` raises a `TypeError`. It works with `@runtime_checkable` above the Protocol, but then Python only looks whether the names exist. An object whose `value` is a text would pass as well.
+
+## Caching with functools
+<!-- id: caching-with-functools; level: advanced -->
+
+A **cache** keeps results, so that Python doesn't have to work them out again. With `functools`, one line above the function is enough:
+
+| Tool | What it does |
+|---|---|
+| `@cache` | Keeps every result |
+| `@lru_cache(maxsize=500)` | Keeps 500 results, then forgets the one that wasn't used for longest |
+| `partial(function, "Dhaka")` | Makes a new function with the first argument filled in |
+
+Python finds a result by its arguments, so these must be **hashable**: texts, numbers and tuples work, lists don't. `cache_info()` shows how often the cache helped, and `cache_clear()` empties it.
+
+A cache fits only if the same arguments always give the same result, and if the function does nothing else, such as sending a message.
+
+<!-- example -->
+### Real-world example: delivery charges
+
+```python One charge, worked out once
+from functools import lru_cache, partial
+
+@lru_cache(maxsize=500)
+def delivery_charge(area: str, weight: int) -> int:
+    print(f"Working out {area}, {weight} kg")
+    base = 60 if area == "Dhaka" else 120
+    return base + 20 * (weight - 1)
+
+to_dhaka = partial(delivery_charge, "Dhaka")
+
+print(to_dhaka(2))  # Working out Dhaka, 2 kg, then 80
+print(to_dhaka(2))  # 80
+print(delivery_charge.cache_info().hits)  # 1
+```
+
+The second call doesn't print "Working out", because the result is already there. `to_dhaka` calls the same function, so it uses the same cache.
+
+<!-- mistake -->
+### Common mistake: caching something that changes
+
+With `@cache` above `stock_of(name)`, customers still see four lamps after the last one was sold. Leave the cache out, or call `stock_of.cache_clear()` after every change. Lists are risky too: all callers get the same list, so if one changes it, it changes for everyone.
+
+## Properties and Descriptors
+<!-- id: descriptors-and-properties; level: advanced -->
+
+A `@property` is a method that you read like a value. With `@price.setter`, you can also check a new value before you keep it.
+
+Behind it is a **descriptor**, an object in a class that decides what happens at the dot. When you read `lamp.price`, Python finds the descriptor in the class and calls its `__get__`. When you write `lamp.price = 900`, it calls `__set__`. `__set_name__` runs when the class is created and tells the descriptor its name.
+
+Methods work like this too. The `__get__` of a function ties it to the object, and that is where `self` comes from.
+
+For one attribute, use `@property`. Write a descriptor when several attributes follow the same rule.
+
+<!-- example -->
+### Real-world example: one rule for two prices
+
+```python A rule for prices
+class Positive:
+    def __set_name__(self, owner, name):
+        self.name = name
+
+    def __get__(self, item, owner=None):
+        return self if item is None else item.__dict__[self.name]
+
+    def __set__(self, item, value):
+        if value <= 0:
+            raise ValueError(f"{self.name} must be more than zero")
+        item.__dict__[self.name] = value
+
+class Product:
+    cost = Positive()
+    price = Positive()
+
+    def __init__(self, cost, price):
+        self.cost = cost
+        self.price = price
+
+Product(600, 0)  # ValueError: price must be more than zero
+```
+
+The rule is written once and protects both prices, in `__init__` and at every later change. The number itself is kept in the product, in its `__dict__`.
+
+<!-- mistake -->
+### Common mistake: keeping the value in the descriptor
+
+`self.value = value` inside `__set__` saves the price in the descriptor. But the whole class has only one descriptor for `price`, so all products would show the last price. Save it in the object, as above.
+
+## Metaclasses
+<!-- id: metaclasses; level: advanced -->
+
+In Python, a class is an object too. At `class Cash:`, Python runs the lines inside and then calls `type(name, parents, attributes)`, which creates the class. The type of a class is called its **metaclass**, and normally this is `type`.
+
+You can write your own, but there is usually an easier way:
+
+| You want to | Use |
+|---|---|
+| Change one class | A class decorator, such as `@dataclass` |
+| Do something for every subclass | `__init_subclass__` |
+| Change how the class itself behaves | A metaclass |
+
+`Enum` needs the last one. `Category` is a class, and still `for category in Category` works in `cli.py`. That is the work of its metaclass.
+
+<!-- example -->
+### Real-world example: payment methods that sign themselves up
+
+```python A list of payment methods
+class Payment:
+    methods = {}
+
+    def __init_subclass__(cls, name, **options):
+        super().__init_subclass__(**options)
+        Payment.methods[name] = cls
+
+class Cash(Payment, name="cash"):
+    def pay(self, amount):
+        return f"৳{amount} in cash"
+
+class MobileWallet(Payment, name="wallet"):
+    def pay(self, amount):
+        return f"৳{amount} from a mobile wallet"
+
+print(Payment.methods["wallet"]().pay(850))  # ৳850 from a mobile wallet
+```
+
+Python calls `__init_subclass__` for each new subclass and passes on the `name`. A new payment method needs only its own class, and nobody has to remember to add it to a list.
+
+<!-- mistake -->
+### Common mistake: starting with a metaclass
+
+A class can have only one metaclass. If its two parents have different ones, Python raises a `TypeError` about a "metaclass conflict". This happens easily when a library brings its own. `__init_subclass__` doesn't have this problem.

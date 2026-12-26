@@ -8,6 +8,8 @@ Node.js runs JavaScript on a server, and Express makes it easy to answer web req
 **Beginner:** [REST Basics](#rest-basics) · [Express App and Router](#express-app-and-router) · [Route Params, Query and Body](#route-params-query-and-body) · [HTTP Status Codes](#http-status-codes) · [Environment Variables](#environment-variables)
 
 **Intermediate:** [Custom Middleware](#custom-middleware) · [Service Layer](#service-layer) · [Centralized Error-Handling Middleware](#centralized-error-handling-middleware) · [Async Error Wrapper](#async-error-wrapper) · [Input Validation](#input-validation) · [CORS](#cors) · [Pagination](#pagination) · [API Testing](#api-testing)
+
+**Advanced:** [Streams and Large Answers](#streams-and-large-answers) · [HTTP Caching](#http-caching) · [Idempotency Keys](#idempotency-keys) · [Request Context](#request-context) · [Worker Threads](#worker-threads)
 <!-- /contents -->
 
 ## REST Basics
@@ -362,3 +364,170 @@ The last line matters most: when one product is missing, the other one must stay
 ### Common mistake: tests that depend on each other
 
 If one test uses up the stock, the next one fails for no clear reason. Create a new app before each test. `createApp` makes that easy, because it builds the app without starting it.
+
+## Streams and Large Answers
+<!-- id: streams; level: advanced -->
+
+If an API first collects all orders and then sends them, a large export needs a lot of memory, and the first line arrives late. A **stream** sends the data in small pieces while the rest is still being read.
+
+The reader may be slower than your database, for example on a phone with a weak signal. Then the sender has to wait. This is called **backpressure**. `res.write()` returns `false` when its buffer is full, and the event `drain` says when to go on.
+
+You rarely have to do this by hand. `pipeline()` connects a source with a target, waits whenever the target is full, and closes both if one side fails or goes away.
+
+<!-- example -->
+### Real-world example: all orders as a file
+
+```js advanced/order-export.js
+export const exportOrders = (readOrders) => async (req, res) => {
+  res.attachment("orders.csv"); // The browser saves the answer as a file.
+  try {
+    await pipeline(toCsv(readOrders()), res);
+  } catch (error) {
+    // Somebody closed the page in the middle of the download. That is not our mistake.
+    if (error.code !== "ERR_STREAM_PREMATURE_CLOSE") throw error;
+  }
+};
+```
+
+`toCsv` in the same file turns one order after the other into a line of text. If the connection is slow, the export waits after a few thousand orders instead of filling the memory. If staff close the page, the reading stops too.
+
+<!-- mistake -->
+### Common mistake: writing in a loop without waiting
+
+`for await (const order of orders) res.write(toLine(order))` looks the same, but it ignores the `false`. When the reader is slow, all lines pile up in memory. In our trial with 300,000 orders, one single download took about 150 MB.
+
+## HTTP Caching
+<!-- id: http-caching; level: advanced -->
+
+The fastest answer is the one that the browser already has. The header `Cache-Control` says who may keep an answer, and for how long:
+
+| `Cache-Control` | Meaning | Use it for |
+|---|---|---|
+| `public, max-age=60` | Everybody may keep it for 60 seconds | The product list |
+| `private, no-cache` | Only this browser may keep it, and must ask before each use | A customer's own orders |
+| `no-store` | Nobody may keep it | Tokens and other secrets |
+
+"Everybody" includes a **CDN**, a network of servers that keep copies close to your visitors.
+
+Asking again is cheap with an **ETag**, a short name for this version of the answer. The browser sends it back in `If-None-Match`. If nothing has changed, the server answers `304 Not Modified`, without a body.
+
+<!-- example -->
+### Real-world example: the product list
+
+```js advanced/http-caching.js
+export const cachedList = (version, load) => async (req, res) => {
+  // Ask for the version first. If a product changes in between, the browser only asks once more.
+  res.set("ETag", `"${version.get()}"`);
+  const data = req.fresh ? null : await load();
+
+  res.set("Cache-Control", "public, max-age=60");
+  if (data) res.json({ data });
+  else res.status(304).end();
+};
+```
+
+`req.fresh` compares the two ETags. After a new price, `version.change()` creates another one. Express also makes an ETag for every `res.json()`. That saves sending the list, but the server still has to load it first.
+
+<!-- mistake -->
+### Common mistake: `public` on a personal answer
+
+If a customer's orders are sent with `public`, a CDN may keep them and show them to the next visitor. Use `private` or `no-store` for everything that depends on a login. And be careful with the name `no-cache`: it means "ask first", not "don't keep".
+
+## Idempotency Keys
+<!-- id: idempotency-keys; level: advanced -->
+
+A customer presses "Order" on a bad connection. The order arrives, but the answer gets lost. The website sends it again, and now there are two orders.
+
+An operation is **idempotent** if doing it twice has the same effect as doing it once. `GET`, `PUT` and `DELETE` are meant to work like that, but `POST` isn't. So the website creates a random **idempotency key** for each order and sends it in the header `Idempotency-Key`. If the server already knows the key, it gives back the first order.
+
+The same key with a different order is a mistake in the website. The server refuses it with `422`.
+
+<!-- example -->
+### Real-world example: one order, even with five requests
+
+```js advanced/idempotency-key.js
+    const earlier = requests.get(key);
+    if (earlier && earlier.body !== hash(body)) {
+      throw new AppError(422, "key_reused", "This key belongs to another order.");
+    }
+    if (earlier) return earlier.result;
+
+    const result = work();
+    requests.set(key, { body: hash(body), result });
+```
+
+`work` creates the order and returns a promise. The promise is saved before the order is finished, so even five requests at the same moment get the same order. With several servers, keep the keys in the database, with a unique rule and in the same transaction as the order.
+
+<!-- mistake -->
+### Common mistake: a new key for every attempt
+
+If the website creates the key in the function that sends the request, each attempt has its own key, and nothing is protected. Create the key once for each order, and use it again until an answer arrives.
+
+## Request Context
+<!-- id: request-context; level: advanced -->
+
+A busy server works on many requests at once, so their log lines are mixed. A **request id** in every line shows which ones belong together. But you don't want to pass that id to every function.
+
+`AsyncLocalStorage` from Node.js solves this. `run(store, callback)` starts the callback with a store of its own. Everything that begins there can read the store with `getStore()`, also after an `await` or in a timer. Another request has another store.
+
+Use it for things that only accompany a request, such as its id. What a function needs for its work, such as the order, still belongs in its parameters.
+
+<!-- example -->
+### Real-world example: the id in every log line
+
+```js advanced/request-context.js
+const context = new AsyncLocalStorage();
+
+// Everything that starts inside next() can read this store, also after an await.
+export function requestContext(req, res, next) {
+  const requestId = randomUUID();
+  res.set("X-Request-Id", requestId);
+  context.run({ requestId }, next);
+}
+
+export function log(message, details = {}) {
+  const { requestId } = context.getStore() ?? {}; // There is no store outside a request.
+  console.log(JSON.stringify({ requestId, message, ...details }));
+}
+```
+
+Put `requestContext` before all other middleware. A service then writes only `log("stock reduced")`, and the id appears by itself. The customer gets the same id in the header `X-Request-Id`, so you can find the right lines when they ask for help.
+
+<!-- mistake -->
+### Common mistake: a shared variable instead
+
+A `let requestId` at the top of a file works as long as you test alone. With two customers, the second request overwrites the id while the first one waits for the database. The log looks fine, but its ids are wrong.
+
+## Worker Threads
+<!-- id: worker-threads; level: advanced -->
+
+Node.js runs your JavaScript in one **thread**, which does one thing at a time. While it waits for a database, it can serve other customers. A long calculation is different: it keeps the thread busy, and until it's finished nobody gets an answer, not even from `/health`.
+
+A **worker thread** runs JavaScript in a second thread, next to the first one. The two share no variables. What you hand over is copied, and the result comes back as a message.
+
+Starting a worker costs time and memory. If you need it often, keep a small, fixed number of workers ready. This is called a **pool**.
+
+<!-- example -->
+### Real-world example: the shortest way for a delivery
+
+```js advanced/delivery-route.js
+export async function findRoute(shop, stops) {
+  // Each additional stop multiplies the work: 9 stops have 362,880 possible routes, 12 have 479 million.
+  if (stops.length > 9) throw new AppError(422, "too_many_stops", "Send at most 9 stops.");
+
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(file, { workerData: { shop, stops } });
+    worker.once("message", resolve);
+    worker.once("error", reject);
+    // Without this, a worker that ends early would leave the request waiting forever.
+    worker.once("exit", (code) => reject(new Error(`The worker stopped with code ${code}.`)));
+  });
+}
+```
+
+The worker file tries every possible route and sends the best one with `parentPort.postMessage()`. For nine stops, that takes about half a second. During that time, `/health` still answers.
+
+<!-- mistake -->
+### Common mistake: a worker for work that only waits
+
+A query, a file or a `fetch` doesn't keep the thread busy. Node.js waits for them in the background. A worker would only make such code slower and harder to read. Use one when the processor really has to calculate.

@@ -8,6 +8,8 @@ Docker packs a program together with everything it needs, so it runs the same wa
 **Beginner:** [Images vs Containers](#images-vs-containers) · [Dockerfile Anatomy](#dockerfile-anatomy) · [.dockerignore](#dockerignore) · [Port Mapping](#port-mapping) · [Environment Variables](#environment-variables) · [Logs](#logs)
 
 **Intermediate:** [Layer Caching](#layer-caching) · [Multi-Stage Builds](#multi-stage-builds) · [Volumes](#volumes) · [Docker Networks](#docker-networks) · [Docker Compose](#docker-compose) · [Healthchecks](#healthchecks)
+
+**Advanced:** [Stopping Cleanly: Signals and PID 1](#stopping-cleanly-signals-and-pid-1) · [Containers with Fewer Rights](#containers-with-fewer-rights) · [Limits for Memory and CPU](#limits-for-memory-and-cpu) · [Secrets and Caches During a Build](#secrets-and-caches-during-a-build) · [Images for Several Processors](#images-for-several-processors)
 <!-- /contents -->
 
 ## Images vs Containers
@@ -344,3 +346,165 @@ On the first start, PostgreSQL prepares its data and isn't open to the network y
 ### Common mistake: expecting Docker to restart an unhealthy container
 
 `restart: unless-stopped` helps when the program ends. It does nothing for a container that is running but unhealthy. Watch the state yourself, or use a system that acts on it, such as Docker Swarm. Kubernetes ignores this check and has its own ones, called probes.
+
+## Stopping Cleanly: Signals and PID 1
+<!-- id: signals-and-pid-1; level: advanced -->
+
+`docker stop` first sends the signal `SIGTERM`: "please finish". If the container still runs after ten seconds, `SIGKILL` ends it by force, and open requests are lost.
+
+Only the first process in the container gets the signal. Its number is 1, so it's called **PID 1**. Two things often go wrong:
+
+- **The signal doesn't arrive.** `CMD node dist/server.js` is the **shell form**. It starts your program below a shell that doesn't pass signals on. The **exec form**, with square brackets, starts `node` directly.
+- **The program ignores it.** Linux protects PID 1: `SIGTERM` has no effect there unless the program has code for it.
+
+`init: true` in Compose starts a tiny program as PID 1. It passes signals on and cleans up finished processes.
+
+<!-- example -->
+### Real-world example: finishing the open orders
+
+```ts api/src/server.ts
+// "docker stop" sends SIGTERM. Finish the open requests, then stop.
+function shutDown(signal: string) {
+  console.log(`${signal} received, shutting down`);
+  server.close(async () => {
+    await pool.end();
+    process.exit(0);
+  });
+}
+process.on("SIGTERM", shutDown);
+process.on("SIGINT", shutDown);
+```
+
+This project does all three: the exec form in the `Dockerfile`, `init: true` in `docker-compose.yml`, and this code. So `docker compose stop api` doesn't have to wait the whole ten seconds.
+
+<!-- mistake -->
+### Common mistake: only giving it more time
+
+`stop_grace_period: 1m` makes Docker wait for a minute instead of ten seconds. If the signal never reaches your program, you now wait longer for the same hard stop. First make sure that the program reacts. More time helps only if it really has long work to finish.
+
+## Containers with Fewer Rights
+<!-- id: container-security; level: advanced -->
+
+A container shares the kernel with the computer that it runs on. If an attacker gets into your program, everything depends on what this container is allowed to do. So take away what it doesn't need:
+
+| Setting | What it does |
+|---|---|
+| `USER node` in the `Dockerfile` | The program doesn't run as root |
+| `read_only: true` | Nobody can change the container's own files |
+| `cap_drop: [ALL]` | Removes the **capabilities**, single rights of root such as changing the owner of a file |
+| `no-new-privileges=true` | A process can't gain more rights later |
+
+And never put a secret into an image. Everybody who has the image can read it.
+
+<!-- example -->
+### Real-world example: a locked-up API
+
+```yaml Compose
+services:
+  api:
+    build: ./api
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges=true
+```
+
+`tmpfs` gives the program one place for temporary files, in memory. Add such settings one at a time and test after each. Other images need more: a database, for example, has to write its data to a volume.
+
+<!-- mistake -->
+### Common mistake: `privileged: true` because something doesn't work
+
+This gives the container all capabilities and access to all devices of the computer. Hardly any wall is left. Find out which single right is missing, and give only that one with `cap_add`.
+
+## Limits for Memory and CPU
+<!-- id: resource-limits; level: advanced -->
+
+Without limits, a container may use all the memory and all the processors of the computer. One program with a mistake can then bring down the others too.
+
+| Compose | `docker run` | What happens at the limit |
+|---|---|---|
+| `mem_limit: 256m` | `--memory 256m` | The kernel kills a process in the container |
+| `cpus: 0.5` | `--cpus 0.5` | The program goes on, but more slowly |
+
+If your program is killed, the container ends with **exit code 137**. That is 128 + 9, and 9 is the number of `SIGKILL`. The code says how the program ended, but not why. `docker inspect` knows more: `OOMKilled` is `true` if the memory ran out (OOM means "out of memory").
+
+<!-- example -->
+### Real-world example: a report that wants too much memory
+
+```bash Terminal
+docker run --name report --memory 64m --memory-swap 64m node:24-alpine \
+  node -e "const orders = []; for (;;) orders.push(Buffer.alloc(1000000, 1))"
+docker inspect --format '{{.State.ExitCode}} {{.State.OOMKilled}}' report
+docker rm report
+```
+
+The program loads more and more, like a report that reads all orders at once. At 64 MB, the kernel ends it. The second command shows the exit code and whether memory was the reason. Without `--memory-swap`, the container could use another 64 MB on the disk, if the computer has swap.
+
+<!-- mistake -->
+### Common mistake: more memory after every 137
+
+`docker kill`, and `docker stop` after its ten seconds, also end with 137. Look at `OOMKilled` first. If the memory grows day after day, a higher limit only moves the crash to next week. Then look for the leak in the program.
+
+## Secrets and Caches During a Build
+<!-- id: build-secrets-and-cache; level: advanced -->
+
+Some builds need a secret, for example a token for a private npm package. `ARG` is the wrong place, because `docker history` shows its value. `ENV` even stays in the finished image.
+
+**BuildKit**, the part of Docker that builds images, has a better way. `RUN --mount` gives something to one single step:
+
+| Mount | What the step gets | What stays in the image |
+|---|---|---|
+| `type=secret` | A file with the secret | Nothing |
+| `type=cache` | A folder that is still there at the next build | Nothing |
+
+The cache folder helps where [layer caching](#layer-caching) ends. If `package-lock.json` changes, `npm ci` has to run again, but it downloads only the packages that are new.
+
+<!-- example -->
+### Real-world example: a private package
+
+```dockerfile Dockerfile
+# Build it with: docker build --secret id=npmrc,src=$HOME/.npmrc ./api
+FROM node:24-alpine AS build
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN --mount=type=secret,id=npmrc,target=/root/.npmrc,required=true \
+    --mount=type=cache,target=/root/.npm \
+    npm ci
+```
+
+The token comes from the file `.npmrc` on your own computer. npm finds it in `/root/.npmrc`, but only during this step. With `required=true`, the build stops if you forget `--secret`.
+
+<!-- mistake -->
+### Common mistake: copying the secret inside the step
+
+The mount protects only the mounted file. If the step writes the token somewhere else, for example with `cat /run/secrets/token >> .env`, this copy becomes part of the layer. Let the tool read the secret directly from the mount.
+
+## Images for Several Processors
+<!-- id: multi-platform-images; level: advanced -->
+
+Processors from Intel and AMD are called **amd64**. New Macs, the Raspberry Pi and many cloud servers use **arm64**. A program that was built for one doesn't run on the other. It often stops with the message `exec format error`.
+
+A **multi-platform image** has a version for each of them behind one name. The name leads to a **manifest list**, a small table of contents: this version is for `linux/amd64`, that one for `linux/arm64`. When you pull the image, Docker chooses the right version by itself.
+
+`docker buildx build` makes all versions with one command. For the foreign processor, it imitates one with **QEMU**. This needs no change in the `Dockerfile`, but it can be much slower.
+
+<!-- example -->
+### Real-world example: one name for laptop and server
+
+```bash Terminal
+docker buildx build --platform linux/amd64,linux/arm64 \
+  --tag goldenfibre/shop-api:1.0 --push ./api
+docker buildx imagetools inspect goldenfibre/shop-api:1.0
+```
+
+`--push` sends all versions to the registry under one name. The second command shows the manifest list, with a line `Platform:` for each version. Put your own name on Docker Hub in place of `goldenfibre`. If your Docker Engine is older than version 29, or was upgraded from an older one, run `docker buildx create --driver docker-container --use` first.
+
+<!-- mistake -->
+### Common mistake: building on a new Mac for an amd64 server
+
+Without `--platform`, you get an image for the processor of the computer that builds it. It works on the Mac and fails on the server. Name the platform of the server: `--platform linux/amd64`.

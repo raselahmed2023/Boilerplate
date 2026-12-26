@@ -120,4 +120,54 @@ export default {
       a: ["Docker sees only that the process is there. But the program may have lost its database or may hang. `restart: unless-stopped` doesn't help, because the program hasn't ended. A healthcheck makes the problem visible, and I or a system such as Docker Swarm must react to it.", "Docker শুধু দেখে Process-টি আছে। কিন্তু প্রোগ্রামের সঙ্গে ডেটাবেসের সংযোগ ছিঁড়ে যেতে পারে, কিংবা প্রোগ্রাম আটকে যেতে পারে। প্রোগ্রাম বন্ধ হয়নি, তাই `restart: unless-stopped` কাজে আসে না। Healthcheck সমস্যাটি দেখিয়ে দেয়, আর আমাকে বা Docker Swarm-এর মতো ব্যবস্থাকে তাতে সাড়া দিতে হয়।"],
     },
   ],
+  "signals-and-pid-1": [
+    {
+      q: ["What happens step by step when you run `docker stop`?", "`docker stop` চালালে ধাপে ধাপে কী হয়?"],
+      a: ["Docker sends `SIGTERM` to the first process in the container. A good program now finishes its open requests, closes the database and ends. If the container is still running after ten seconds, Docker sends `SIGKILL`, and it stops at once. I can change the time with `--timeout`, or with `stop_grace_period` in Compose.", "Docker Container-এর প্রথম Process-কে `SIGTERM` পাঠায়। ভালোভাবে লেখা প্রোগ্রাম তখন হাতের অনুরোধগুলো শেষ করে, ডেটাবেস বন্ধ করে এবং থেমে যায়। দশ সেকেন্ড পরও Container চলতে থাকলে Docker `SIGKILL` পাঠায়, আর সঙ্গে সঙ্গে সব বন্ধ হয়। সময়টি `--timeout` দিয়ে বদলানো যায়, Compose-এ `stop_grace_period` দিয়ে।"],
+    },
+    {
+      q: ["Why is PID 1 special in a container?", "Container-এ PID 1 আলাদা কেন?"],
+      a: ["It's the process that gets the signal from Docker, and when it ends, the container ends. Linux also treats it differently: without its own code for `SIGTERM`, the signal has no effect. And PID 1 should clean up finished child processes. A small init program does both jobs, so I set `init: true`.", "Docker-এর সংকেত এই Process-ই পায়, আর এটি শেষ হলে Container-ও শেষ। Linux-ও একে আলাদাভাবে দেখে: `SIGTERM`-এর জন্য নিজের কোড না থাকলে সংকেতটিতে কিছুই হয় না। আবার শেষ হয়ে যাওয়া Child Process পরিষ্কার করার দায়িত্বও PID 1-এর। ছোট একটি Init প্রোগ্রাম দুটি কাজই করে, তাই আমি `init: true` লিখি।"],
+    },
+  ],
+  "container-security": [
+    {
+      q: ["How do you make a container for a web API more secure?", "একটি ওয়েব API-র Container কীভাবে আরও নিরাপদ করবেন?"],
+      a: ["I start with a small image and a normal user, not root. Then I make the file system read-only, with a `tmpfs` for temporary files, drop all capabilities and set `no-new-privileges`. Secrets come in when the container starts and are never in the image. I test after each step, because some programs need one of these rights.", "ছোট একটি Image নিই এবং root-এর বদলে সাধারণ ব্যবহারকারী দিয়ে চালাই। তারপর ফাইল সিস্টেম শুধু পড়ার মতো করে দিই, অস্থায়ী ফাইলের জন্য রাখি `tmpfs`, সব Capability সরাই এবং `no-new-privileges` দিই। গোপন তথ্য দিই Container চালু করার সময়, Image-এ কখনো রাখি না। প্রতিটি ধাপের পর পরীক্ষা করি, কারণ কোনো কোনো প্রোগ্রামের এসব অধিকারের একটি লাগতে পারে।"],
+    },
+    {
+      q: ["Is root inside a container the same as root on the computer?", "Container-এর ভেতরের root আর কম্পিউটারের root কি একই?"],
+      a: ["By default it is the same user number, but with fewer rights. Docker keeps only some capabilities, so root in a container can't load kernel modules, for example. But both share one kernel. If there is a hole in it, or if somebody has set `privileged: true`, a root process is far more dangerous. That's why I use `USER`.", "সাধারণভাবে দুজনের User নম্বর একই, তবে Container-এর root-এর অধিকার কম। Docker মাত্র কয়েকটি Capability রেখে দেয়, তাই সে যেমন Kernel-এ Module যোগ করতে পারে না। কিন্তু Kernel দুজনেরই এক। তাতে কোনো ফাঁক থাকলে, বা কেউ `privileged: true` লিখে রাখলে, root হিসেবে চলা Process অনেক বেশি বিপজ্জনক। এ কারণেই আমি `USER` ব্যবহার করি।"],
+    },
+  ],
+  "resource-limits": [
+    {
+      q: ["A container keeps stopping with exit code 137. How do you find the reason?", "একটি Container বারবার ১৩৭ দিয়ে থেমে যাচ্ছে। কারণ কীভাবে খুঁজবেন?"],
+      a: ["137 means that `SIGKILL` ended the program. First I look at `State.OOMKilled` with `docker inspect`. If it's `true`, the memory ran out, and I watch the use with `docker stats`. If it's `false`, somebody used `docker kill`, or the program didn't react to `docker stop` in time.", "১৩৭ মানে `SIGKILL` প্রোগ্রামটি বন্ধ করেছে। প্রথমে `docker inspect` দিয়ে `State.OOMKilled` দেখি। মান `true` হলে মেমোরি ফুরিয়ে গিয়েছিল, তখন `docker stats` দিয়ে ব্যবহার লক্ষ করি। মান `false` হলে হয় কেউ `docker kill` চালিয়েছেন, নয়তো প্রোগ্রাম সময়মতো `docker stop`-এ সাড়া দেয়নি।"],
+    },
+    {
+      q: ["How do you choose a good memory limit?", "মেমোরির সীমা কত দেবেন, তা কীভাবে ঠিক করেন?"],
+      a: ["I measure instead of guessing. I run the program with realistic work, watch it with `docker stats`, and set the limit clearly above the highest value. If it's too low, normal work gets killed. If it's too high, it doesn't protect the other containers. All limits together should fit into the memory of the computer.", "অনুমান না করে মেপে দেখি। সত্যিকারের মতো কাজ দিয়ে প্রোগ্রামটি চালাই, `docker stats` দিয়ে লক্ষ করি, আর সবচেয়ে বেশি যে মান পাই তার চেয়ে বেশ কিছুটা ওপরে সীমা দিই। সীমা খুব কম হলে সাধারণ কাজেও প্রোগ্রাম মারা পড়ে। খুব বেশি হলে অন্য Container রক্ষা পায় না। সব সীমার যোগফল কম্পিউটারের মেমোরির মধ্যে থাকা উচিত।"],
+    },
+  ],
+  "build-secrets-and-cache": [
+    {
+      q: ["Your build needs a token for a private package. How do you pass it in?", "Image তৈরি করতে একটি ব্যক্তিগত Package-এর Token লাগবে। সেটি কীভাবে দেবেন?"],
+      a: ["With a secret mount. I start the build with `--secret id=npmrc,src=…`, and in the `Dockerfile` only one `RUN` step asks for it with `--mount=type=secret`. The file exists while this step runs and never becomes part of a layer. With `ARG`, the token would appear in `docker history`, and with `ENV` it would stay in the image.", "Secret Mount দিয়ে। Build চালাই `--secret id=npmrc,src=…` লিখে, আর `Dockerfile`-এ মাত্র একটি `RUN` ধাপ `--mount=type=secret` দিয়ে সেটি চায়। ধাপটি চলার সময় ফাইলটি থাকে, কোনো স্তরের অংশ হয় না। `ARG` দিলে Token দেখা যেত `docker history`-তে, আর `ENV` দিলে তা Image-এই থেকে যেত।"],
+    },
+    {
+      q: ["What is the difference between layer caching and a cache mount?", "Layer Caching আর Cache Mount-এর পার্থক্য কী?"],
+      a: ["Layer caching is all or nothing. If the files of a step haven't changed, Docker skips it. If they have, the whole step runs again. A cache mount helps in the second case: the step runs, but it finds the downloads from last time. The build must also work with an empty cache, because a new machine starts without one.", "Layer Caching-এ হয় পুরোটা, নয় কিছুই না। ধাপের ফাইল না বদলালে Docker ধাপটি বাদ দেয়, বদলালে পুরো ধাপ আবার চলে। দ্বিতীয় ক্ষেত্রে সাহায্য করে Cache Mount: ধাপটি চলে, তবে আগেরবারের ডাউনলোডগুলো হাতের কাছেই পায়। Cache ফাঁকা থাকলেও Build সফল হতে হবে, কারণ নতুন কম্পিউটারে তা থাকে না।"],
+    },
+  ],
+  "multi-platform-images": [
+    {
+      q: ["How can `docker pull node:24-alpine` give a Mac and a server different images?", "`docker pull node:24-alpine` চালালে Mac ও সার্ভার আলাদা Image পায় কীভাবে?"],
+      a: ["The name doesn't lead to one image, but to a manifest list. This list has an entry for each platform, such as `linux/amd64` and `linux/arm64`, with a digest that points to the right version. Docker compares it with the computer and downloads only the version that fits. I can see the list with `docker buildx imagetools inspect`.", "নামটি একটি Image-এ নয়, একটি Manifest List-এ নিয়ে যায়। সেখানে `linux/amd64` ও `linux/arm64`-এর মতো প্রতিটি Platform-এর জন্য একটি করে তথ্য থাকে, আর তার Digest ঠিক সংস্করণটি দেখিয়ে দেয়। Docker কম্পিউটারের সঙ্গে মিলিয়ে শুধু উপযুক্ত সংস্করণটি নামায়। `docker buildx imagetools inspect` দিয়ে তালিকাটি দেখা যায়।"],
+    },
+    {
+      q: ["A build for two platforms is very slow. How can you speed it up?", "দুটি Platform-এর জন্য Image তৈরি করতে খুব বেশি সময় লাগছে। কীভাবে কমাবেন?"],
+      a: ["The slow part is usually the emulation with QEMU. If the result of the first stage fits every processor, such as plain JavaScript, I write `FROM --platform=$BUILDPLATFORM` there. Then this stage runs on the real processor. For compiled packages, I need cross-compilation, or one build computer for each processor type.", "বেশির ভাগ সময় ধীর অংশটি হলো QEMU দিয়ে নকল করা। প্রথম পর্যায়ের ফলাফল সব প্রসেসরে চললে, যেমন শুধু JavaScript হলে, সেখানে লিখি `FROM --platform=$BUILDPLATFORM`। তখন ওই পর্যায় সত্যিকারের প্রসেসরেই চলে। Compile করা Package থাকলে লাগে Cross-compilation, অথবা প্রতিটি প্রসেসরের জন্য আলাদা একটি কম্পিউটার।"],
+    },
+  ],
 };
