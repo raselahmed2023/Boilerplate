@@ -17,11 +17,13 @@ function setMenu(open) {
   sidebar.classList.toggle("open", open);
   backdrop.hidden = !open;
   menuButton.setAttribute("aria-expanded", String(open));
+  for (const part of $$(".skip-link, .bar, main, .transport, .footer")) part.inert = open; // The keyboard stays in the menu.
   (open ? $(".close-button") : menuButton).focus();
 }
 menuButton.addEventListener("click", () => setMenu(true));
 $(".close-button").addEventListener("click", () => setMenu(false));
 backdrop.addEventListener("click", () => setMenu(false));
+matchMedia("(min-width: 72rem)").addEventListener("change", () => { if (sidebar.classList.contains("open")) setMenu(false); });
 
 const search = $("#search");
 const input = $("#search-input");
@@ -51,10 +53,7 @@ document.addEventListener("keydown", (event) => {
   if (!results.hidden) { results.hidden = true; input.focus(); }
 });
 
-// Bring the current tutorial and lesson into view inside their own lists.
-const strip = $(".strip ul");
-const tab = strip && $("[aria-current]", strip);
-if (tab) strip.scrollLeft = tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
+// Bring the current lesson into view inside its list.
 const current = $(".lesson-menu [aria-current]");
 if (current && sidebar.clientHeight < sidebar.scrollHeight) sidebar.scrollTop = current.offsetTop - sidebar.clientHeight / 3;
 
@@ -69,14 +68,19 @@ const loadLessons = () => (lessons ??= fetch(`${strings.assets}/search-${strings
 
 function showMessage(text) {
   const message = document.createElement("p");
-  message.textContent = text;
+  message.textContent = status.textContent = text;
   results.replaceChildren(message);
 }
 
 async function runSearch() {
   const query = input.value;
   const terms = plain(query).split(/\s+/).filter(Boolean);
-  if (terms.length === 0) return void (results.hidden = true);
+  status.textContent = "";
+  if (terms.length === 0) {
+    results.replaceChildren();
+    results.hidden = true;
+    return;
+  }
   try {
     const list = await loadLessons();
     if (query !== input.value) return; // A newer search has started.
@@ -101,7 +105,8 @@ async function runSearch() {
 
 let searchTimer;
 input.addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(runSearch, 100); });
-input.addEventListener("focus", runSearch);
+input.addEventListener("focus", ({ relatedTarget }) => { if (!search.contains(relatedTarget)) runSearch(); });
+search.addEventListener("focusout", ({ relatedTarget }) => { if (relatedTarget && !search.contains(relatedTarget)) results.hidden = true; });
 search.addEventListener("submit", async (event) => {
   event.preventDefault();
   await runSearch();
@@ -132,23 +137,6 @@ for (const button of $$(".copy")) {
     timer = setTimeout(() => { button.textContent = strings.copy; status.textContent = ""; }, 2000);
   });
 }
-
-/* Video: YouTube is asked for nothing until somebody presses play ------------------- */
-
-const player = $("a.player");
-player?.addEventListener("click", (event) => {
-  if (event.ctrlKey || event.metaKey || event.shiftKey) return; // Open it on YouTube instead.
-  event.preventDefault();
-  const { video, start, title } = player.dataset;
-  const frame = document.createElement("iframe");
-  frame.className = "player";
-  frame.src = `https://www.youtube-nocookie.com/embed/${video}?autoplay=1&rel=0${start ? `&start=${start}` : ""}`;
-  frame.title = title;
-  frame.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
-  frame.referrerPolicy = "strict-origin-when-cross-origin"; // YouTube refuses to play without it.
-  player.replaceWith(frame);
-  frame.focus();
-});
 
 /* Exercises and quizzes ------------------------------------------------------------ */
 
@@ -256,6 +244,13 @@ if (examiner) {
 
 function showProgress() {
   const { lessons: done, quizzes } = getProgress();
+  for (const mark of $$(".track [data-lesson]")) mark.classList.toggle("done", done.has(mark.dataset.lesson));
+  for (const count of $$("[data-count]")) {
+    const ids = count.dataset.count.split(" ");
+    const finished = ids.filter((id) => done.has(id)).length;
+    count.textContent = `${digits(finished)} / ${digits(ids.length)}`;
+    count.classList.toggle("done", finished === ids.length);
+  }
   for (const link of $$("a[data-lesson]")) {
     const finished = done.has(link.dataset.lesson);
     if (finished === link.classList.contains("done")) continue;
@@ -283,12 +278,12 @@ function showProgress() {
 onProgress(showProgress);
 showProgress();
 
-// The start page leads back to the lesson that was open last.
+// The start page and the page of a tutorial lead back to the lesson that was open last.
 const lesson = $("main[data-lesson]");
 if (lesson) saveLast(lesson.dataset.lesson);
 const start = $("[data-continue]");
 const { last } = getProgress();
-if (start && last) {
+if (start && last?.startsWith(start.dataset.tutorial ? `${start.dataset.tutorial}/` : "")) {
   loadLessons().then((list) => {
     const found = list.find(({ url }) => url.endsWith(`/${last}`));
     if (!found) return;
@@ -298,4 +293,11 @@ if (start && last) {
 }
 
 /* Larger parts load only on the pages that need them. */
-if ($(".editor")) import("./editor.js").then(({ startEditor }) => $$(".editor").forEach((node) => startEditor(node, strings)));
+if ($(".video")) import("./video.js").then(({ startVideo }) => $$(".video").forEach((node) => startVideo(node, strings)));
+if ($(".editor")) import("./editor.js").then(({ startEditor }) => {
+  for (const node of $$(".editor")) {
+    const editor = startEditor(node, strings);
+    const cast = node.closest(".cast");
+    if (cast) import("./cast.js").then(({ startCast }) => startCast(cast, editor));
+  }
+});

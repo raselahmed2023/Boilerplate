@@ -1,17 +1,17 @@
 {
   "nosql-document-model": {"id":"GV9VBwH_h1U","title":"MongoDB Explained in 10 Minutes | SQL vs NoSQL | Jumpstart","channel":"MongoDB"},
-  "bson-vs-json": {"id":"afnvmbZ6Xac","title":"#53 What is BSON data format | Getting Started with MongoDB | A Complete NODE JS Course","channel":"procademy"},
+  "bson-vs-json": [{"id":"afnvmbZ6Xac","title":"#53 What is BSON data format | Getting Started with MongoDB | A Complete NODE JS Course","channel":"procademy"},{"id":"kumR6GGmTx0","title":"MongoDB Data Types: 05 What is MongoDB ObjectId?","channel":"Bogdan Stashchuk"}],
   "collections-crud": {"id":"bX4zYrhg_Ig","title":"Quick Start with Mongoose: MongoDB in 18 Minutes","channel":"Web Dev With Ron"},
-  "connection-handling": {"id":"s0anSjEeua8","title":"MERN Stack Tutorial #4 - MongoDB Atlas & Mongoose","channel":"Net Ninja"},
-  "pagination-filtering": {"id":"GCWjuAEcW6M","title":"How to Implement Mongoose Pagination with Expressjs API","channel":"Michael Kitas"},
+  "connection-handling": [{"id":"s0anSjEeua8","title":"MERN Stack Tutorial #4 - MongoDB Atlas & Mongoose","channel":"Net Ninja"},{"id":"rcoBTlvvOqA","title":"Connection Pooling Explained: Boost Database Performance!","channel":"CodeLucky"}],
+  "pagination-filtering": [{"id":"Tqe0Knpt6lY","title":"Node.js Rest Api with Express & MongoDB 8 - Filtering, Sorting, and Pagination","channel":"ProgrammingKnowledge"},{"id":"AMszC3yAbbw","title":"API Pagination - Why OFFSET Breaks and Cursors Don't","channel":"LearnThatStack"}],
   "embedding-vs-referencing": {"id":"QAqK-R9HUhc","title":"MongoDB Schema Design Best Practices","channel":"MongoDB"},
-  "schema-validation": {"id":"8ID7sPJVmv0","title":"#88 Data Validators: Built-in validators | Using MongoDB with Express | A Complete NODE JS Course","channel":"procademy"},
-  "indexing-performance": {"id":"Kzgm44qVt3c","title":"Optimize MongoDB Queries with Indexes | Explain Plan, COLLSCAN, IXSCAN","channel":"VisuaLeaf"},
-  "aggregation-pipeline": {"id":"1XCo3Bd69KQ","title":"MongoDB Aggregation Pipelines Tutorial","channel":"Evan Gudmestad"},
+  "schema-validation": [{"id":"8ID7sPJVmv0","title":"#88 Data Validators: Built-in validators | Using MongoDB with Express | A Complete NODE JS Course","channel":"procademy"},{"id":"x5usRCIfCpk","title":"#89 Data Validators: Custom validators | Using MongoDB with Express | A Complete NODE JS Course","channel":"procademy"},{"id":"zOOTnH_h7jQ","title":"MongoDB Schema Validation Quickstart (Step-by-Step) | Rules, Levels, & Actions","channel":"MongoDB for Developers"}],
+  "indexing-performance": [{"id":"Kzgm44qVt3c","title":"Optimize MongoDB Queries with Indexes | Explain Plan, COLLSCAN, IXSCAN","channel":"VisuaLeaf"},{"id":"uGR45CR6nRo","title":"How To: Unique Index In MongoDB | Unique Constraint Compound Index","channel":"Gokce DB"}],
+  "aggregation-pipeline": [{"id":"Xirdj9P4AAU","title":"#82 Aggregation pipeline: $match & $group | Using MongoDB with Express | A Complete NODE JS Course","channel":"procademy"},{"id":"WWnWrv2AVMY","title":"#83 Aggregation pipeline: $unwind & $project |Using MongoDB with Express | A Complete NODE JS Course","channel":"procademy"}],
   "transactions": {"id":"bdS03tgD2QQ","title":"MongoDB & Node.js: Create an ACID Transaction (Part 3 of 4)","channel":"MongoDB"},
-  "compound-indexes": {"id":"2i415AGT1cs","title":"49. Create Compound Index and apply it for the multiple fields in the document - MongoDB","channel":"Leela Web Dev"},
-  "advanced-aggregation": {"id":"_U1x97FNhYw","title":"MongoDB Joins Made Easy: How to Use $lookup and $unwind","channel":"ProgrammingKnowledge"},
+  "compound-indexes": [{"id":"Z6_uA61ED8M","title":"MongoDB Compound Index and Indexing","channel":"The Zeroth Mind"},{"id":"dXA8KaEYV6M","title":"The Golden Rule for Composite Index Column Order","channel":"ByteDistrict"},{"id":"WCoSggRyUWg","title":"Covered Queries In MongoDB Explained | MongoDB Analyzing Queries | MongoDB Tutorial | SimpliCode","channel":"SimpliCode"}],
+  "advanced-aggregation": [{"id":"_U1x97FNhYw","title":"MongoDB Joins Made Easy: How to Use $lookup and $unwind","channel":"ProgrammingKnowledge"},{"id":"DGl91aF0zTQ","title":"Aggregation Framework Example in MongoDB Shell ($match, $facet)","channel":"Aditya Chandra"}],
   "change-streams": {"id":"9LA7_CSyZb8","title":"MongoDB & Node.js: Change Streams & Triggers (Part 4 of 4)","channel":"MongoDB"},
-  "replication-and-concerns": {"id":"uXdxhf5QiaU","title":"MongoDB Whiteboard: Write Concerns 101","channel":"Colin Talks Tech"},
-  "sharding": {"id":"NjvyFmuuRM4","title":"Chalk Talk: How to Choose the Perfect Shard Key (MongoDB World 2022)","channel":"MongoDB"}
+  "replication-and-concerns": [{"id":"MDRVz_j-CZU","title":"MongoDB Replication & Failovers in Under 5 Minutes","channel":"Colin Talks Tech"},{"id":"uXdxhf5QiaU","title":"MongoDB Whiteboard: Write Concerns 101","channel":"Colin Talks Tech"},{"id":"oHNtrVXqzwg","title":"MongoDB Read Preferences Explained: Primary, Secondary & Nearest!","channel":"CodeLucky"}],
+  "sharding": [{"id":"NjvyFmuuRM4","title":"Chalk Talk: How to Choose the Perfect Shard Key (MongoDB World 2022)","channel":"MongoDB"},{"id":"DeORAWoxxIs","title":"MongoDB Sharding Explained: Horizontal Scaling for Beginners","channel":"CodeLucky"}]
 }

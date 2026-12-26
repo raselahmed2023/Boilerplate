@@ -1,17 +1,17 @@
 {
   "working-tree-staging-commits": {"id":"7exFDGHgQcw","title":"Staging & Committing Changes [Learn Git Video Course]","channel":"Tower"},
-  "core-commands": {"id":"HVsySz-h9r4","title":"Git Tutorial for Beginners: Command-Line Fundamentals","channel":"Corey Schafer"},
-  "branching-merging": {"id":"sgzkY5vFKQQ","title":"Git Tutorial 6: Branches (Create, Merge, Delete a branch)","channel":"codebasics"},
+  "core-commands": [{"id":"HVsySz-h9r4","title":"Git Tutorial for Beginners: Command-Line Fundamentals","channel":"Corey Schafer"},{"id":"3KrjEytC5qc","title":"Creating a .gitignore file - How we can use git ignore to prevent adding unwanted files to git","channel":"GitGuardian"},{"id":"Rli4S_7OVUU","title":"git rm --cached vs .gitignore: Stop Tracking a File | Git Ep 10 Part 2","channel":"Learn Agentic AI"}],
+  "branching-merging": [{"id":"sgzkY5vFKQQ","title":"Git Tutorial 6: Branches (Create, Merge, Delete a branch)","channel":"codebasics"},{"id":"3Kb9glVJBJM","title":"Git Types of Merges","channel":"JayPMedia"}],
   "conventional-commits": {"id":"8JvdNBg8Kys","title":"How to write commit messages properly: Conventional Git Commits","channel":"Code Caffeine"},
-  "pull-requests-reviews": {"id":"nCKdihvneS0","title":"How to create a pull request in 4 min | GitHub for Beginners","channel":"GitHub"},
+  "pull-requests-reviews": [{"id":"nCKdihvneS0","title":"How to create a pull request in 4 min | GitHub for Beginners","channel":"GitHub"},{"id":"lSnbOtw4izI","title":"How to Review a Pull Request in GitHub the RIGHT Way","channel":"CoderDave"},{"id":"HWRzJKO7C0o","title":"How to Add Branch Rules, CodeOwners, Pull Request Templates | Git & Source Control #11","channel":"Swiftful Thinking"}],
   "merge-conflicts": {"id":"DloR0BOGNU0","title":"Never fear merge conflicts again - git merge/pull tutorial","channel":"Philomatics"},
-  "merge-vs-rebase": {"id":"0chZFIZLR_0","title":"Git MERGE vs REBASE: Everything You Need to Know","channel":"ByteByteGo"},
-  "stash": {"id":"DeU6opFU_zw","title":"Git STASH Explained in Simple Words","channel":"Academind"},
-  "reset-vs-revert": {"id":"GytsxgB4-HU","title":"Undo a git commit - git reset/revert - pushed/not pushed","channel":"Philomatics"},
-  "github-actions-ci": {"id":"R8_veQiYBjI","title":"GitHub Actions Tutorial - Basic Concepts and CI/CD Pipeline with Docker","channel":"TechWorld with Nana"},
+  "merge-vs-rebase": [{"id":"0chZFIZLR_0","title":"Git MERGE vs REBASE: Everything You Need to Know","channel":"ByteByteGo"},{"id":"TgR_fYGoruM","title":"Git tips and tricks. Day 24: git push --force-with-lease","channel":"Dave Liddament"}],
+  "stash": [{"id":"DeU6opFU_zw","title":"Git STASH Explained in Simple Words","channel":"Academind"},{"id":"WJSKompBwds","title":"git stash untracked files example","channel":"Cameron McKenzie"}],
+  "reset-vs-revert": [{"id":"GytsxgB4-HU","title":"Undo a git commit - git reset/revert - pushed/not pushed","channel":"Philomatics"},{"id":"FyRaadvL1Ws","title":"025 Git reset modes","channel":"Dan Gitschooldude"}],
+  "github-actions-ci": [{"id":"eB0nUzAI7M8","title":"5 Ways to DevOps-ify your App - Github Actions Tutorial","channel":"Fireship"},{"id":"Ijz_6vPa8RI","title":"Mastering Matrix Jobs in GitHub Actions","channel":"Mickey Gousset"},{"id":"JMHs5lYpvAM","title":"GitHub Actions: Limit workflow runs & Control permissions for GITHUB_TOKEN","channel":"GitHub"}],
   "git-internals": {"id":"bSA91XTzeuA","title":"Inside the Hidden Git Folder - Computerphile","channel":"Computerphile"},
-  "interactive-rebase": {"id":"42392W7SgnE","title":"git interactive rebase - Undo, Edit & Squash git commits with a single command","channel":"Philomatics"},
+  "interactive-rebase": [{"id":"42392W7SgnE","title":"git interactive rebase - Undo, Edit & Squash git commits with a single command","channel":"Philomatics"},{"id":"qOrWmIHQL20","title":"Git tips and tricks. Day 17: git rebase -i --autosquash","channel":"Dave Liddament"}],
   "cherry-pick": {"id":"i657Bg_HAWI","title":"Git CHERRY PICK Tutorial","channel":"The Modern Coder"},
-  "reflog-and-recovery": {"id":"NPKR4lldBDU","title":"More Productive in Git #7: Reflog","channel":"Tower"},
-  "bisect": {"id":"Q-kqm0AgJZ8","title":"Git bisect is insanely good (and so easy)","channel":"Joshua Morony"}
+  "reflog-and-recovery": {"id":"K7-wrGpnqUM","title":"How to Rescue Your Commits with Git Reflog","channel":"System Crafters"},
+  "bisect": [{"id":"Q-kqm0AgJZ8","title":"Git bisect is insanely good (and so easy)","channel":"Joshua Morony"},{"id":"C2C7FTI8nB4","title":"finding regressions with git bisect (intermediate) anthony explains #026","channel":"anthonywritescode"}]
 }

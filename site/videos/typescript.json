@@ -1,19 +1,19 @@
 {
   "strict-tsconfig": {"id":"eJXVEju3XLM","title":"The TSConfig Cheat Sheet","channel":"Matt Pocock"},
-  "basic-types": {"id":"0DzDqtcxnz0","title":"TypeScript Tutorial #3 - Type Basics","channel":"Net Ninja"},
+  "basic-types": [{"id":"0DzDqtcxnz0","title":"TypeScript Tutorial #3 - Type Basics","channel":"Net Ninja"},{"id":"9dw2ik9N8wo","title":"Typescript Objects, Arrays, Tuples & Enums | Basics Tutorial","channel":"Dave Gray"}],
   "union-and-intersection-types": {"id":"EsoRUqFutYU","title":"The KEY to unions and intersections in TypeScript","channel":"Andrew Burgess"},
   "type-vs-interface": {"id":"crjIq7LEAYw","title":"TypeScript Interfaces vs Types","channel":"Harry Wolff"},
-  "function-and-async-return-types": {"id":"jXoSaX_yFh4","title":"TypeScript Tutorial #8 - Function Basics","channel":"Net Ninja"},
+  "function-and-async-return-types": [{"id":"jXoSaX_yFh4","title":"TypeScript Tutorial #8 - Function Basics","channel":"Net Ninja"},{"id":"YpT0rCWdCaE","title":"Any, unknown, never, and void in TypeScript","channel":"TypeScript with Benny Code"},{"id":"TCYhr_UMZkI","title":"How does async/await work with TypeScript and ECMAScript 2017? - Firecasts","channel":"Firebase"}],
   "generics": {"id":"EcCTIExsqmI","title":"Learn TypeScript Generics In 13 Minutes","channel":"Web Dev Simplified"},
-  "utility-types": {"id":"EU0TB_8KHpY","title":"TypeScript's Utility Types... Blazing fast","channel":"Matt Pocock"},
+  "utility-types": {"id":"YN4RoihmVKM","title":"Typescript Utility Types | TS Beginners Tutorial","channel":"Dave Gray"},
   "narrowing-and-type-guards": {"id":"rewRQA9rBvs","title":"TypeScript Fundamentals - #13 Type Narrowing Using Type Guards and Type Predicates","channel":"Joy of Code"},
-  "discriminated-unions": {"id":"xsfdypZCLQ8","title":"This Is One Of My Favorite TypeScript Features","channel":"Web Dev Simplified"},
+  "discriminated-unions": [{"id":"xsfdypZCLQ8","title":"This Is One Of My Favorite TypeScript Features","channel":"Web Dev Simplified"},{"id":"aldIFYWu6xc","title":"TypeScript NEVER type","channel":"basarat"}],
   "unknown-vs-any": {"id":"wOa67sZyO54","title":"TypeScript UNKNOWN and ANY types - Advanced TypeScript","channel":"basarat"},
-  "as-const-and-enums": {"id":"jjMbPt_H3RQ","title":"Enums considered harmful","channel":"Matt Pocock"},
-  "keyof": {"id":"45gSwNdWSjU","title":"What does KEYOF mean in TypeScript (safety for dynamic JavaScript)","channel":"basarat"},
-  "mapped-types": {"id":"0-BsmzlMMIw","title":"No BS TS #14 - Mapped Types in Typescript","channel":"Jack Herrington"},
-  "conditional-types": {"id":"hLZXJTm7TEk","title":"Infer is easier than you think","channel":"Matt Pocock"},
+  "as-const-and-enums": [{"id":"6M9aZzm-kEc","title":"as const: the most underrated TypeScript feature","channel":"Matt Pocock"},{"id":"jjMbPt_H3RQ","title":"Enums considered harmful","channel":"Matt Pocock"}],
+  "keyof": [{"id":"45gSwNdWSjU","title":"What does KEYOF mean in TypeScript (safety for dynamic JavaScript)","channel":"basarat"},{"id":"Ckn7UrkonD4","title":"KEYOF + TYPEOF is an amazing combination in TypeScript","channel":"Deeecode"}],
+  "mapped-types": [{"id":"0-BsmzlMMIw","title":"No BS TS #14 - Mapped Types in Typescript","channel":"Jack Herrington"},{"id":"0zgWo_gnzVI","title":"Mapped type MODIFIERS in TypeScript - Advanced TypeScript","channel":"basarat"},{"id":"gRf8ZbvLcAA","title":"TypeScript Mapped Types as clauses // Hidden Gem","channel":"basarat"}],
+  "conditional-types": {"id":"QFWrbNehKk0","title":"Conditional Types - Advanced TypeScript","channel":"Dmytro Danylov"},
   "template-literal-types": {"id":"8KIkLPQPt98","title":"TypeScript Template Literal Types // So much power","channel":"basarat"},
   "branded-types": {"id":"aP6w2OzidYM","title":"Stop Writing Your ID Types Like This","channel":"Web Dev Simplified"},
-  "satisfies": {"id":"6uJeT7y6CCo","title":"Satisfies Operator - new TypeScript 4.9 feature!","channel":"Andrew Burgess"}
+  "satisfies": [{"id":"r1L35zxZQPE","title":"Most TS devs don't understand 'satisfies'","channel":"Matt Pocock"},{"id":"bGhUyJE2bCk","title":"Be careful with the `as` keyword in TypeScript","channel":"Steve (Builder.io)"}]
 }

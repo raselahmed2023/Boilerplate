@@ -17,6 +17,11 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.4",
+    "@fontsource-variable/anek-bangla": "6.0.0",
+    "@fontsource-variable/jetbrains-mono": "6.0.0",
+    "@fontsource-variable/lexend": "6.0.0",
+    "esbuild": "0.28.2",
+    "graphql": "17.1.0",
     "pyodide": "314.0.8",
     "typescript": "5.9.3"
   }

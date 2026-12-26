@@ -17,6 +17,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { loadPyodide } from "pyodide";
 import ts from "typescript";
 import { librarySql } from "../content.mjs";
+import { TUTORIALS } from "../tutorials.mjs";
 
 const EXAMPLES = join(dirname(fileURLToPath(import.meta.url)), "..", "examples");
 const files = (folder, ending) => readdirSync(join(EXAMPLES, folder)).filter((name) => name.endsWith(ending)).sort();
@@ -31,7 +32,7 @@ const REFUSED = {
   "roles-and-privileges.sql": /permission denied for table members/,
 };
 
-test("JavaScript", async (t) => {
+test("javascript", async (t) => {
   const products = readFileSync(join(EXAMPLES, "..", "..", "03-javascript", "data", "products.json"), "utf8");
   t.mock.method(globalThis, "fetch", async (path) => new Response(products, { status: path === "/samples/products.json" ? 200 : 404 }));
   for (const name of files("javascript", ".js")) {
@@ -43,7 +44,7 @@ test("JavaScript", async (t) => {
   }
 });
 
-test("TypeScript", async (t) => {
+test("typescript", async (t) => {
   const names = files("typescript", ".ts");
   const paths = names.map((name) => join(EXAMPLES, "typescript", name));
   const options = { strict: true, noUncheckedIndexedAccess: true, target: ts.ScriptTarget.ES2023, module: ts.ModuleKind.ESNext, moduleDetection: ts.ModuleDetectionKind.Force, lib: ["lib.es2023.d.ts", "lib.dom.d.ts"], types: [] };
@@ -60,22 +61,39 @@ test("TypeScript", async (t) => {
   }
 });
 
-test("Python", async (t) => {
-  const require = createRequire(import.meta.url);
-  const python = await loadPyodide({ indexURL: dirname(require.resolve("pyodide/package.json")) });
-  for (const name of files("python", ".py")) {
-    await t.test(name, async () => {
-      const output = [];
-      python.setStdout({ batched: (text) => output.push(text) });
-      python.setStderr({ batched: (text) => output.push(text) });
-      const globals = python.toPy({ __name__: "__main__" });
-      await python.runPythonAsync(read("python", name), { globals, filename: "main.py" });
-      assert.ok(output.length > 0, "it prints something");
+test("graphql", { skip: !TUTORIALS.some(({ slug }) => slug === "graphql") }, async (t) => {
+  for (const [folder, name] of [...files("graphql", ".js").map((name) => ["graphql", name]), [".", "start.graphql.js"]]) {
+    await t.test(name, async (t) => {
+      const lines = [];
+      t.mock.method(console, "log", (...values) => lines.push(values));
+      await asModule(read(folder, name).replace(/(\bfrom\s*)"graphql"/g, `$1"${import.meta.resolve("graphql")}"`));
+      assert.ok(lines.length > 0, "it prints something");
     });
   }
 });
 
-test("PostgreSQL", async (t) => {
+// The browser gets NumPy and pandas from the same server.
+for (const { slug } of TUTORIALS.filter(({ runs }) => runs === "python")) {
+  test(slug, async (t) => {
+    const require = createRequire(import.meta.url);
+    const python = await loadPyodide({ indexURL: dirname(require.resolve("pyodide/package.json")) });
+    for (const name of files(slug, ".py")) {
+      await t.test(name, async () => {
+        const output = [];
+        const code = read(slug, name);
+        await python.loadPackagesFromImports(code, { messageCallback() {} });
+        python.setStdout({ batched: (text) => output.push(text) });
+        python.setStderr({ batched: (text) => output.push(text) });
+        const globals = python.toPy({ __name__: "__main__" });
+        await python.runPythonAsync(code, { globals, filename: "main.py" });
+        assert.ok(output.length > 0, "it prints something");
+        assert.doesNotMatch(output.join("\n"), /Warning:/, "no warnings");
+      });
+    }
+  });
+}
+
+test("postgresql", async (t) => {
   const library = await PGlite.create();
   await library.exec(librarySql());
   const copy = await library.dumpDataDir("none");
@@ -92,11 +110,28 @@ test("PostgreSQL", async (t) => {
   }
 });
 
+// The website sends Go to the Go Playground. The test uses the Go on this computer, if there is one.
+const go = process.env.GO ?? "go";
+function hasGo() {
+  try { return Boolean(execFileSync(go, ["version"], { stdio: "pipe" })); } catch { return false; }
+}
+test("go", { skip: !TUTORIALS.some(({ slug }) => slug === "go") || (!hasGo() && "Go is not installed") }, async (t) => {
+  const run = promisify(execFile);
+  await Promise.all([...files("go", ".go").map((name) => join("go", name)), "start.go"].map((path) => t.test(path, async () => {
+    const file = join(EXAMPLES, path);
+    await run(go, ["vet", file]);
+    const { stdout } = await run(go, ["run", file]);
+    assert.ok(stdout.length > 0, "it prints something");
+    const { stdout: formatted } = await run(join(dirname(go), "gofmt"), ["-l", file]).catch(() => ({ stdout: "" }));
+    assert.equal(formatted, "", "gofmt changes nothing");
+  })));
+});
+
 // The website sends Rust to the Rust Playground. The test uses the compiler on this computer, if there is one.
 function hasRust() {
   try { return Boolean(execFileSync("rustc", ["--version"])); } catch { return false; }
 }
-test("Rust", { skip: !hasRust() && "Rust is not installed", concurrency: 4 }, async (t) => {
+test("rust", { skip: !hasRust() && "Rust is not installed", concurrency: 4 }, async (t) => {
   const run = promisify(execFile);
   const folder = mkdtempSync(join(tmpdir(), "rust-examples-"));
   t.after(() => rmSync(folder, { recursive: true, force: true }));
@@ -119,6 +154,22 @@ test("console.log shows values like Node.js does", () => {
   assert.equal(shown("new Map([[1, 2]])"), "Map(1) { 1 => 2 }");
   assert.equal(shown("new RangeError('too big')"), "RangeError: too big");
   assert.equal(shown("(() => { const a = {}; a.self = a; return a; })()"), "{ self: [Circular] }");
+});
+
+test("endless printing reaches the page in groups", async () => {
+  const context = { URL, Blob, console: {}, performance, setTimeout, clearTimeout };
+  runInNewContext(readFileSync(join(EXAMPLES, "..", "assets", "workers", "console.js"), "utf8"), context);
+  const posts = [];
+  const send = context.bundle((message) => posts.push(message));
+  for (let number = 1; number <= 20_000; number++) send({ type: "text", text: number });
+  send({ type: "done" });
+  const messages = posts.flatMap((post) => (post.type === "many" ? [...post.messages] : [post]));
+  assert.ok(posts.length < 700, `${posts.length} posts`);
+  assert.deepEqual(messages.slice(0, 500).map(({ text }) => text), Array.from({ length: 500 }, (_, index) => index + 1));
+  assert.deepEqual(messages.slice(-2).map(({ type, text }) => text ?? type), [20_000, "done"]);
+
+  send({ type: "text", text: "after the end" });
+  assert.equal(posts.at(-1).text, "after the end");
 });
 
 test("the starting code of each language", async (t) => {

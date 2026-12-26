@@ -1,5 +1,5 @@
 {
-  "feature-folders": {"id":"oNlMrpnUSFE","title":"Folder Structure for API's - Beginner, Intermediate, and Advanced","channel":"PedroTech"},
+  "feature-folders": [{"id":"oNlMrpnUSFE","title":"Folder Structure for API's - Beginner, Intermediate, and Advanced","channel":"PedroTech"},{"id":"ff62ijMbSLI","title":"Build Scalable Node.js Apps: Mastering the Repository Pattern with TypeScript","channel":"Alex Rusin"}],
   "zod-validation": {"id":"L6BE-U3oy80","title":"Learn Zod In 30 Minutes","channel":"Web Dev Simplified"},
   "one-answer-shape": {"id":"MfTLob6teJE","title":"BEYOND Status Codes! Better REST HTTP API Error Responses","channel":"CodeOpinion"},
   "authentication-vs-authorization": {"id":"F4jLpIJGyS4","title":"Difference between authentication and authorization","channel":"Hacker University"},
@@ -14,14 +14,14 @@
   "refresh-tokens": {"id":"s-4k5TcGKHg","title":"Refresh Token Rotation and Reuse Detection in Node.js JWT Authentication","channel":"Dave Gray"},
   "logout-and-blocking": {"id":"jzB4TfmOZyw","title":"How to revoke a JWT token | The JWT lifetime, blacklist and not-before policy","channel":"Hacker University"},
   "password-reset": {"id":"4ML_j17jsVg","title":"#112 Password Reset Functionality | Authentication & Authorization | A Complete NODE JS Course","channel":"procademy"},
-  "rate-limits-and-headers": {"id":"VZZLiVccwKk","title":"NodeJs Limiting Network Traffic - Express, Express Rate Limit","channel":"Raddy"},
-  "dependency-injection": {"id":"J1f5b4vcxCQ","title":"Dependency Injection, The Best Pattern","channel":"CodeAesthetic"},
-  "race-conditions": {"id":"_95dCYv2Xv4","title":"How to Avoid Double Booking and Race Conditions in Online Web Applications","channel":"Hussein Nasser"},
-  "logs-and-shutdown": {"id":"-OjPhPV6Rjs","title":"Here's how to Gracefully Shutdown your apps (with Node.js examples)","channel":"Software Developer Diaries"},
+  "rate-limits-and-headers": [{"id":"VZZLiVccwKk","title":"NodeJs Limiting Network Traffic - Express, Express Rate Limit","channel":"Raddy"},{"id":"tGMPWVl_l9Y","title":"Secure ExpressJS Application With Helmet","channel":"Maksim Ivanov"}],
+  "dependency-injection": [{"id":"XzdhzyAukMM","title":"Clean Code: SOLID - Beau teaches JavaScript","channel":"freeCodeCamp.org"},{"id":"J1f5b4vcxCQ","title":"Dependency Injection, The Best Pattern","channel":"CodeAesthetic"}],
+  "race-conditions": {"id":"fKI7qO0mS18","title":"How Booking Sites Prevent Double Bookings","channel":"Coder Hero"},
+  "logs-and-shutdown": [{"id":"I2mWnh66Bkg","title":"12 Logging BEST Practices in 12 minutes","channel":"Better Stack"},{"id":"i2-PxzYVVWA","title":"The hidden cost of poorly-designed /health endpoints..","channel":"Software Developer Diaries"},{"id":"-OjPhPV6Rjs","title":"Here's how to Gracefully Shutdown your apps (with Node.js examples)","channel":"Software Developer Diaries"}],
   "testing-logins": {"id":"FKnzS_icp20","title":"Testing Node Server with Jest and Supertest","channel":"Sam Meech-Ward"},
-  "oauth-and-pkce": {"id":"8y76W9FdHjE","title":"Demystifying OAuth Security: State vs. Nonce vs. PKCE","channel":"Auth0"},
-  "two-factor-codes": {"id":"ncS1H4SbaAw","title":"How Authenticator Apps ACTUALLY work (it's crazy)","channel":"All Things Secured"},
-  "csrf-and-xss": {"id":"80S8h5hEwTY","title":"Your App Is NOT Secure If You Don’t Use CSRF Tokens","channel":"Web Dev Simplified"},
-  "signing-key-rotation": {"id":"iSStmRn05nA","title":"RS256 vs HS256: What's the Difference?","channel":"Auth0"},
-  "account-enumeration": {"id":"Non_U2tGG6o","title":"Authentication Vulnerabilities - Lab #5 Username enumeration via response timing | Short Version","channel":"Rana Khalil"}
+  "oauth-and-pkce": [{"id":"t18YB3xDfXI","title":"An Illustrated Guide to OAuth and OpenID Connect","channel":"OktaDev"},{"id":"8y76W9FdHjE","title":"Demystifying OAuth Security: State vs. Nonce vs. PKCE","channel":"Auth0"}],
+  "two-factor-codes": [{"id":"ncS1H4SbaAw","title":"How Authenticator Apps ACTUALLY work (it's crazy)","channel":"All Things Secured"},{"id":"ykhl1RtwmVg","start":614,"title":"Add 2FA to Your Node.js App with otplib","channel":"Code With Joel"}],
+  "csrf-and-xss": [{"id":"80S8h5hEwTY","title":"Your App Is NOT Secure If You Don’t Use CSRF Tokens","channel":"Web Dev Simplified"},{"id":"pD6C1-zSxIM","title":"Cross-Site Scripting Explained with Examples and How to Prevent XSS with Content Security Policy","channel":"Hussein Nasser"}],
+  "signing-key-rotation": [{"id":"iSStmRn05nA","title":"RS256 vs HS256: What's the Difference?","channel":"Auth0"},{"id":"KQPuPbaf7vk","title":"How to use JWT with RSA key-pair in micro-services. (JWKS.JSON)","channel":"Mafia Codes"},{"id":"htzj9SkkhhA","title":"The new way to do Auth Keys in Supabase","channel":"Supabase"}],
+  "account-enumeration": [{"id":"qQAwP_N7YjI","title":"How to Remediate Account Enumeration Vulnerabilities","channel":"Raxis Offensive Security"},{"id":"Non_U2tGG6o","title":"Authentication Vulnerabilities - Lab #5 Username enumeration via response timing | Short Version","channel":"Rana Khalil"}]
 }

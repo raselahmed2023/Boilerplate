@@ -1,7 +1,8 @@
 /* PostgreSQL, compiled for the browser by the PGlite project. Every run gets a new database. */
+import "./console.js";
 import { PGlite } from "{{pglite}}/index.js";
 
-const send = (message) => postMessage(message);
+const send = bundle((message) => postMessage(message));
 let template = null;
 
 // Shows dates and numbers exactly as PostgreSQL writes them.

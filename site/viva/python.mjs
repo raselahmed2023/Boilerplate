@@ -47,7 +47,7 @@ export default {
     },
     {
       q: ["When do you use `stock[\"lamp\"]`, and when `stock.get(\"lamp\")`?", "কখন `stock[\"lamp\"]` আর কখন `stock.get(\"lamp\")` লিখবেন?"],
-      a: ["I use the square brackets when the key must be there, because a `KeyError` then shows me a real mistake. I use `get` when a missing key is normal, for example when a customer searches for a product. It returns `None`, and I must handle that case.", "Key থাকতেই হবে এমন হলে বর্গাকার বন্ধনী ব্যবহার করি, কারণ না থাকলে `KeyError` আমাকে আসল ভুলটি দেখিয়ে দেয়। Key না থাকা স্বাভাবিক হলে `get` ব্যবহার করি, যেমন ক্রেতা কোনো পণ্য খুঁজলে। তখন `None` আসতে পারে, তাই সেটিও সামলাতে হয়।"],
+      a: ["I use the square brackets when the key must be there, because a `KeyError` then shows me a real mistake. I use `get` when a missing key is normal, for example when a customer searches for a product. It returns `None`, and I must handle that case.", "Key থাকতেই হবে এমন হলে তৃতীয় বন্ধনী ব্যবহার করি, কারণ না থাকলে `KeyError` আমাকে আসল ভুলটি দেখিয়ে দেয়। Key না থাকা স্বাভাবিক হলে `get` ব্যবহার করি, যেমন ক্রেতা কোনো পণ্য খুঁজলে। তখন `None` আসতে পারে, তাই সেটিও সামলাতে হয়।"],
     },
   ],
   comprehensions: [
@@ -57,7 +57,7 @@ export default {
     },
     {
       q: ["How does a dict comprehension differ from a list comprehension?", "Dict Comprehension ও List Comprehension-এর পার্থক্য কী?"],
-      a: ["A list comprehension uses square brackets and gives one value per item. A dict comprehension uses curly braces and gives a key and a value with a colon between them, as in `{item.name: item.quantity for item in items}`. If a key comes twice, the last value wins.", "List Comprehension-এ থাকে বর্গাকার বন্ধনী, আর প্রতিটি তথ্যের জন্য একটি মান পাওয়া যায়। Dict Comprehension-এ থাকে দ্বিতীয় বন্ধনী, আর কোলন দিয়ে Key ও মান দুটিই লিখতে হয়, যেমন `{item.name: item.quantity for item in items}`। একই Key দুবার এলে শেষের মানটি থেকে যায়।"],
+      a: ["A list comprehension uses square brackets and gives one value per item. A dict comprehension uses curly braces and gives a key and a value with a colon between them, as in `{item.name: item.quantity for item in items}`. If a key comes twice, the last value wins.", "List Comprehension-এ থাকে তৃতীয় বন্ধনী, আর প্রতিটি তথ্যের জন্য একটি মান পাওয়া যায়। Dict Comprehension-এ থাকে দ্বিতীয় বন্ধনী, আর কোলন দিয়ে Key ও মান দুটিই লিখতে হয়, যেমন `{item.name: item.quantity for item in items}`। একই Key দুবার এলে শেষের মানটি থেকে যায়।"],
     },
   ],
   "exception-handling": [

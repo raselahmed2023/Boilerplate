@@ -8,7 +8,7 @@
 <script>
   // This page has no access to the website around it. It gets the reader's code
   // in a message, and replaces itself with it.
-  const send = (message) => parent.postMessage(message, "*");
+  const send = bundle((message) => parent.postMessage(message, "*"));
   captureConsole(send);
 
   // A page without an address of its own can't use localStorage, so give it a small one.

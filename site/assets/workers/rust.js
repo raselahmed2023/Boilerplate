@@ -5,7 +5,7 @@
 const LIMIT = 40_000;
 
 onmessage = async ({ data }) => {
-  const send = (stream, text) => { if (text.trim()) postMessage({ type: "text", stream, text: text.trimEnd() }); };
+  const send = (stream, text) => { if (text?.trim()) postMessage({ type: "text", stream, text: text.trimEnd() }); };
   let result;
   try {
     const response = await fetch("https://play.rust-lang.org/execute", {
@@ -20,7 +20,7 @@ onmessage = async ({ data }) => {
     return postMessage({ type: "unavailable" });
   }
   // Leaves out what Cargo says about its own work.
-  const messages = result.stderr.split("\n").filter((line) => !/^\s*(Compiling|Finished|Running) /.test(line)).join("\n");
+  const messages = (result.stderr ?? "").split("\n").filter((line) => !/^\s*(Compiling|Finished|Running) /.test(line)).join("\n");
   send("out", result.stdout);
   send(result.success ? "note" : "error", messages);
   postMessage({ type: "done" });

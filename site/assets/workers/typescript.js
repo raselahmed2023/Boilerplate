@@ -1,6 +1,6 @@
 /* Checks the types like `tsc --strict`, shows the problems, and then runs the program. */
 importScripts("console.js");
-const send = (message) => postMessage(message);
+const send = bundle((message) => postMessage(message));
 let ready = null;
 
 // What the example programs may use besides the language itself.
@@ -59,6 +59,8 @@ onmessage = async ({ data }) => {
     ready = null;
     return send({ type: "unavailable" });
   }
+  // The compiler stays loaded for the next run, but the timers of the last run must end.
+  for (let id = setTimeout(() => {}); id > 0; id--) clearTimeout(id);
   captureConsole(send);
   send({ type: "start" });
   const { problems, javascript } = compile(data.code);

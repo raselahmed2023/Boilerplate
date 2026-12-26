@@ -1,0 +1,21 @@
+{
+  "what-graphql-is": [{"id":"eIQh02xuVw4","title":"GraphQL Explained in 100 Seconds","channel":"Fireship"},{"id":"xMCnDesBggM","title":"GraphQL Crash Course #1 - What is GraphQL?","channel":"Net Ninja"}],
+  "schema-and-types": {"id":"ginCmJEdZ0g","title":"GraphQL Crash Course #4 - Schema & Types","channel":"Net Ninja"},
+  "queries": {"id":"39CPVkZE4nM","title":"GraphQL Crash Course #2 - Query Basics","channel":"Net Ninja"},
+  "arguments-and-variables": [{"id":"joMO4LwRa5Q","title":"GraphQL Crash Course #6 - Query Variables","channel":"Net Ninja"},{"id":"PQvux9OAaBE","title":"Using GraphQL Variables with Queries and Mutations","channel":"Jamie Barton"}],
+  "aliases-and-fragments": [{"id":"GymKy9nkXFU","title":"GraphQL Aliases","channel":"Jamie Barton"},{"id":"AAHR7eBKLU8","title":"How GraphQL Fragments Work","channel":"Ben Awad"}],
+  "resolvers": [{"id":"mjqfYgFyziU","title":"GraphQL Crash Course #5 - Resolver Functions","channel":"Net Ninja"},{"id":"-aQ_Io9m1GQ","title":"GraphQL Tutorial #13 - Type Relations","channel":"Net Ninja"}],
+  "mutations": [{"id":"MnDbZK6B8uE","title":"GraphQL Crash Course #8 - Mutations (Adding & Deleting Data)","channel":"Net Ninja"},{"id":"2wWNslOgfhU","title":"GraphQL Crash Course #9 - Update Mutation","channel":"Net Ninja"}],
+  "lists-and-null": [{"id":"c24Z_aQ0kvM","title":"GraphQL Nullability","channel":"Jamie Barton"},{"id":"68WiJpEQt6E","title":"Improving User Experiences with a Nullable Schema - Ernie Turner, Coinbase","channel":"GraphQL Working Groups"}],
+  "input-types-and-enums": [{"id":"YB0q1WshdLw","title":"GraphQL Input Types","channel":"Jamie Barton"},{"id":"Lt8CtEugpqc","title":"GraphQL for Java Developers: 03 - The GraphQL Schema","channel":"Dan Vega"},{"id":"ulUehX59RPk","title":"Graphql Basics Part 4 - Resolvers, Scalar and enum types","channel":"emancode"}],
+  "interfaces-and-unions": [{"id":"4du-oX1M0AI","title":"Leveraging Interfaces in GraphQL Schema Design - Ryan Kanner - Apollo GraphQL @ NerdWallet","channel":"NerdWallet Engineering"},{"id":"CLqBeUn50KI","title":"GraphQL Union Types and GraphQL Tools","channel":"Jamie Barton"},{"id":"giaQNabRZlo","title":"Using GraphQL Fragments for Unions and Interfaces","channel":"StepZen, an IBM Company"}],
+  "errors": [{"id":"A5-H6MtTvqk","title":"200 OK! Error Handling in GraphQL — Sasha Solomon @ GraphQL Conf 2019","channel":"Prisma"},{"id":"AJOh-0Gdvt8","title":"Error Handling with GraphQL Union Types","channel":"Jamie Barton"}],
+  "pagination": {"id":"DNiUwQ2m0oY","title":"Cursor Pagination For GraphQL APIs Explained","channel":"StepZen, an IBM Company"},
+  "context-and-authorization": [{"id":"SZE8YXL54vA","title":"React Security - Add the User to the GraphQL Context Object","channel":"Holodeck"},{"id":"5KcJqAQB1rM","title":"Talk: Authorization Patterns in GraphQL at GraphQL Summit","channel":"Oso"}],
+  "calling-from-the-browser": {"id":"5QXR81AzUxw","title":"How to Send GraphQL Requests with Fetch API - JavaScript Tutorial","channel":"dcode"},
+  "n-plus-one-and-dataloader": [{"id":"uCbFMZYQbxE","title":"GraphQL N+1 Problem","channel":"Ben Awad"},{"id":"2cSVIWDUSn4","title":"GraphQL DataLoader with Node.js","channel":"Ben Awad"}],
+  "subscriptions": [{"id":"0xE2erxiIkE","title":"Build a Node.js GraphQL Server - Part 5 - Subscriptions","channel":"Jamie Barton"},{"id":"WlFPm47NQa0","title":"GraphQL Yoga Subscriptions with Redis","channel":"Jamie Barton"}],
+  "limits-and-safety": [{"id":"b7OwR1gs-xA","title":"GraphQL Query Depth Limiting with Express","channel":"Jamie Barton"},{"id":"Ytt1_ZIlYdg","title":"Common GraphQL Security Mistakes and How to Fix Them - Benjie Gillam, Graphile","channel":"GraphQL TV"},{"id":"ol_Z-ws3008","title":"Improve security with GraphQL Persisted Queries","channel":"Jamie Barton"}],
+  "schema-evolution": [{"id":"hdrKqFStlkc","title":"@include, @skip, and @deprecated GraphQL Directives","channel":"Jamie Barton"},{"id":"FYwy9aCK99s","title":"Evolving GraphQL Schemas - Andrei Bocan, Atlassian","channel":"GraphQL TV"},{"id":"snFHrYEnCqo","title":"Detect breaking GraphQL schema changes with GitHub Actions","channel":"Jamie Barton"}],
+  "testing": {"id":"q1LQvNt2wis","title":"Testing a GraphQL Schema with Jest and TypeScript","channel":"Lester Fernandez"}
+}

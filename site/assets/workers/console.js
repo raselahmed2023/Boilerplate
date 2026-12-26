@@ -56,6 +56,34 @@
     };
   }
 
+  // A loop can print faster than the page can show. After many messages in a
+  // row they travel in groups, and only the newest of a group arrive.
+  function bundle(post) {
+    let count = 0;
+    let messages = [];
+    let last = 0;
+    let timer;
+    const flush = () => {
+      clearTimeout(timer);
+      timer = undefined;
+      last = performance.now();
+      if (messages.length > 0) post({ type: "many", messages: messages.slice(-1000) });
+      messages = [];
+    };
+    return (message) => {
+      if (message.type !== "text" && message.type !== "table") {
+        flush();
+        count = 0;
+      }
+      count += 1;
+      if (count <= 500) return post(message);
+      messages.push(message);
+      if (messages.length > 5000) messages = messages.slice(-1000);
+      if (performance.now() - last > 100) flush();
+      else timer ??= setTimeout(flush, 100);
+    };
+  }
+
   // Runs code as a module, so that `await` works at the top level.
   async function runModule(code, send) {
     const url = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
@@ -73,5 +101,5 @@
     addEventListener("unhandledrejection", (event) => { event.preventDefault(); send({ type: "text", stream: "error", text: `Uncaught (in promise) ${describe(event.reason)}` }); });
   }
 
-  Object.assign(globalThis, { describe, captureConsole, captureErrors, runModule });
+  Object.assign(globalThis, { describe, bundle, captureConsole, captureErrors, runModule });
 })();

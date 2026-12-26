@@ -1,0 +1,21 @@
+{
+  "packages-and-main": [{"id":"RI9ngRqn9N4","title":"Go (Golang) Tutorial #2 - Your First Go File","channel":"Net Ninja"},{"id":"TPHk7qpBvOs","title":"Understanding Packages, Exports, and Imports in Go with Code Examples","channel":"Code & Learn"}],
+  "variables-and-types": [{"id":"pM0-CMysa_M","title":"Golang Tutorial #2 - Variables & Data Types","channel":"Tech With Tim"},{"id":"jRMuEoGTW6k","title":"Zero Values in Go","channel":"Gary Clarke"}],
+  "control-flow": [{"id":"d5oUb2T2iCE","title":"Go (Golang) Tutorial #8 - Booleans & Conditionals","channel":"Net Ninja"},{"id":"jZ-llP_yKNo","title":"Golang Tutorial #10 - For Loops & While Loops","channel":"Tech With Tim"},{"id":"siOPdXdQImg","title":"Golang Tutorial #11 - Switch Statement","channel":"Tech With Tim"}],
+  "functions": [{"id":"CrgD_otSzDI","title":"Golang Tutorial #16 - Functions","channel":"Tech With Tim"},{"id":"vdm04bVzkLg","title":"Golang Tutorial #17 - Advanced Function Concepts & Function Closures","channel":"Tech With Tim"}],
+  "slices": [{"id":"KzKNGGoaT5U","title":"Golang Tutorial #13 - Slices","channel":"Tech With Tim"},{"id":"pHl9r3B2DFI","title":"Go Class: 10 Slices in Detail","channel":"Matt KØDVB"}],
+  "maps": {"id":"yJE2RC37BF4","title":"Golang Tutorial #15 - Maps","channel":"Tech With Tim"},
+  "structs": [{"id":"dm9oXt6_YNA","title":"Golang Tutorial #20 - Structs and Custom Types","channel":"Tech With Tim"},{"id":"j3d89BBVBcY","title":"Embedded Structs in Go","channel":"Gary Clarke"}],
+  "pointers": [{"id":"a4HcEsJ1hIE","title":"Golang Tutorial #19 - Pointers & Derefrence Operator (& and *)","channel":"Tech With Tim"},{"id":"feinHNLSHWI","title":"When You Should Actually Use Pointers In Go","channel":"Bryan English"}],
+  "methods-and-interfaces": [{"id":"5b8MMXgBnp0","title":"Golang Tutorial #21 - Struct Methods","channel":"Tech With Tim"},{"id":"SX1gT5A9H-U","title":"Golang: The Last Interface Explanation You'll Ever Need","channel":"Flo Woelki"}],
+  "error-handling": [{"id":"37rQlN4_xds","title":"Sentinel Errors and Error Wrapping/Unwrapping in Go with Code Examples","channel":"Code & Learn"},{"id":"rvF_V_W6S94","title":"Custom Error Types in Go","channel":"Gary Clarke"},{"id":"vIt-gutcWjo","title":"errors.AsType in Go 1.26 makes Error Handling better!","channel":"Flo Woelki"}],
+  "modules-and-packages": {"id":"20sLKEpHvvk","title":"Learning Golang: Dependencies, Modules and How to manage Packages","channel":"Mario Carrion"},
+  "json": [{"id":"ENVAdZOZVrY","title":"Go (Golang) JSON Encoding Tutorial","channel":"Golang Cafe"},{"id":"I-yrPSj_UE0","title":"Struct Tags in Go [Go Tutorials #18]","channel":"Codetuber"}],
+  "testing": [{"id":"JgG8ixo_DHk","title":"Go (Golang) Testing Tutorial","channel":"Golang Cafe"},{"id":"SuImJLqx3wU","title":"Table driven tests in Go","channel":"Ardan Labs"},{"id":"LqU-0RVyq8I","title":"Go (Golang) httptest Tutorial","channel":"Golang Cafe"}],
+  "http-server": [{"id":"H7tbjKFSg58","title":"The standard library now has all you need for advanced routing in Go.","channel":"Dreams of Code"},{"id":"lak8Xw1GNl0","title":"How to Gracefully Shutdown a Go Server","channel":"cdruc"}],
+  "goroutines-and-waitgroups": {"id":"wiU4ssdJAfI","title":"Go Concurrency Concepts - Goroutines, WaitGroups, and Channels","channel":"Matthew Sanabria"},
+  "channels-and-select": {"id":"LvgVSSpwND8","title":"Concurrency in Go","channel":"Jake Wright"},
+  "context": {"id":"BkzgYfygDy8","title":"Golang Context Package: It's More Than You Think!","channel":"Alex Mux"},
+  "generics": [{"id":"WpTKqnfp5dY","title":"Advanced Golang: Generics Explained","channel":"Code With Ryan"},{"id":"NzikP_CbvN0","title":"Generic Methods fixed Go Generics... Sort of","channel":"Flo Woelki"}],
+  "data-races": [{"id":"CwDwFx7R5xE","title":"Data Races vs Race Conditions in Go (and how to avoid them)","channel":"Inel Pandzic"},{"id":"JlmYLPxwVzQ","title":"Go (Golang) sync.Mutex Tutorial","channel":"Golang Cafe"}]
+}

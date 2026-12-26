@@ -1,5 +1,5 @@
 importScripts("console.js");
-const send = (message) => postMessage(message);
+const send = bundle((message) => postMessage(message));
 captureConsole(send);
 captureErrors(send);
 

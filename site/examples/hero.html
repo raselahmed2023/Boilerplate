@@ -1,8 +1,17 @@
 <h1>Hello, Dhaka!</h1>
+<button>Tap me</button>
 
 <style>
-  h1 {
-    color: crimson;
-    font: bold 2.5rem system-ui;
-  }
+  body { text-align: center; font-family: system-ui; }
+  h1 { color: #4a3aff; }
+  button { padding: 12px 24px; font-size: 18px; }
 </style>
+
+<script>
+  let taps = 0;
+  const button = document.querySelector("button");
+  button.onclick = () => {
+    taps += 1;
+    button.textContent = `Tapped ${taps} times`;
+  };
+</script>

@@ -6,9 +6,10 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseDocument, slugify } from "./markdown.mjs";
+import { parseDocument, plainText, slugify } from "./markdown.mjs";
 import { address } from "./pages.mjs";
-import { LANGUAGES, LEVELS, REPOSITORY, TUTORIALS } from "./tutorials.mjs";
+import { MATH } from "./resources.mjs";
+import { LANGUAGES, LEVELS, REPOSITORY, STEPS, TUTORIALS } from "./tutorials.mjs";
 
 export const SITE = dirname(fileURLToPath(import.meta.url));
 export const ROOT = join(SITE, "..");
@@ -52,12 +53,12 @@ export async function loadContent() {
     const ending = base.runs && `.${LANGUAGES[base.runs].extension}`;
 
     tutorial.lessons = tutorial.en.parts.map((part) => {
-      const lesson = { id: part.id, level: part.level, en: part, bn: tutorial.bn.parts.find(({ id }) => id === part.id), quiz: practice[part.id], viva: viva[part.id], video: videos[part.id] };
+      const lesson = { id: part.id, level: part.level, en: part, bn: tutorial.bn.parts.find(({ id }) => id === part.id), quiz: practice[part.id], viva: viva[part.id], videos: [videos[part.id] ?? []].flat() };
       if (!LEVELS.includes(part.level)) problems.push(`${base.slug}/${part.id} has no level`);
       if (!lesson.bn) problems.push(`${base.slug}/${part.id} has no Bangla version`);
       if (lesson.quiz?.length !== QUIZ_LENGTH) problems.push(`${base.slug}/${part.id} needs ${QUIZ_LENGTH} quiz questions`);
       if (!lesson.viva?.length) problems.push(`${base.slug}/${part.id} has no viva questions`);
-      if (!lesson.video?.title) problems.push(`${base.slug}/${part.id} has no video, or its title is missing (npm run videos)`);
+      if (lesson.videos.length === 0 || !lesson.videos.every(({ title }) => title)) problems.push(`${base.slug}/${part.id} has no video, or its title is missing (npm run videos)`);
       if (base.runs) {
         // JavaScript lessons about the page itself have an HTML example.
         const file = [`${part.id}${ending}`, `${part.id}.html`].find((name) => examples.includes(name));
@@ -86,11 +87,43 @@ export async function loadContent() {
     tutorials.push(tutorial);
   }
 
+  // The course map on the home page has rows for four courses in each step.
+  for (const { id, tutorials: list } of STEPS) if (list.length > 4) problems.push(`the step ${id} has more than four tutorials`);
+  for (const id of Object.keys(MATH)) {
+    const [slug, lesson] = id.split("/");
+    const tutorial = tutorials.find((item) => item.slug === slug);
+    if (tutorial && !tutorial.lessons.some((item) => item.id === lesson)) problems.push(`site/resources.mjs: the lesson ${id} doesn't exist`);
+  }
+
   const documents = Object.fromEntries(["LEARNING-PATH", "GLOSSARY"].map((name) =>
     [name, Object.fromEntries(Object.entries(FILES).map(([lang, ending]) => [lang, readDocument(name + ending)]))]));
 
   if (problems.length > 0) throw new Error(problems.join("\n"));
   return { tutorials, documents };
+}
+
+/* The blog: site/blog/<name>.md and .bn.md, the newest first. */
+export function loadPosts() {
+  const folder = join(SITE, "blog");
+  const slugs = existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith(".md") && !name.endsWith(".bn.md")).map((name) => name.slice(0, -3)) : [];
+  const problems = [];
+  const posts = slugs.map((slug) => {
+    const post = { slug };
+    for (const [lang, ending] of Object.entries(FILES)) {
+      const text = read(folder, slug + ending);
+      const [, date, tutorials = ""] = text.match(/^<!-- date: (\d{4}-\d\d-\d\d)(?:; tutorials: ([\w, -]+?))? -->$/m) ?? [];
+      const doc = parseDocument(text.replace(/^<!-- date:.*-->\n/m, ""));
+      for (const part of doc.parts) part.anchor = slugify(part.title);
+      if (!date) problems.push(`blog/${slug}${ending} has no date`);
+      if (lang === "bn" && (date !== post.date || doc.parts.length !== post.en.doc.parts.length)) problems.push(`blog/${slug}: the two languages differ`);
+      Object.assign(post, { date, tutorials: tutorials.split(/,\s*/) });
+      const [lead, ...rest] = doc.intro.join("\n").trim().split(/\n{2,}/); // The first paragraph is the summary.
+      post[lang] = { doc, lead: [lead], rest: rest.join("\n\n").split("\n"), summary: plainText(lead), minutes: Math.max(1, Math.round(text.split(/\s+/).length / 180)) };
+    }
+    return post;
+  });
+  if (problems.length > 0) throw new Error(problems.join("\n"));
+  return posts.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 }
 
 /* Links in the files are written for GitHub. This finds the page for each one. */
@@ -105,6 +138,8 @@ export function createResolver(tutorials) {
     if (plain === "README.md") return address(lang, "/");
     if (plain === "LEARNING-PATH.md") return address(lang, "/path") + anchor;
     if (plain === "GLOSSARY.md") return address(lang, "/glossary") + anchor;
+    const post = plain.match(/^site\/blog\/([\w-]+)\.md$/)?.[1];
+    if (post) return address(lang, `/blog/${post}`) + anchor;
 
     const tutorial = tutorials.find((item) => plain.startsWith(`${item.folder}/`));
     const inside = tutorial && plain.slice(tutorial.folder.length + 1);

@@ -89,6 +89,17 @@ export const STEPS = [
           bn: "Node.js দিয়ে এমন API তৈরি করুন, যা পণ্য দেখায় ও অর্ডার নেয়।",
         },
       },
+      {
+        slug: "graphql",
+        folder: "24-graphql",
+        name: both("GraphQL"),
+        mark: "query",
+        runs: "graphql",
+        summary: {
+          en: "An API where the client asks for exactly the data it needs.",
+          bn: "এমন API, যেখানে Client ঠিক যেটুকু তথ্য দরকার সেটুকুই চায়।",
+        },
+      },
     ],
   },
   {
@@ -110,7 +121,7 @@ export const STEPS = [
         slug: "drizzle",
         folder: "11-drizzle-orm",
         name: both("Drizzle"),
-        mark: ".select()",
+        mark: "db.",
         summary: {
           en: "Write SQL queries in TypeScript, with a type for every result.",
           bn: "TypeScript-এই SQL Query লিখুন, যেখানে প্রতিটি ফলাফলের Type জানা।",
@@ -181,8 +192,8 @@ export const STEPS = [
     ],
   },
   {
-    id: "side-routes",
-    title: { en: "More languages", bn: "আরও ভাষা" },
+    id: "python-and-algorithms",
+    title: { en: "Python and problem solving", bn: "Python ও সমস্যা সমাধান" },
     tutorials: [
       {
         slug: "python",
@@ -196,6 +207,17 @@ export const STEPS = [
         },
       },
       {
+        slug: "dsa",
+        folder: "18-dsa",
+        name: { en: "Algorithms (DSA)", bn: "অ্যালগরিদম (DSA)" },
+        mark: "O(n)",
+        runs: "python",
+        summary: {
+          en: "Solve problems with the right structure, and know how fast your code is.",
+          bn: "সঠিক কাঠামো দিয়ে সমস্যার সমাধান করুন, আর কোড কত দ্রুত তা বুঝুন।",
+        },
+      },
+      {
         slug: "fastapi",
         folder: "07-python-fastapi",
         name: both("FastAPI"),
@@ -203,6 +225,72 @@ export const STEPS = [
         summary: {
           en: "Build web APIs from ordinary Python functions.",
           bn: "সাধারণ Python Function থেকেই ওয়েব API তৈরি করুন।",
+        },
+      },
+    ],
+  },
+  {
+    id: "data-and-ai",
+    title: { en: "Data and AI", bn: "ডেটা ও AI" },
+    tutorials: [
+      {
+        slug: "numpy",
+        folder: "19-numpy",
+        name: both("NumPy"),
+        mark: "[ ]",
+        runs: "python",
+        summary: {
+          en: "Calculate with millions of numbers at once, without writing loops.",
+          bn: "Loop না লিখে একসঙ্গে লাখ লাখ সংখ্যার হিসাব করুন।",
+        },
+      },
+      {
+        slug: "pandas",
+        folder: "20-pandas",
+        name: both("pandas"),
+        mark: "df",
+        runs: "python",
+        summary: {
+          en: "Clean, combine and summarise tables of data.",
+          bn: "টেবিলের তথ্য পরিষ্কার করুন, জোড়া দিন ও সারাংশ বের করুন।",
+        },
+      },
+      {
+        slug: "power-bi",
+        folder: "21-power-bi",
+        name: both("Power BI"),
+        mark: "SUM()",
+        summary: {
+          en: "Turn sales data into a report that answers questions.",
+          bn: "বিক্রির তথ্য থেকে এমন রিপোর্ট বানান, যা প্রশ্নের উত্তর দেয়।",
+        },
+      },
+      {
+        slug: "rag",
+        folder: "22-rag",
+        name: both("RAG"),
+        mark: "Q → A",
+        runs: "python",
+        summary: {
+          en: "Let an AI model answer from your own documents, and show its sources.",
+          bn: "AI মডেলকে আপনার নিজের নথি থেকে উত্তর দিতে দিন, উৎসসহ।",
+        },
+      },
+    ],
+  },
+  {
+    id: "side-routes",
+    title: { en: "More languages", bn: "আরও ভাষা" },
+    tutorials: [
+      {
+        slug: "go",
+        folder: "23-go",
+        name: both("Go"),
+        mark: "func",
+        runs: "go",
+        summary: {
+          en: "A small, fast language for servers and tools.",
+          bn: "সার্ভার ও টুলের জন্য ছোট ও দ্রুত একটি ভাষা।",
         },
       },
       {
@@ -232,12 +320,14 @@ export const STEPS = [
 
 export const TUTORIALS = STEPS.flatMap((step) => step.tutorials.map((tutorial) => ({ ...tutorial, step })));
 
-// The empty editors on the page /try, and the ending of their files.
+// The empty editors on the page /try, and the ending of their files. Each starts with the code in site/examples/start.<ending>, or in `starter`.
 export const LANGUAGES = {
   html: { name: "HTML, CSS and JavaScript", file: "index.html", extension: "html" },
   javascript: { name: "JavaScript", file: "main.js", extension: "js" },
   typescript: { name: "TypeScript", file: "main.ts", extension: "ts" },
   python: { name: "Python", file: "main.py", extension: "py" },
   sql: { name: "PostgreSQL", file: "query.sql", extension: "sql" },
+  graphql: { name: "GraphQL", file: "main.js", extension: "js", starter: "start.graphql.js" },
+  go: { name: "Go", file: "main.go", extension: "go" },
   rust: { name: "Rust", file: "main.rs", extension: "rs" },
 };

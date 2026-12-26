@@ -38,17 +38,24 @@ const server = createServer((request, response) => {
   } catch {
     return void response.writeHead(400).end();
   }
+  if (path.includes("\0")) return void response.writeHead(400).end();
   for (const { pattern, headers } of rules) {
     if (pattern.test(path)) for (const { key, value } of headers) response.setHeader(key, value);
   }
   if (path.endsWith(".html") || (path.length > 1 && path.endsWith("/"))) {
-    return void response.writeHead(308, { Location: path.replace(/(\/index)?\.html$|\/$/, "") || "/" }).end();
+    return void response.writeHead(308, { Location: encodeURI(path.replace(/(\/index)?\.html$|\/+$/, "").replace(/^\/*/, "/")) }).end();
   }
   const target = join(DIST, normalize(path));
   const file = target.startsWith(DIST) && [target, `${target}.html`, join(target, "index.html")].find(isFile);
-  response.statusCode = file ? 200 : 404;
   const found = file || join(DIST, "404.html");
+  let content;
+  try {
+    content = readFileSync(found);
+  } catch {
+    return void response.writeHead(503).end("The website is being built. Try again in a moment."); // dist/ is empty for a moment.
+  }
+  response.statusCode = file ? 200 : 404;
   response.setHeader("Content-Type", TYPES[extname(found)] ?? "application/octet-stream");
-  response.end(readFileSync(found));
+  response.end(content);
 });
 server.listen(PORT, "localhost", () => console.log(`Open http://localhost:${server.address().port}`));
