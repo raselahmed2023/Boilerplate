@@ -14,6 +14,6 @@ Branch names start with the kind of work: `feat/`, `fix/`, `docs/` or `chore/`.
 | `feat` | Something new for the user |
 | `fix` | A corrected mistake |
 | `docs` | Only documentation |
-| `refactor` | Better code with the same behaviour |
+| `refactor` | Better code with the same behavior |
 | `test` | Only tests |
 | `chore` | Packages, settings and other upkeep |

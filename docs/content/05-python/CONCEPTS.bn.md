@@ -47,6 +47,8 @@ python -m pip install -r requirements.txt
 ### বাস্তব উদাহরণ: প্রোগ্রাম যেখান থেকে শুরু হয়
 
 ```python shop_manager/__main__.py
+import sys
+
 from shop_manager.cli import main
 
 if __name__ == "__main__":
@@ -224,7 +226,7 @@ with path.open("w", encoding="utf-8-sig", newline="") as file:
 <!-- mistake -->
 ### সাধারণ ভুল: Encoding না লেখা
 
-`encoding="utf-8"` না লিখলে Windows পুরোনো কোনো Encoding ব্যবহার করতে পারে। তখন বাংলা লেখা সংরক্ষণ করা যায় না, অথবা দুর্বোধ্য চিহ্নে বদলে যায়। তাই সব সময় Encoding লিখে দিন।
+`encoding="utf-8"` না লিখলে Python 3.14 বা তার আগের সংস্করণ Windows-এ পুরোনো কোনো Encoding ব্যবহার করতে পারে। তখন বাংলা লেখা সংরক্ষণ করা যায় না, অথবা দুর্বোধ্য চিহ্নে বদলে যায়। Python 3.15 নিজে থেকেই UTF-8 ব্যবহার করে। তবু সব সময় Encoding লিখে দিন, যাতে প্রোগ্রামটি সবখানে চলে।
 
 ## *args ও **kwargs
 <!-- id: args-and-kwargs; level: intermediate -->

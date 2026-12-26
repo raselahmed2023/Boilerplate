@@ -10,7 +10,7 @@ How a team works on one project with feature branches, pull requests and automat
 
 You need [Git](https://git-scm.com/) 2.28 or newer and [Node.js](https://nodejs.org/) 22 or newer.
 
-**Practise a merge conflict:**
+**Practice a merge conflict:**
 
 ```bash
 cd 13-git-github

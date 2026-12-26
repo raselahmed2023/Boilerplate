@@ -42,7 +42,7 @@ The HTML already uses `aria-current="page"` to tell screen readers which page is
 <!-- mistake -->
 ### Common mistake: long selectors that copy the HTML
 
-`main div ul li div h2` stops working as soon as someone adds or removes a wrapper. Give the element a class, such as `.card__text`, and select that.
+`main div ul li div h2` stops working as soon as someone removes or replaces one of these elements. Give the element a class, such as `.card__text`, and select that.
 
 ## Modern CSS Reset
 <!-- id: modern-reset; level: beginner -->
@@ -109,9 +109,10 @@ To move text away from the edge of its own box, use `padding`. To move one box a
 Two rules often style the same element. The **cascade** decides which one wins by asking these questions in order:
 
 1. Is one marked `!important`? It wins.
-2. Is one in a later `@layer`? It wins.
-3. Which selector is more specific? An `id` beats any number of classes, and a class beats any number of element names.
-4. Still equal? The rule written later wins.
+2. Is one written in the element's own `style` attribute? It wins.
+3. Is one in a later `@layer`? It wins. Rules outside every layer beat them all.
+4. Which selector is more specific? An `id` beats any number of classes, and a class beats any number of element names.
+5. Still equal? The rule written later wins.
 
 Some properties, such as `color` and `font-family`, also **inherit**: children take the value from their parent unless they have their own. Others, such as `padding` and `border`, do not.
 
@@ -158,7 +159,7 @@ With `rem`, your page respects people who choose larger text in their browser se
 }
 ```
 
-`min()` uses the smaller value. On a phone, the container fills the screen except for 1rem on each side. On a large monitor, it stops growing at 72rem. `margin-inline: auto` puts it in the centre.
+`min()` uses the smaller value. On a phone, the container fills the screen except for 1rem on each side. On a large monitor, it stops growing at 72rem. `margin-inline: auto` puts it in the center.
 
 <!-- mistake -->
 ### Common mistake: font sizes in `px`
@@ -257,7 +258,7 @@ One CSS rule then draws every bar at the right length:
 ```
 
 <!-- mistake -->
-### Common mistake: naming a variable after its colour
+### Common mistake: naming a variable after its color
 
 If `--blue` later becomes green, the name is wrong everywhere. Name variables by their job, such as `--color-primary` or `--color-sale`.
 
@@ -392,7 +393,7 @@ A **pseudo-element** has two colons and styles a part of an element, or adds a d
 }
 ```
 
-`currentcolor` is the element's own text colour. "Packing" and "Delivered" therefore get a matching dot without any extra rules.
+`currentcolor` is the element's own text color. "Packing" and "Delivered" therefore get a matching dot without any extra rules.
 
 <!-- mistake -->
 ### Common mistake: putting real information in `content`
@@ -452,7 +453,7 @@ Movement makes some people dizzy or sick, and they can turn it off in their devi
 
 Many people set their device to a dark theme. The `prefers-color-scheme` media query tells you about that choice.
 
-If all your colours are CSS Variables, dark mode needs only one block that gives those variables new values. The buttons, cards and tables don't change at all.
+If all your colors are CSS Variables, dark mode needs only one block that gives those variables new values. The buttons, cards and tables don't change at all.
 
 `color-scheme: light dark` tells the browser that the page supports both, so scroll bars and form fields match too.
 
@@ -475,4 +476,4 @@ The blue is lighter here, because the dark blue used on white would be hard to r
 <!-- mistake -->
 ### Common mistake: simply swapping black and white
 
-Colours that are clear on white can be too dim on a dark background. Check the contrast in both themes. Normal text needs a contrast ratio of at least 4.5 to 1, which the browser's developer tools can show you.
+Colors that are clear on white can be too dim on a dark background. Check the contrast in both themes. Normal text needs a contrast ratio of at least 4.5 to 1, which the browser's developer tools can show you.

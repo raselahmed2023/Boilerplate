@@ -13,7 +13,7 @@ TypeScript is JavaScript with types. It checks your code while you write it, so 
 ## Strict tsconfig
 <!-- id: strict-tsconfig; level: beginner -->
 
-`tsconfig.json` tells TypeScript which files to check and how carefully. The most important line is `"strict": true`. It turns on a group of checks, including one for values that may be `null` or `undefined`.
+`tsconfig.json` tells TypeScript which files to check and how carefully. The most important line is `"strict": true`. It turns on a group of checks, including one for values that may be `null` or `undefined`. Since TypeScript 6 these checks are on by default. Write the line anyway, so that everybody sees it.
 
 The `tsc` command reads this file and reports problems. Types exist only while you develop: they are removed before the code runs, so they never slow your program down.
 
@@ -372,4 +372,4 @@ export function sortBy<T, K extends keyof T>(records: readonly T[], key: K): T[]
 <!-- mistake -->
 ### Common mistake: accepting any `string` as a property name
 
-With `key: string`, a typing mistake such as `"nmae"` goes unnoticed and the list simply isn't sorted. `keyof` finds the mistake before the program runs.
+With `key: string`, strict TypeScript refuses `a[key]`, because not every text is a key of the object. People then silence it with `any`, and a typing mistake such as `"nmae"` goes unnoticed. `keyof` allows the real keys and finds the mistake before the program runs.

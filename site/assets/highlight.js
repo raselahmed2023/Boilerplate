@@ -1,5 +1,5 @@
 /*
- * Colours code. The build uses it for the lessons, and the editor in the
+ * Colors code. The build uses it for the lessons, and the editor in the
  * browser uses it while you type. Both get safe HTML back.
  */
 const NEVER = "(?!)";
@@ -26,6 +26,7 @@ const GRAMMARS = {
   python: grammar({ comment: HASH_COMMENT, string: `[rfbRFB]{0,2}(?:"""[\\s\\S]*?"""|'''[\\s\\S]*?'''|${QUOTED})`, keyword: `@[\\w.]+|${words(PY_WORDS)}` }),
   bash: grammar({ comment: HASH_COMMENT, string: QUOTED, number: NEVER }),
   env: grammar({ comment: HASH_COMMENT, string: QUOTED, keyword: "^[A-Z][A-Z\\d_]*(?==)" }),
+  rust: grammar({ comment: "//[^\\n]*|/\\*[\\s\\S]*?\\*/", string: `"(?:\\\\.|[^"\\\\])*"|'(?:\\\\.[^'\\n]*|[^'\\\\\\n])'`, keyword: `#!?\\[[^\\]\\n]*\\]|${words("as async await const crate dyn else enum false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type unsafe use where while")}` }),
   rattle: grammar({ comment: "//[^\\n]*", string: '"[^"\\n]*"', keyword: `#!?\\[[^\\]\\n]*\\]|${words("as assert bool const else enum ensures fn for ghost if impl let match mod move mut pub requires return self Self struct trait type u32 unsafe use while")}` }),
   antt: grammar({ comment: "--[^\\n]*", string: QUOTED, keyword: words("abbrev data elim from grind grind_qf in let mod omega pub record ruleset unfoldable use where") }),
   prisma: grammar({ comment: "//[^\\n]*", string: QUOTED, keyword: `@{1,2}[\\w.]+|${words("datasource enum generator model Boolean DateTime Decimal Float Int Json String")}` }),
@@ -35,7 +36,7 @@ const GRAMMARS = {
   starlark: grammar({ comment: HASH_COMMENT, string: QUOTED, keyword: words("load True False") }),
   toml: grammar({ comment: HASH_COMMENT, string: QUOTED, keyword: `^\\[[^\\]\\n]+\\]|${words("true false")}` }),
 };
-const ALIASES = { javascript: "js", typescript: "ts", py: "python", sh: "bash" };
+const ALIASES = { javascript: "js", typescript: "ts", py: "python", rs: "rust", sh: "bash" };
 
 const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 export const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (character) => ESCAPES[character]);

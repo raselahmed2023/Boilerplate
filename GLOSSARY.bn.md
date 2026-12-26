@@ -28,6 +28,8 @@
 | **Type** | কোনো মানের ধরন, যেমন লেখা বা সংখ্যা। | [মৌলিক Type](04-typescript/CONCEPTS.bn.md#মৌলিক-type) |
 | **Generic** | এমন Function বা Type, যা নানা ধরনের মান নিয়ে কাজ করে, আবার কোন ধরনটি পেয়েছে তা মনেও রাখে। | [Generics](04-typescript/CONCEPTS.bn.md#generics) |
 | **Environment Variable** | কোডের বাইরে রাখা সেটিং, যেমন পাসওয়ার্ড বা পোর্ট নম্বর। | [Environment Variable](06-node-express/CONCEPTS.bn.md#environment-variable) |
+| **Compiler** | এমন একটি প্রোগ্রাম, যা আপনার কোড যাচাই করে কম্পিউটারের চালানোর উপযোগী করে তোলে। | [Cargo ও Crate](17-rust/CONCEPTS.bn.md#cargo-ও-crate) |
+| **Ownership** | Rust-এর নিয়ম: প্রতিটি মানের ঠিক একজন মালিক থাকে, তাই সঠিক সময়ে মেমোরি খালি হয়। | [Ownership](17-rust/CONCEPTS.bn.md#ownership) |
 | **Dependency** | অন্যের লেখা যে কোড আপনার প্রকল্পের দরকার হয়। | [Virtual Environment](05-python/CONCEPTS.bn.md#virtual-environment) |
 
 ## API

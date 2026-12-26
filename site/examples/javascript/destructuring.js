@@ -7,7 +7,7 @@ const [first, second] = ["Dhaka", "Sylhet", "Khulna"];
 console.log(first, second);
 
 // In a function's parameters, with a default value
-const describe = ({ name, colour = "natural" }) => `${name} (${colour})`;
+const describe = ({ name, color = "natural" }) => `${name} (${color})`;
 console.log(describe(product));
 
 // Safe when the object may be missing

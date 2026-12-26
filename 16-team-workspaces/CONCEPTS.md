@@ -471,7 +471,7 @@ The first one serves "the open tasks of this project". The second serves "the ta
 <!-- mistake -->
 ### Common mistake: one customer slows down all the others
 
-Everybody shares the same database. If one company starts a huge export, the others wait. This is called the **noisy neighbour** problem. Limit how much one request can fetch, and how many requests one workspace can send.
+Everybody shares the same database. If one company starts a huge export, the others wait. This is called the **noisy neighbor** problem. Limit how much one request can fetch, and how many requests one workspace can send.
 
 ## Testing the Walls
 <!-- id: testing-the-walls; level: intermediate -->

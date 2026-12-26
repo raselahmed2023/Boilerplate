@@ -121,7 +121,7 @@ Branch যত বেশি দিন থাকে, `main` থেকে তত �
 | `feat` | Something new for the user |
 | `fix` | A corrected mistake |
 | `docs` | Only documentation |
-| `refactor` | Better code with the same behaviour |
+| `refactor` | Better code with the same behavior |
 | `test` | Only tests |
 | `chore` | Packages, settings and other upkeep |
 ```
@@ -150,7 +150,7 @@ Repository-র সেটিং থেকে `main`-কে সুরক্ষি�
 ## Before you ask for a review
 
 - [ ] I read my own changes once more
-- [ ] The tests pass, and new behaviour has a test
+- [ ] The tests pass, and new behavior has a test
 - [ ] There are no passwords, keys or personal data in the changes
 ```
 
@@ -214,7 +214,7 @@ git rebase origin/main
 git push --force-with-lease
 ```
 
-আপনার Commit-গুলোর পরিচয় বদলে যাওয়ায় সাধারণ Push গ্রহণ করা হয় না। এর মধ্যে অন্য কেউ এই Branch-এ Push করে থাকলে `--force-with-lease` থেমে যায়। কিন্তু শুধু `--force` দিলে তাঁর কাজ মুছে যেত।
+আপনার Commit-গুলোর পরিচয় বদলে যাওয়ায় সাধারণ Push গ্রহণ করা হয় না। GitHub-এর Branch-এ এমন Commit থাকলে, যা আপনি এখনো নামাননি, `--force-with-lease` থেমে যায়। তাই Push করার আগে দেখে নিন, `git fetch` নতুন কী এনেছে। শুধু `--force` দিলে অন্যের কাজ মুছে যেত।
 
 <!-- mistake -->
 ### সাধারণ ভুল: `main` বা সবার ব্যবহৃত Branch-এ Rebase করা

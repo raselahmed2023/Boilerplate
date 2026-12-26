@@ -67,7 +67,7 @@ Two bags cost ৳1,700. With 10 percent off, `total` is ৳1,530.
 <!-- mistake -->
 ### Common mistake: expecting Rust's safety checks at run time
 
-In Rust, a wrong index stops the program. Rattle has no such check, because it wants a proof beforehand. If you want Rust's behaviour, write `#![dialect(Rust)]` at the top of the file.
+In Rust, a wrong index stops the program. Rattle has no such check, because it wants a proof beforehand. If you want Rust's behavior, write `#![dialect(Rust)]` at the top of the file.
 
 ## Borrow Checker
 <!-- id: borrow-checker; level: beginner -->

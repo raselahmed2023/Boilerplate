@@ -278,16 +278,16 @@ The `type` of an `<input>` decides what it accepts and which keyboard a phone sh
 For longer text, use `<textarea>`. Add `autocomplete` so the browser can fill in details the customer has saved, such as their name and address.
 
 <!-- example -->
-### Real-world example: choosing a colour
+### Real-world example: choosing a color
 
 Radio buttons with the same `name` form one group, so only one can be selected.
 
 ```html order.html
 <fieldset>
-  <legend>Colour</legend>
-  <label><input type="radio" name="colour" value="natural" required> Natural</label>
-  <label><input type="radio" name="colour" value="indigo"> Indigo</label>
-  <label><input type="radio" name="colour" value="green"> Green</label>
+  <legend>Color</legend>
+  <label><input type="radio" name="color" value="natural" required> Natural</label>
+  <label><input type="radio" name="color" value="indigo"> Indigo</label>
+  <label><input type="radio" name="color" value="green"> Green</label>
 </fieldset>
 ```
 
@@ -393,7 +393,7 @@ Without `sizes`, the browser assumes the image fills the whole screen width. On 
 ## SEO meta tags
 <!-- id: seo-meta-tags; level: intermediate -->
 
-SEO (Search Engine Optimisation) means helping search engines understand and show your page. The basics go in `<head>`:
+SEO (Search Engine Optimization) means helping search engines understand and show your page. The basics go in `<head>`:
 
 - `<title>` appears in search results and on the browser tab. Make it different on every page.
 - `<meta name="description">` is a short summary that search engines may show below the title.
@@ -408,7 +408,7 @@ SEO (Search Engine Optimisation) means helping search engines understand and sho
 ```html index.html
 <meta property="og:type" content="product">
 <meta property="og:title" content="Handwoven Jute Tote Bag">
-<meta property="og:description" content="Carries up to 12 kg. Three colours, ৳850.">
+<meta property="og:description" content="Carries up to 12 kg. Three colors, ৳850.">
 <meta property="og:url" content="https://shop.example.com/products/jute-tote-bag">
 <meta property="og:image" content="https://shop.example.com/images/social-card.png">
 ```

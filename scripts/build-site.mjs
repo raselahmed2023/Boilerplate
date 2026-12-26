@@ -117,7 +117,7 @@ for (const lang of Object.keys(LANGS)) {
   page(lang, "/", { title: "", description: t.description, body: pages.homePage({ lang, hero: read(SITE, "examples", "hero.html").trimEnd(), tutorials }), kind: "home", strings });
   page(lang, "/quizzes", { title: t.quizzes, description: t.quizzesLead, body: pages.quizzesPage({ lang, tutorials }) });
   page(lang, "/try", { title: t.editor, description: t.editorLead, body: pages.editorsPage({ lang, starters }) });
-  page(lang, "/account", { title: t.accountTitle, description: t.accountLead, index: false, body: pages.accountPage({ lang }), kind: "page account-page", strings: pages.accountStrings(lang) });
+  page(lang, "/viva", { title: t.viva, description: t.vivaLead, body: pages.vivaListPage({ lang, tutorials }) });
   for (const [path, name, title, description] of [["/path", "LEARNING-PATH", t.path, t.pathDescription], ["/glossary", "GLOSSARY", t.glossary, t.glossaryDescription]]) {
     page(lang, path, { title, description, body: pages.documentPage({ doc: documents[name][lang], render: renderer("", name) }) });
   }
@@ -133,6 +133,7 @@ for (const lang of Object.keys(LANGS)) {
 
     page(lang, `/${tutorial.slug}`, { ...shared, title: t.tutorial(name), description: tutorial.summary[lang], body: pages.tutorialPage({ lang, tutorial, render }) });
     page(lang, `/${tutorial.slug}/quiz`, { ...shared, title: t.quiz(name), description: `${t.quiz(name)}: ${t.quizLead(tutorial.lessons.length)}`, body: pages.quizPage({ lang, tutorial, render }) });
+    page(lang, `/${tutorial.slug}/viva`, { ...shared, title: t.vivaOf(name), description: `${t.vivaOf(name)}: ${t.vivaLead}`, body: pages.vivaPage({ lang, tutorial, render }) });
     page(lang, `/${tutorial.slug}/project`, { ...shared, title: `${t.project} · ${name}`, description: intro.slice(0, 155), body: pages.projectPage({ lang, tutorial, render: renderer(tutorial.folder, "README") }) });
 
     tutorial.lessons.forEach((lesson, position) => {
@@ -146,7 +147,7 @@ for (const lang of Object.keys(LANGS)) {
         // The lesson shows the same code, so search engines don't need this page.
         page(lang, `/try/${tutorial.slug}/${lesson.id}`, {
           title: `${t.tryIt}: ${lesson[lang].title}`, description, index: false, kind: "try-page", strings,
-          body: pages.tryPage({ lang, kind: lesson.runs, code: lesson.example, tutorial, lesson, tables, neighbours: [tutorial.lessons[position - 1], tutorial.lessons[position + 1]] }),
+          body: pages.tryPage({ lang, kind: lesson.runs, code: lesson.example, tutorial, lesson, tables, neighbors: [tutorial.lessons[position - 1], tutorial.lessons[position + 1]] }),
         });
       }
     });

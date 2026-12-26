@@ -247,6 +247,16 @@
           ...stackSource("07-python-fastapi"),
         },
         {
+          id: "rust",
+          ready: true,
+          title: { en: "Rust", bn: "Rust" },
+          summary: {
+            en: "A ticket counter that never sells a seat twice.",
+            bn: "একটি টিকিট কাউন্টার, যা এক আসন কখনো দুবার বিক্রি করে না।",
+          },
+          ...stackSource("17-rust"),
+        },
+        {
           id: "rattle",
           ready: true,
           title: { en: "Rattle", bn: "Rattle" },
@@ -504,6 +514,7 @@
     python: grammar({ comment: HASH_COMMENT, string: `[rfbRFB]{0,2}(?:"""[\\s\\S]*?"""|'''[\\s\\S]*?'''|${QUOTED})`, keyword: `@[\\w.]+|${words(PY_WORDS)}` }),
     bash: grammar({ comment: HASH_COMMENT, string: QUOTED, number: NEVER }),
     env: grammar({ comment: HASH_COMMENT, string: QUOTED, keyword: "^[A-Z][A-Z\\d_]*(?==)" }),
+    rust: grammar({ comment: "//[^\\n]*|/\\*[\\s\\S]*?\\*/", string: `"(?:\\\\.|[^"\\\\])*"|'(?:\\\\.[^'\\n]*|[^'\\\\\\n])'`, keyword: `#!?\\[[^\\]\\n]*\\]|${words("as async await const crate dyn else enum false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type unsafe use where while")}` }),
     rattle: grammar({ comment: "//[^\\n]*", string: '"[^"\\n]*"', keyword: `#!?\\[[^\\]\\n]*\\]|${words("as assert bool const else enum ensures fn for ghost if impl let match mod move mut pub requires return self Self struct trait type u32 unsafe use while")}` }),
     antt: grammar({ comment: "--[^\\n]*", string: QUOTED, keyword: words("abbrev data elim from grind grind_qf in let mod omega pub record ruleset unfoldable use where") }),
     prisma: grammar({ comment: "//[^\\n]*", string: QUOTED, keyword: `@{1,2}[\\w.]+|${words("datasource enum generator model Boolean DateTime Decimal Float Int Json String")}` }),

@@ -20,7 +20,7 @@ python -m http.server 8000 --bind 127.0.0.1
 
 1. [`index.html`](index.html): look at the class names, such as `card` and `product-grid`. The CSS files use the same names.
 2. [`styles/main.css`](styles/main.css): a short list that loads the other files in the right order.
-3. [`styles/tokens.css`](styles/tokens.css): the colours, sizes and spacing that every other file uses.
+3. [`styles/tokens.css`](styles/tokens.css): the colors, sizes and spacing that every other file uses.
 4. [`styles/layout.css`](styles/layout.css): where things go. Resize the window while you read it.
 5. [`styles/components.css`](styles/components.css): how each part looks. Read only the part you are curious about.
 
@@ -31,7 +31,7 @@ python -m http.server 8000 --bind 127.0.0.1
 | `index.html` | Product grid |
 | `dashboard.html` | Today's numbers, latest orders and low stock |
 | `styles/main.css` | Loads the files below and sets which one wins |
-| `styles/tokens.css` | Colours, spacing and font sizes, for both themes |
+| `styles/tokens.css` | Colors, spacing and font sizes, for both themes |
 | `styles/reset.css` | Removes surprising browser defaults |
 | `styles/base.css` | Plain elements such as headings and links |
 | `styles/layout.css` | Page structure, grids and breakpoints |
@@ -50,7 +50,7 @@ The "Add to cart" buttons don't do anything yet. The [JavaScript stack](../03-ja
 ## Use it in your project
 
 1. Copy the `styles/` folder and link `styles/main.css` from your page.
-2. Set your own colours, spacing and fonts in `tokens.css`, in both the light and dark blocks.
+2. Set your own colors, spacing and fonts in `tokens.css`, in both the light and dark blocks.
 3. Delete the components you don't need.
 
 For a busy website, combine the files into one with a build tool. `@import` makes the browser load `main.css` first and the others after it, which takes a little longer.

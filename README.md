@@ -2,9 +2,9 @@
 
 [English](README.md) | [বাংলা](README.bn.md)
 
-Sixteen small, real projects that teach web development step by step: pages, servers, databases, logins, containers and teamwork. Every idea is explained in English and in Bangla, with code from a working project such as an online shop's cart or its order API.
+Seventeen small, real projects that teach web development step by step: pages, servers, databases, logins, containers and teamwork. Every idea is explained in English and in Bangla, with code from a working project such as an online shop's cart or its order API.
 
-**Learn on the website: <https://boilerplate-tutorials.vercel.app>.** It has a page for every lesson, an editor that runs your code in the browser, exercises and quizzes.
+**Learn on the website: <https://boilerplate-tutorials.vercel.app>.** It has a page for every lesson, an editor that runs your code in the browser, quizzes, viva questions and direct links to videos. You don't need an account.
 
 ## Where to start
 
@@ -38,6 +38,7 @@ Learn them from top to bottom. Each one uses ideas from the ones above it.
 | 5. Going live | [Docker](12-docker/README.md) | An API and its database, started with one command | `12-docker` |
 | Side routes | [Python](05-python/README.md) | A command-line tool for expenses and stock | `05-python` |
 | | [Python + FastAPI](07-python-fastapi/README.md) | The same order API, in Python | `07-python-fastapi` |
+| | [Rust](17-rust/README.md) | A ticket counter that never sells a coach seat twice | `17-rust` |
 | | [Rattle](08-rattle/README.md) | A price calculator with proofs, for advanced readers on Linux | `08-rattle` |
 
 The folder numbers show the order in which the projects were added, not the order to learn them in.
@@ -88,29 +89,37 @@ node scripts/sync-docs.mjs
 
 ### Work on the website
 
-The website takes its lessons from the `CONCEPTS` files, so a changed explanation appears there after the next build. The exercises are in `site/practice/`, and the examples for the editor in `site/examples/`. You need Node.js 24.
+The website takes its lessons from the `CONCEPTS` files, so a changed explanation appears there after the next build. The rest is in `site/`:
+
+| Folder | What it holds |
+|---|---|
+| `site/practice/` | Three quiz questions for each lesson. The first answer is the right one |
+| `site/viva/` | Two oral exam questions for each lesson, with answers |
+| `site/videos/` | YouTube videos for each lesson. Add the video's id, then run `npm run videos` |
+| `site/examples/` | The examples for the editor |
+
+You need Node.js 24.
 
 ```bash
 npm install
 npm run dev      # http://localhost:4173, builds again after a change
 npm run build    # writes the website to dist/
 npm run check    # languages, code samples and links
-npm test         # every example, and the accounts API
+npm test         # runs every example of the editor
+npm run videos   # looks up the titles of new videos, and finds dead links
 ```
 
-Only accounts need a database. Copy `.env.example` to `.env` and add the address of your own MongoDB database. The tests don't use it: they start a temporary database, and download MongoDB the first time.
+`npm test` checks the Rust examples only if Rust is installed on your computer.
 
 ### Publish the website with Vercel
 
-1. In your Vercel project, open **Settings → Environment Variables** and add `MONGODB_URI` for **Production**.
-2. In MongoDB Atlas, open **Security → Network Access** and allow `0.0.0.0/0`, because Vercel's servers have no fixed addresses. The password now protects the database alone, so use a long one, and a database user that can only read and write this database.
-3. Publish from the root folder:
+The website is a set of plain files. It needs no database and no secret settings. Publish it from the root folder:
 
 ```bash
 npx vercel deploy --prod
 ```
 
-`/api/health` answers `{"data":{"database":"ok"}}` when the website reaches its database.
+The editor runs code in the visitor's own browser. Only Rust is different: that code goes to the official [Rust Playground](https://play.rust-lang.org/), which runs it and sends back the output.
 
 ### Publish the guide with GitHub Pages
 
@@ -126,8 +135,7 @@ After a minute or two, the page shows your site's address.
 ├── LEARNING-PATH.md   What to learn, and in which order
 ├── GLOSSARY.md        Short meanings of common words
 ├── 01-html/ …         One folder per project
-├── site/              The website: page templates, styles, examples and questions
-├── api/, server/      Accounts and saved progress, with MongoDB
+├── site/              The website: templates, styles, examples, quizzes, viva questions and videos
 ├── docs/              The guide, published with GitHub Pages
 │   ├── guide/         Its first page
 │   └── content/       Copies made by the script (do not edit)

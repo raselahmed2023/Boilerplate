@@ -1,5 +1,5 @@
 /* Everything that all pages share: menus, search, exercises, quizzes and progress. */
-import { getProgress, onProgress, saveLessons, saveQuiz, startSync } from "./progress.js";
+import { getProgress, onProgress, saveLast, saveLessons, saveQuiz } from "./progress.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -53,7 +53,7 @@ document.addEventListener("keydown", (event) => {
 
 // Bring the current tutorial and lesson into view inside their own lists.
 const strip = $(".strip ul");
-const tab = $("[aria-current]", strip);
+const tab = strip && $("[aria-current]", strip);
 if (tab) strip.scrollLeft = tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
 const current = $(".lesson-menu [aria-current]");
 if (current && sidebar.clientHeight < sidebar.scrollHeight) sidebar.scrollTop = current.offsetTop - sidebar.clientHeight / 3;
@@ -158,44 +158,87 @@ function clear(question) {
 const exercise = $(".exercise");
 exercise?.addEventListener("submit", (event) => {
   event.preventDefault();
-  const question = $(".question", exercise);
-  if (!$("input:checked", question)) return $("input", question).focus();
-  if (check(question)) saveLessons([question.dataset.lesson]);
-  status.textContent = $(".verdict", question).innerText;
+  const questions = $$(".question", exercise);
+  const result = $(".exercise-score", exercise);
+  const open = questions.find((question) => !$("input:checked", question));
+  if (open) {
+    result.textContent = strings.answerAll;
+    return $("input", open).focus();
+  }
+  const right = questions.filter(check).length;
+  result.textContent = `${digits(right)} / ${digits(questions.length)}`;
+  if (right === questions.length) saveLessons([questions[0].dataset.lesson]);
 });
-exercise?.addEventListener("change", () => clear($(".question", exercise)));
+exercise?.addEventListener("change", (event) => {
+  clear(event.target.closest(".question"));
+  $(".exercise-score", exercise).textContent = "";
+});
 
+// The quiz of a tutorial has several rounds. "Try new questions" shows the next one.
 const quiz = $(".quiz");
+const rounds = quiz ? $$(".round", quiz) : [];
+let round = 0;
+
 quiz?.addEventListener("submit", (event) => {
   event.preventDefault();
-  const questions = $$(".question", quiz);
+  const questions = $$(".question", rounds[round]);
   const right = questions.filter(check);
   const result = $(".result", quiz);
   const text = $(".score-text", result);
   $(".score strong", result).textContent = `${digits(right.length)} / ${digits(questions.length)}`;
   text.textContent = right.length === questions.length ? text.dataset.all : right.length >= questions.length * 0.7 ? text.dataset.most : text.dataset.some;
   $("[type=submit]", quiz).hidden = true;
-  for (const box of $$("input", quiz)) box.disabled = true;
+  for (const question of questions) question.disabled = true;
   result.hidden = false;
   result.focus();
-  saveQuiz(quiz.dataset.quiz, right.length, right.map((question) => question.dataset.lesson));
+  saveQuiz(quiz.dataset.quiz, right.length);
 });
 quiz?.addEventListener("reset", () => {
-  for (const box of $$("input", quiz)) box.disabled = false;
-  $$(".question", quiz).forEach(clear);
+  round = (round + 1) % rounds.length;
+  for (const [index, element] of rounds.entries()) {
+    element.hidden = index !== round;
+    for (const question of $$(".question", element)) {
+      question.disabled = index !== round;
+      clear(question);
+    }
+  }
   $(".result", quiz).hidden = true;
   $("[type=submit]", quiz).hidden = false;
   scrollTo(0, 0);
 });
 
+/* Viva: one question at a time, like an examiner ------------------------------------ */
+
+const examiner = $(".examiner");
+if (examiner) {
+  const questions = $$(".viva-question");
+  const card = $(".examiner-card", examiner);
+  const next = $(".next-question", examiner);
+  const all = $(".show-all", examiner);
+  const labels = [all.textContent, all.dataset.hide];
+  let waiting = [];
+
+  next.addEventListener("click", () => {
+    // Every question comes once before any comes again.
+    if (waiting.length === 0) waiting = [...questions];
+    const [question] = waiting.splice(Math.floor(Math.random() * waiting.length), 1);
+    const copy = question.cloneNode(true);
+    copy.open = false;
+    card.replaceChildren(copy);
+    next.textContent = next.dataset.next;
+  });
+  all.addEventListener("click", () => {
+    const open = all.textContent === labels[0];
+    for (const question of questions) question.open = open;
+    all.textContent = labels[Number(open)];
+  });
+  examiner.hidden = false;
+}
+
 /* Progress --------------------------------------------------------------------------- */
 
-const accountLinks = $$(".account-link, .drawer-links a[href$='/account']");
-const accountLabel = accountLinks[0].textContent;
-
 function showProgress() {
-  const { lessons: done, quizzes, name } = getProgress();
-  for (const link of accountLinks) link.textContent = name ?? accountLabel;
+  const { lessons: done, quizzes } = getProgress();
   for (const link of $$("a[data-lesson]")) {
     const finished = done.has(link.dataset.lesson);
     if (finished === link.classList.contains("done")) continue;
@@ -210,6 +253,7 @@ function showProgress() {
   for (const box of $$("[data-progress]")) {
     const total = Number(box.dataset.total);
     const count = Math.min(total, [...done].filter((id) => id.startsWith(`${box.dataset.progress}/`)).length);
+    box.classList.toggle("started", count > 0);
     $("progress", box).value = count;
     $(".progress-text", box).textContent = `${digits(count)} / ${digits(total)}`;
   }
@@ -221,8 +265,20 @@ function showProgress() {
 }
 onProgress(showProgress);
 showProgress();
-startSync();
+
+// The start page leads back to the lesson that was open last.
+const lesson = $("main[data-lesson]");
+if (lesson) saveLast(lesson.dataset.lesson);
+const start = $("[data-continue]");
+const { last } = getProgress();
+if (start && last) {
+  loadLessons().then((list) => {
+    const found = list.find(({ url }) => url.endsWith(`/${last}`));
+    if (!found) return;
+    start.href = found.url;
+    start.textContent = `${start.dataset.continue} ${found.title}`;
+  }).catch(() => { /* keep the link to the first tutorial */ });
+}
 
 /* Larger parts load only on the pages that need them. */
 if ($(".editor")) import("./editor.js").then(({ startEditor }) => $$(".editor").forEach((node) => startEditor(node, strings)));
-if ($(".account")) import("./account.js").then(({ startAccount }) => startAccount($(".account"), strings));

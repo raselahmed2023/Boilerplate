@@ -1,7 +1,7 @@
 /*
  * The look borrows from the red cloth-bound ledger (khata) of Bangladeshi
- * shops: a red cover on top, plain paper for the lessons. Green is only for
- * things that you press to go on.
+ * shops: a red cover with white stitches on top, plain paper for the lessons.
+ * Green is only for things that you press to go on.
  */
 
 :root {
@@ -134,8 +134,8 @@ main:focus { outline: none; }
 }
 .bar .icon-button:hover, .bar a:hover, .mega summary:hover { background: var(--cover-deep); }
 
-.main-nav, .account-link { display: none; }
-.language, .account-link { padding: 0.5rem 0.6rem; border-radius: var(--radius); text-decoration: none; white-space: nowrap; }
+.main-nav { display: none; }
+.language { padding: 0.5rem 0.6rem; border-radius: var(--radius); text-decoration: none; white-space: nowrap; }
 
 .search { position: relative; display: none; flex: 1 0 100%; padding-bottom: 0.6rem; }
 .search.open { display: block; }
@@ -346,6 +346,36 @@ blockquote { margin: 1.25rem 0; padding: 0.25rem 1rem; background: var(--surface
 .feedback.is-wrong .when-wrong { display: inline; }
 
 .quiz .question { margin-bottom: 2.25rem; }
+.exercise .question { margin-bottom: 1.75rem; }
+.exercise-end { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; font-size: 1.125rem; }
+.exercise-end .button { font-size: 1.0625rem; }
+
+.video {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: inherit;
+  text-decoration: none;
+}
+.video:hover { background: var(--surface); }
+.video strong { display: block; color: var(--link); overflow-wrap: anywhere; }
+.video > span { min-width: 0; }
+.video-note { display: block; color: var(--muted); font-size: 0.9375rem; }
+.video > .icon { flex: none; box-sizing: content-box; padding: 0.6rem; border-radius: 50%; background: var(--cover); color: var(--cover-text); }
+
+.viva { margin: 2.25rem 0; }
+.viva-question { border-bottom: 1px solid var(--line); }
+.viva-question summary { padding: 0.8rem 0; font-weight: 600; cursor: pointer; }
+.viva-question summary:hover { color: var(--link); }
+.viva-question p { margin: 0 0 1rem; padding-left: 1.15rem; }
+.viva h3 { margin-bottom: 0.25rem; }
+.examiner { margin: 1.5rem 0; padding: 1.1rem; border: 2px solid var(--go-line); border-radius: var(--radius); }
+.examiner .button { margin-right: 0.5rem; }
+.examiner-card .viva-question { margin-bottom: 1.1rem; font-size: 1.1875rem; }
 .result { margin-bottom: 2rem; padding: 1rem 1.25rem; border-radius: var(--radius); background: var(--go-soft); }
 .score { margin: 0; font-size: 1.5rem; }
 
@@ -390,18 +420,44 @@ progress::-moz-progress-bar { background: var(--go-line); }
 .plain-list { columns: 16rem; }
 
 .home main { padding: 0 0 3rem; }
-.hero { display: grid; gap: 2rem; padding: 2rem 1rem; background: var(--cover); color: var(--cover-text); }
-.hero h1 { font-size: clamp(2.1rem, 1.5rem + 3vw, 3.4rem); }
-.hero-text p { max-width: 34rem; font-size: 1.1875rem; }
-.hero-text a:not(.button) { color: inherit; }
-.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+.hero { position: relative; display: grid; gap: 1.5rem; padding: 3rem 1.75rem 2.5rem; background: var(--cover); color: var(--cover-text); }
+.hero::before { content: ""; position: absolute; inset: 0.6rem; border: 2px dashed rgb(255 255 255 / 0.4); border-radius: 10px; pointer-events: none; }
+.hero h1 { margin: 0 0 1.25rem; font-size: clamp(3rem, 1.75rem + 5.5vw, 5.75rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+.hero h1:lang(bn) { letter-spacing: 0; line-height: 1.3; }
+.hero-text p { margin: 0; }
+.hero-text .button { font-size: 1.1875rem; }
 .hero-label { margin: 0 0 0.5rem; color: var(--cover-muted); }
 .hero-editor { min-width: 0; }
 .hero-editor .editor { color: var(--ink); }
 .hero-editor .editor-bar, .hero-editor .hint { display: none; }
-.hero-editor .panes { grid-template-rows: 15rem 11rem; }
-.step { max-width: 76rem; margin-inline: auto; padding-inline: 1rem; }
-.step-number { color: var(--link); }
+.hero-editor .output iframe { min-height: 0; }
+.hero-editor .panes { grid-template-rows: 15.5rem 9rem; }
+
+.steps { max-width: 76rem; margin: 0 auto; padding: 2rem 1rem 0; }
+.step + .step { margin-top: 2rem; }
+.step h2 { margin: 0 0 0.75rem; font-size: 1.1875rem; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.tiles li { margin: 0; }
+.tile {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 7rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+.mark { margin-bottom: auto; color: var(--link); font: 600 1.375rem/1.5 var(--font-code); white-space: nowrap; }
+.tile strong { margin-top: 0.6rem; font-size: 1.0625rem; }
+.practice .tile { border-color: transparent; background: var(--go-soft); }
+.practice .mark { color: light-dark(#0b6b47, #5cc79c); }
+.tile:is(:hover, :focus-visible) { border-color: transparent; background: var(--cover); color: var(--cover-text); outline: 2px dashed rgb(255 255 255 / 0.5); outline-offset: -7px; }
+.tile:is(:hover, :focus-visible) :is(.mark, .progress-text) { color: inherit; }
+.tile .progress:not(.started) { display: none; }
+.tile .progress { gap: 0.5rem; margin-top: 0.25rem; }
+.tile .progress-text { font-size: 0.8125rem; }
 
 /* Editor ---------------------------------------------------------------------------- */
 
@@ -415,7 +471,7 @@ progress::-moz-progress-bar { background: var(--go-line); }
 .pane { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); overflow: hidden; }
 .pane-title { display: flex; flex: none; align-items: center; height: 2.1rem; margin: 0; padding-inline: 0.9rem; border-bottom: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 0.875rem; font-weight: 400; }
 
-/* The coloured code lies behind the text field, so both need the same letters and spacing. */
+/* The colored code lies behind the text field, so both need the same letters and spacing. */
 .code-input { position: relative; flex: 1; overflow: hidden; }
 .code-input pre, .code-input textarea {
   position: absolute;
@@ -435,7 +491,7 @@ progress::-moz-progress-bar { background: var(--go-line); }
 .code-input pre code { display: block; width: max-content; min-width: 100%; will-change: transform; }
 .code-input textarea { overflow: auto; resize: none; }
 .code-input textarea:focus-visible { outline-offset: -3px; }
-.code-input.coloured textarea { color: transparent; caret-color: var(--ink); }
+.code-input.colored textarea { color: transparent; caret-color: var(--ink); }
 
 .output { flex: 1; overflow: auto; padding: 0.75rem 0.9rem; }
 .output:has(> iframe) { display: flex; flex-direction: column; padding: 0; }
@@ -453,19 +509,6 @@ progress::-moz-progress-bar { background: var(--go-line); }
 .tables p { margin-block: 0.3rem; }
 .tables ul { padding: 0; font-family: var(--font-code); font-size: 0.875rem; list-style: none; }
 
-/* Account ---------------------------------------------------------------------------- */
-
-.account-forms { display: grid; gap: 1.5rem; }
-.account-form { padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); }
-.account-form h2 { margin-top: 0; }
-.field { display: block; margin-top: 0.9rem; font-weight: 600; }
-.field input { display: block; width: 100%; height: 2.75rem; margin-top: 0.25rem; padding-inline: 0.8rem; border: 1px solid var(--muted); border-radius: var(--radius); background: var(--paper); font-weight: 400; }
-.field small { display: block; margin-top: 0.25rem; color: var(--muted); font-size: 0.9rem; font-weight: 400; }
-.account-form .button { margin-top: 1.1rem; }
-.form-error { margin: 0.9rem 0 0; padding: 0.6rem 0.9rem; border-radius: var(--radius); background: var(--wrong); }
-.account-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-.account details { margin-top: 2rem; }
-
 .footer { padding: 1.5rem 1rem; border-top: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 0.9375rem; }
 .footer p { margin: 0.2rem 0; }
 
@@ -474,14 +517,26 @@ progress::-moz-progress-bar { background: var(--go-line); }
 @media (min-width: 40rem) {
   .page-name { display: inline; max-width: 14rem; overflow: hidden; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
   .page-name::before { content: ":\00a0"; }
-  .levels, .after, .account-forms { grid-template-columns: 1fr 1fr; }
+  .levels { grid-template-columns: 1fr 1fr; }
+  .after { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
   main, .footer { padding-inline: 1.5rem; }
 }
 
 @media (min-width: 56rem) {
   .panes { grid-template: minmax(26rem, calc(100vh - 21rem)) / 1fr 1fr; }
-  .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: 3rem; padding: 3rem max(1.5rem, calc((100vw - 76rem) / 2 + 1rem)); }
-  .hero-editor .panes { grid-template: 18rem / 1.15fr 1fr; gap: 0; }
+  .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 3rem; padding: 4rem max(2.5rem, calc((100vw - 76rem) / 2 + 1rem)); }
+  .hero-editor .panes { grid-template: 15.5rem / 1.35fr 1fr; gap: 0; }
+  .steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2.25rem 0.75rem; padding-top: 2.5rem; }
+  .step + .step { margin-top: 0; }
+  .of-1 { grid-column: span 1; }
+  .of-2 { grid-column: span 2; }
+  .of-3 { grid-column: span 3; }
+  .of-4 { grid-column: span 4; }
+  .step.of-1 .tiles { grid-template-columns: 1fr; }
+  .step.of-2 .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .step.of-3 .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .step.of-4 .tiles, .practice .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .practice { grid-column: 1 / -1; }
   .hero-editor .pane:first-child { border-radius: var(--radius) 0 0 var(--radius); }
   .hero-editor .pane:last-child { border-left: 0; border-radius: 0 var(--radius) var(--radius) 0; }
 }
@@ -490,7 +545,6 @@ progress::-moz-progress-bar { background: var(--go-line); }
   .menu-button, .search-button, .close-button, .drawer-links { display: none; }
   .bar { flex-wrap: nowrap; padding-inline: 1rem; }
   .brand { margin-right: 0.5rem; padding-inline: 0.5rem; }
-  .account-link { display: block; max-width: 10rem; overflow: hidden; text-overflow: ellipsis; }
   .main-nav { display: flex; align-items: center; margin-right: auto; }
   .main-nav > a, .mega summary { display: flex; align-items: center; padding: 0.5rem 0.7rem; border-radius: var(--radius); font-size: 0.9875rem; text-decoration: none; white-space: nowrap; }
   .main-nav > a[aria-current] { text-decoration: underline; }

@@ -2,6 +2,7 @@
  * The tutorials of the website, in the order in which people should learn them.
  * Each step's id is also its id in LEARNING-PATH.md.
  *
+ * `mark` is a piece of the language's own code, shown on the home page.
  * `runs` says what the "Try it yourself" editor does with the examples in
  * site/examples/<slug>/. Tutorials without it need a server, a database or a
  * terminal, so their code can only be read and copied here.
@@ -19,6 +20,7 @@ export const STEPS = [
         slug: "html",
         folder: "01-html",
         name: both("HTML"),
+        mark: "</>",
         runs: "html",
         summary: {
           en: "The structure of every web page: text, links, pictures and forms.",
@@ -29,9 +31,10 @@ export const STEPS = [
         slug: "css",
         folder: "02-css",
         name: both("CSS"),
+        mark: "{ }",
         runs: "html",
         summary: {
-          en: "How a page looks: colours, spacing and layouts for every screen.",
+          en: "How a page looks: colors, spacing and layouts for every screen.",
           bn: "পৃষ্ঠা দেখতে কেমন হবে: রং, ফাঁকা জায়গা ও সব মাপের পর্দার বিন্যাস।",
         },
       },
@@ -39,6 +42,7 @@ export const STEPS = [
         slug: "javascript",
         folder: "03-javascript",
         name: both("JavaScript"),
+        mark: "=>",
         runs: "javascript",
         summary: {
           en: "Make a page respond to people, and load data from a server.",
@@ -49,6 +53,7 @@ export const STEPS = [
         slug: "git",
         folder: "13-git-github",
         name: { en: "Git and GitHub", bn: "Git ও GitHub" },
+        mark: "commit",
         summary: {
           en: "Keep every version of your work, and build it together with a team.",
           bn: "কাজের প্রতিটি সংস্করণ ধরে রাখুন, আর দলের সঙ্গে মিলে কাজ করুন।",
@@ -64,6 +69,7 @@ export const STEPS = [
         slug: "typescript",
         folder: "04-typescript",
         name: both("TypeScript"),
+        mark: ": T",
         runs: "typescript",
         summary: {
           en: "JavaScript with types, so that mistakes show up while you write.",
@@ -74,6 +80,7 @@ export const STEPS = [
         slug: "express",
         folder: "06-node-express",
         name: both("Express"),
+        mark: "GET /",
         summary: {
           en: "Build an API with Node.js that shows products and takes orders.",
           bn: "Node.js দিয়ে এমন API তৈরি করুন, যা পণ্য দেখায় ও অর্ডার নেয়।",
@@ -89,6 +96,7 @@ export const STEPS = [
         slug: "postgresql",
         folder: "14-postgresql",
         name: both("PostgreSQL"),
+        mark: "SELECT",
         runs: "sql",
         summary: {
           en: "Plain SQL, from the first SELECT to transactions and indexes.",
@@ -99,6 +107,7 @@ export const STEPS = [
         slug: "drizzle",
         folder: "11-drizzle-orm",
         name: both("Drizzle"),
+        mark: ".select()",
         summary: {
           en: "Write SQL queries in TypeScript, with a type for every result.",
           bn: "TypeScript-এই SQL Query লিখুন, যেখানে প্রতিটি ফলাফলের Type জানা।",
@@ -108,6 +117,7 @@ export const STEPS = [
         slug: "prisma",
         folder: "10-prisma-orm",
         name: both("Prisma"),
+        mark: "model",
         summary: {
           en: "Work with a database through typed methods instead of SQL.",
           bn: "SQL-এর বদলে Type-সহ Method দিয়ে ডেটাবেসের কাজ করুন।",
@@ -117,6 +127,7 @@ export const STEPS = [
         slug: "mongodb",
         folder: "09-mongodb",
         name: both("MongoDB"),
+        mark: "_id",
         summary: {
           en: "Store data as documents instead of tables.",
           bn: "টেবিলের বদলে Document আকারে তথ্য রাখুন।",
@@ -132,6 +143,7 @@ export const STEPS = [
         slug: "express-auth",
         folder: "15-express-auth-api",
         name: { en: "Login API", bn: "লগইন API" },
+        mark: "401",
         summary: {
           en: "Accounts, passwords, tokens and roles, done safely.",
           bn: "নিরাপদ অ্যাকাউন্ট, পাসওয়ার্ড, Token ও ভূমিকা।",
@@ -141,6 +153,7 @@ export const STEPS = [
         slug: "team-workspaces",
         folder: "16-team-workspaces",
         name: { en: "Team workspaces", bn: "দলের Workspace" },
+        mark: "@team",
         summary: {
           en: "One product for many companies, each with its own private data.",
           bn: "অনেক প্রতিষ্ঠানের জন্য একটি পণ্য, যেখানে সবার তথ্য আলাদা।",
@@ -156,6 +169,7 @@ export const STEPS = [
         slug: "docker",
         folder: "12-docker",
         name: both("Docker"),
+        mark: "FROM",
         summary: {
           en: "Pack a program so that it runs the same way everywhere.",
           bn: "প্রোগ্রামকে এমনভাবে বেঁধে দিন, যেন সব জায়গায় একইভাবে চলে।",
@@ -171,6 +185,7 @@ export const STEPS = [
         slug: "python",
         folder: "05-python",
         name: both("Python"),
+        mark: "def",
         runs: "python",
         summary: {
           en: "A friendly language for everyday tools and data.",
@@ -181,15 +196,28 @@ export const STEPS = [
         slug: "fastapi",
         folder: "07-python-fastapi",
         name: both("FastAPI"),
+        mark: "@get",
         summary: {
           en: "Build web APIs from ordinary Python functions.",
           bn: "সাধারণ Python Function থেকেই ওয়েব API তৈরি করুন।",
         },
       },
       {
+        slug: "rust",
+        folder: "17-rust",
+        name: both("Rust"),
+        mark: "fn",
+        runs: "rust",
+        summary: {
+          en: "Fast programs, with a compiler that finds mistakes before they run.",
+          bn: "দ্রুত চলে এমন প্রোগ্রাম, আর এমন একটি Compiler যা চলার আগেই ভুল ধরে।",
+        },
+      },
+      {
         slug: "rattle",
         folder: "08-rattle",
         name: both("Rattle"),
+        mark: "⊢",
         summary: {
           en: "A research language in which you prove that your code is right.",
           bn: "গবেষণামূলক একটি ভাষা, যেখানে কোড যে ঠিক তা প্রমাণ করা যায়।",
@@ -208,4 +236,5 @@ export const LANGUAGES = {
   typescript: { name: "TypeScript", file: "main.ts", extension: "ts" },
   python: { name: "Python", file: "main.py", extension: "py" },
   sql: { name: "PostgreSQL", file: "query.sql", extension: "sql" },
+  rust: { name: "Rust", file: "main.rs", extension: "rs" },
 };

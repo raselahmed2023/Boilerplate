@@ -1,0 +1,62 @@
+{
+  "saas-and-tenants": {
+    "en": {"id":"ZYuu8sWUQww","title":"The Ultimate Guide to Multi-Tenancy in 5 minutes","channel":"ByteMonk"}
+  },
+  "from-requirements-to-tables": {
+    "en": {"id":"xsg9BDiwiJE","title":"Entity Relationship Diagram (ERD) Tutorial - Part 1","channel":"Lucid Software"},
+    "bn": {"id":"yQNw91G-ftE","title":"Er diagram to relationship schema \\ relationship table in Bangla.","channel":"Networking pro"}
+  },
+  "isolation-models": {
+    "en": {"id":"LnHAGEdH21U","title":"Multi tenant Database Architecture: 3 ways to build a Database Multi tenancy for a SaaS application","channel":"ClickIT DevOps & Software Development"}
+  },
+  "membership": {
+    "en": {"id":"1eUn6lsZ7c4","title":"How to Correctly Define Many-To-Many Relationships in Database Design","channel":"Database Star"},
+    "bn": {"id":"Jgjg7yI0E78","title":"Relationship - One to One, One to Many, Many to One, Many to Many || Bengali DBMS || DBMS tutorial","channel":"Moumita's Learning Zone"}
+  },
+  "creating-a-workspace": {
+    "en": {"id":"6vqzOjfZDco","title":"Relational Database Atomicity Explained By Example","channel":"Hussein Nasser"},
+    "bn": {"id":"jpvWr49jPEo","title":"Lec: 88 | COMMIT & ROLLBACK in Transaction | DBMS | Bangla Tutorial","channel":"Farhan Hossan"}
+  },
+  "switching-workspaces": {
+    "en": {"id":"o0LHKzzd44c","title":"What Are Nested Routes in Express? | Part #175","channel":"procademy"}
+  },
+  "workspace-guard": {
+    "en": {"id":"lY6icfhap2o","title":"Learn Express Middleware In 14 Minutes","channel":"Web Dev Simplified"},
+    "bn": {"id":"JC8pvR7ZOiE","title":"#20 - Middleware Concept - Express JS in Bangla ( বাংলা ) - Node.js Bangla Tutorial","channel":"Learn with Sumit - LWS - Bangladesh"}
+  },
+  "workspace-roles": {
+    "en": {"id":"5GG-VUvruzE","title":"How To Handle Permissions Like A Senior Dev","channel":"Web Dev Simplified"},
+    "bn": {"id":"1iG5L6Uq38U","title":"(Bangla) JSON Web Token (JWT) 009 : ASP.NET Web API implementation on role based access control","channel":"Foyzul Karim"}
+  },
+  "scoping-rule": {
+    "en": {"id":"vliEtDxQWNc","title":"IDOR Explained: The Most Common Web App Vulnerability","channel":"Aikido Security"}
+  },
+  "workspace-keys": {
+    "en": {"id":"Lzfc7n4lPKk","title":"SQL-Lecture-7 (Composite Primary Key and Composite Foreign Key with Practical Demonstrations)","channel":"Dr. Parag Shukla"}
+  },
+  "row-level-security": {
+    "en": {"id":"j53NoW9cPtY","title":"How to Setup Row Level Security (RLS) in PostgreSQL","channel":"Programonaut"}
+  },
+  "inviting-people": {
+    "en": {"id":"4MR9bL29usg","title":"Better Auth Organizations – Invitation Flow (Part 3)","channel":"OrcDev"}
+  },
+  "accepting-an-invitation": {
+    "en": {"id":"KJ0Gu_Kv1aw","title":"Invitations - Building a time tracking SaaS using Django and Vue - Part 7 (Django Tutorial)","channel":"Code With Stein"}
+  },
+  "removing-a-member": {
+    "en": {"id":"vANfY96ccOY","title":"MySQL: ON DELETE","channel":"Bro Code"}
+  },
+  "handing-over-ownership": {
+    "en": {"id":"Qj4pK7ibmP8","title":"Unique Constraints 0 to 100: From Simple Indexes to Multi-Tenant Partial Indexes","channel":"PHP Architect"}
+  },
+  "deleting-a-workspace": {
+    "en": {"id":"XTVBs3q2pxo","title":"The Delete Strategy Most Teams Get Wrong..","channel":"Software Developer Diaries"}
+  },
+  "many-workspaces": {
+    "en": {"id":"fW-y-r7CgNI","title":"Are Multi-Column Indexes a good idea?","channel":"Supabase"},
+    "bn": {"id":"7P2gUMIL88Y","title":"Lec: 60 | Index | CREATE Command | DDL Statement | SQL | DBMS | Bangla Tutorial","channel":"Farhan Hossan"}
+  },
+  "testing-the-walls": {
+    "en": {"id":"94-tlOCApOc","title":"Bugcrowd University - Broken Access Control Testing","channel":"Bugcrowd"}
+  }
+}

@@ -1,4 +1,4 @@
-// Gives every problem the same shape, and recognises what PostgreSQL complains about.
+// Gives every problem the same shape, and recognizes what PostgreSQL complains about.
 import type { ErrorRequestHandler, RequestHandler } from "express";
 
 import { AppError, notFound } from "./app-error.ts";
@@ -25,7 +25,7 @@ function toAppError(error: unknown): AppError {
   return new AppError(500, "server_error", "Something went wrong. Please try again later.");
 }
 
-// Express recognises an error handler by its four parameters.
+// Express recognizes an error handler by its four parameters.
 export const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
   const { status, code, message, details } = toAppError(error);
   if (status === 401) res.set("WWW-Authenticate", "Bearer");

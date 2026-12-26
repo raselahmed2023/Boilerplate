@@ -64,7 +64,7 @@ First you learn to describe your data with types. Then you build a server that o
 | 1 | [TypeScript](04-typescript/README.md) | [Basic Types](04-typescript/CONCEPTS.md#basic-types), [Union and Intersection Types](04-typescript/CONCEPTS.md#union-and-intersection-types), [Generics](04-typescript/CONCEPTS.md#generics), [Utility Types](04-typescript/CONCEPTS.md#utility-types) |
 | 2 | [Node.js + Express](06-node-express/README.md) | [REST Basics](06-node-express/CONCEPTS.md#rest-basics), [Custom Middleware](06-node-express/CONCEPTS.md#custom-middleware), [Service Layer](06-node-express/CONCEPTS.md#service-layer), [Centralized Error-Handling Middleware](06-node-express/CONCEPTS.md#centralized-error-handling-middleware) |
 
-The Express project is written in JavaScript, so that you can look at the server alone. The course uses TypeScript for this. Step 4 brings both together. If you want to practise before that, rewrite this project in TypeScript yourself.
+The Express project is written in JavaScript, so that you can look at the server alone. The course uses TypeScript for this. Step 4 brings both together. If you want to practice before that, rewrite this project in TypeScript yourself.
 
 **You are ready for step 3 when you can:**
 
@@ -142,7 +142,8 @@ These projects aren't part of the course, and you can skip them:
 
 - [Python](05-python/README.md): a good second language, and useful for data and small tools. You can start it after step 1.
 - [Python + FastAPI](07-python-fastapi/README.md): the same shop API as the Express project, in Python. Open both side by side and compare them.
-- [Rattle](08-rattle/README.md): a research language from Anthropic for proving that code is right. It's for experienced Rust developers who are curious, and it isn't meant for real products.
+- [Rust](17-rust/README.md): a fast language whose compiler finds many mistakes before the program runs. Know one other language well first. You can start it after step 2.
+- [Rattle](08-rattle/README.md): a research language from Anthropic for proving that code is right. It's for curious readers who already know Rust well, and it isn't meant for real products.
 
 ## The course, module by module
 <!-- id: course-modules -->

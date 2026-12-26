@@ -12,7 +12,7 @@ function toAppError(error) {
   return new AppError(500, "server_error", "Something went wrong. Please try again later.");
 }
 
-// Express recognises an error handler by its four parameters.
+// Express recognizes an error handler by its four parameters.
 export function errorHandler(error, req, res, next) {
   if (res.headersSent) return next(error);
 

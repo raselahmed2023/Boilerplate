@@ -167,7 +167,7 @@ Container-এর প্রোগ্রাম তার বার্তাগু�
 | কমান্ড | যা দেখায় |
 |---|---|
 | `docker compose logs` | সব Service-এর বার্তা |
-| `docker compose logs --follow api` | API-র নতুন বার্তা, আসার সঙ্গে সঙ্গেই |
+| `docker compose logs --follow api` | API-র এ পর্যন্ত আসা বার্তা, তারপর নতুনগুলো আসার সঙ্গে সঙ্গেই |
 | `docker compose logs --tail 20 db` | ডেটাবেসের শেষ ২০ লাইন |
 
 <!-- example -->
@@ -343,4 +343,4 @@ API-র Container-এর ভেতরে `localhost` মানে API নিজ�
 <!-- mistake -->
 ### সাধারণ ভুল: `unhealthy` Container নিজে থেকেই আবার চালু হবে ভাবা
 
-প্রোগ্রাম বন্ধ হয়ে গেলে `restart: unless-stopped` কাজে লাগে। কিন্তু Container চলছে অথচ `unhealthy`, এমন হলে এটি কিছুই করে না। নিজে অবস্থার খোঁজ রাখুন, অথবা Kubernetes বা Docker Swarm-এর মতো এমন ব্যবস্থা নিন যা এতে সাড়া দেয়।
+প্রোগ্রাম বন্ধ হয়ে গেলে `restart: unless-stopped` কাজে লাগে। কিন্তু Container চলছে অথচ `unhealthy`, এমন হলে এটি কিছুই করে না। নিজে অবস্থার খোঁজ রাখুন, অথবা Docker Swarm-এর মতো এমন ব্যবস্থা নিন যা এতে সাড়া দেয়। Kubernetes এই যাচাইটি দেখে না। তার নিজস্ব যাচাই আছে, যার নাম Probe।

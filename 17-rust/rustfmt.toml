@@ -1,0 +1,4 @@
+# Longer lines keep the short examples in CONCEPTS.md easy to read.
+max_width = 120
+use_small_heuristics = "Max"
+chain_width = 80

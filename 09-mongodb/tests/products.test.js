@@ -23,10 +23,10 @@ test("seeding again adds nothing", async () => {
 });
 
 test("a product can be created, read, changed and deleted", async () => {
-  await createProduct({ ...wallHanging, details: { colour: "natural" } });
+  await createProduct({ ...wallHanging, details: { color: "natural" } });
   const saved = await getProduct("wall-hanging");
   assert.equal(saved.stock, 0);
-  assert.equal(saved.details.colour, "natural");
+  assert.equal(saved.details.color, "natural");
 
   assert.equal((await changePrice("wall-hanging", 950)).price, 950);
   assert.equal(await deleteProduct("wall-hanging"), true);

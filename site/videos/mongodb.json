@@ -1,0 +1,38 @@
+{
+  "nosql-document-model": {
+    "en": {"id":"GV9VBwH_h1U","title":"MongoDB Explained in 10 Minutes | SQL vs NoSQL | Jumpstart","channel":"MongoDB"},
+    "bn": {"id":"rQYZ3JmZsdI","title":"MongoDB bangla tutorial 1 : Introduction to MongoDB","channel":"Anisul Islam"}
+  },
+  "bson-vs-json": {
+    "en": {"id":"afnvmbZ6Xac","title":"#53 What is BSON data format | Getting Started with MongoDB | A Complete NODE JS Course","channel":"procademy"}
+  },
+  "collections-crud": {
+    "en": {"id":"bX4zYrhg_Ig","title":"Quick Start with Mongoose: MongoDB in 18 Minutes","channel":"Web Dev With Ron"},
+    "bn": {"id":"BtCGiEHzdfk","title":"#26 - mongoose CRUD Application with express js - Node.js Bangla Tutorial","channel":"Learn with Sumit - LWS - Bangladesh"}
+  },
+  "connection-handling": {
+    "en": {"id":"s0anSjEeua8","title":"MERN Stack Tutorial #4 - MongoDB Atlas & Mongoose","channel":"Net Ninja"},
+    "bn": {"id":"1_f1O7oR-Bk","title":"MongoDB bangla tutorial 7 : connect MongoDB database with mongoose","channel":"Anisul Islam"}
+  },
+  "pagination-filtering": {
+    "en": {"id":"GCWjuAEcW6M","title":"How to Implement Mongoose Pagination with Expressjs API","channel":"Michael Kitas"},
+    "bn": {"id":"-2knF6h0tTE","title":"MongoDB bangla tutorial 12 : find data using logical operator","channel":"Anisul Islam"}
+  },
+  "embedding-vs-referencing": {
+    "en": {"id":"QAqK-R9HUhc","title":"MongoDB Schema Design Best Practices","channel":"MongoDB"}
+  },
+  "schema-validation": {
+    "en": {"id":"DZBGEVgL2eE","title":"Mongoose Crash Course - Beginner Through Advanced","channel":"Web Dev Simplified"},
+    "bn": {"id":"gJt98C7kNxU","title":"MongoDB bangla tutorial 16 : mongoose built-in schema validation","channel":"Anisul Islam"}
+  },
+  "indexing-performance": {
+    "en": {"id":"Kzgm44qVt3c","title":"Optimize MongoDB Queries with Indexes | Explain Plan, COLLSCAN, IXSCAN","channel":"VisuaLeaf"}
+  },
+  "aggregation-pipeline": {
+    "en": {"id":"1XCo3Bd69KQ","title":"MongoDB Aggregation Pipelines Tutorial","channel":"Evan Gudmestad"}
+  },
+  "transactions": {
+    "en": {"id":"unBUa29HJmw","title":"How to Do Database Transactions With Mongoose","channel":"Coding in Flow"},
+    "bn": {"id":"rY8DraPgHhQ","title":"Lec: 89 | ACID Properties in DBMS | Atomicity |Consistency| Isolation | Durability | Bangla Tutorial","channel":"Farhan Hossan"}
+  }
+}

@@ -54,7 +54,7 @@ function toAppError(error: unknown): AppError | null {
   return null;
 }
 
-// Every error ends up here and gets the same shape. Express recognises an error handler by its four parameters.
+// Every error ends up here and gets the same shape. Express recognizes an error handler by its four parameters.
 export const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
   let known = toAppError(error);
   if (!known) {

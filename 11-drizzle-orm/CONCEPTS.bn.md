@@ -138,7 +138,7 @@ CREATE TABLE "enrollments" (
 ## Type-সহ Query
 <!-- id: type-safe-queries; level: beginner -->
 
-`select`, `insert`, `update` ও `delete` SQL-এর মতোই কাজ করে। শর্ত লেখার জন্য আছে Function, যেমন `eq` (সমান), `lte` (সর্বোচ্চ এত) এবং `ilike` (বড়-ছোট হাতের অক্ষর না দেখে লেখার ভেতরে খোঁজা)।
+`select`, `insert`, `update` ও `delete` SQL-এর মতোই কাজ করে। শর্ত লেখার জন্য আছে Function, যেমন `eq` (সমান), `lte` (সর্বোচ্চ এত) এবং `ilike` (বড়-ছোট হাতের অক্ষর না দেখে একটি নমুনার সঙ্গে মেলানো, যেখানে `%` মানে যেকোনো লেখা)।
 
 `returning()` বদলে যাওয়া সারিগুলো ফেরত দেয়, তাই দ্বিতীয়বার Query করতে হয় না।
 

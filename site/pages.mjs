@@ -1,7 +1,8 @@
 /*
  * The HTML of every kind of page. Text comes from text.mjs, lessons from the
- * CONCEPTS files, and questions and examples from site/practice and
- * site/examples. scripts/build-site.mjs puts them together.
+ * CONCEPTS files, and everything else about a lesson from site/practice,
+ * site/viva, site/videos and site/examples. scripts/build-site.mjs puts them
+ * together.
  */
 import { escapeHtml as esc, highlight } from "./assets/highlight.js";
 import { LANGS, TEXT, number } from "./text.mjs";
@@ -17,6 +18,7 @@ const ICONS = {
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
   theme: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
   down: '<path d="M6 9l6 6 6-6"/>',
+  play: '<path d="M8 5l11 7-11 7z" fill="currentColor"/>',
 };
 const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
 const LOGO = '<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 9l-6 7 6 7M20 9l6 7-6 7"/></svg>';
@@ -28,7 +30,7 @@ export function layout({ site, lang, path, title, description, body, tutorial = 
   const go = (target) => address(lang, target);
   const here = (target) => (target === path ? ' aria-current="page"' : "");
   const fullTitle = title ? `${title} | ${t.site}` : `${t.site}: ${t.tagline}`;
-  const mainLinks = [["/try", t.editor], ["/quizzes", t.quizzes], ["/path", t.path], ["/glossary", t.glossary]]
+  const mainLinks = [["/try", t.editor], ["/quizzes", t.quizzes], ["/viva", t.viva], ["/path", t.path], ["/glossary", t.glossary]]
     .map(([target, label]) => `<a href="${go(target)}"${here(target)}>${label}</a>`);
   const menu = STEPS.map((step) => `<section><h2>${esc(step.title[lang])}</h2><ul>${step.tutorials.map((item) =>
     `<li><a href="${go(`/${item.slug}`)}">${esc(item.name[lang])}</a></li>`).join("")}</ul></section>`).join("");
@@ -76,16 +78,15 @@ ${index ? `<link rel="canonical" href="${site.url}${go(path)}">
     <input id="search-input" type="search" autocomplete="off" placeholder="${t.search}" aria-label="${t.search}">
     <div class="search-results" id="search-results" hidden></div>
   </form>
-  <a class="account-link" href="${go("/account")}"${here("/account")}>${t.account}</a>
   <a class="language" href="${address(other[lang], path)}" hreflang="${other[lang]}" lang="${other[lang]}" title="${t.language}">${LANGS[other[lang]]}</a>
   <button class="icon-button theme-button" type="button" aria-label="${t.theme}">${icon("theme")}</button>
 </header>
-<nav class="strip" aria-label="${t.tutorials}"><ul>${TUTORIALS.map((item) =>
-    `<li><a href="${go(`/${item.slug}`)}"${item.slug === tutorial?.slug ? ' aria-current="true"' : ""}>${esc(item.name[lang])}</a></li>`).join("")}</ul></nav>
+${kind === "home" ? "" : `<nav class="strip" aria-label="${t.tutorials}"><ul>${TUTORIALS.map((item) =>
+    `<li><a href="${go(`/${item.slug}`)}"${item.slug === tutorial?.slug ? ' aria-current="true"' : ""}>${esc(item.name[lang])}</a></li>`).join("")}</ul></nav>`}
 <div class="frame">
 <aside class="sidebar" id="sidebar" aria-label="${tutorial ? t.lessons : t.menu}">
   <button class="icon-button close-button" type="button" aria-label="${t.menu}">${icon("close")}</button>
-  <nav class="drawer-links" aria-label="${t.menu}">${mainLinks.join("")}<a href="${go("/account")}"${here("/account")}>${t.account}</a></nav>
+  <nav class="drawer-links" aria-label="${t.menu}">${mainLinks.join("")}</nav>
   ${tutorial ? lessonMenu(tutorial, lang, path) : `<div class="drawer-menu">${menu}</div>`}
 </aside>
 <div class="backdrop" hidden></div>
@@ -95,10 +96,9 @@ ${body}
 </div>
 <footer class="footer">
   <p>${t.footer} <a href="${REPOSITORY}">${t.source}</a></p>
-  <p>${t.independent}</p>
 </footer>
 <div class="visually-hidden" id="status" role="status"></div>
-<script type="application/json" id="strings">${json({ ...strings, lang, assets: site.assets, copy: t.copy, copied: t.copied, copyFailed: t.copyFailed, noResults: t.noResults, searchFailed: t.searchFailed, done: t.done })}</script>
+<script type="application/json" id="strings">${json({ ...strings, lang, assets: site.assets, copy: t.copy, copied: t.copied, copyFailed: t.copyFailed, noResults: t.noResults, searchFailed: t.searchFailed, done: t.done, answerAll: t.answerAll })}</script>
 </body>
 </html>
 `;
@@ -118,20 +118,21 @@ function lessonMenu(tutorial, lang, path) {
     ${group("beginner")}
     ${group("intermediate")}
     <h2>${t.practice}</h2>
-    <ul>${item(`/${tutorial.slug}/quiz`, t.quiz(tutorial.name[lang]))}${item(`/${tutorial.slug}/project`, t.project)}</ul>
+    <ul>${item(`/${tutorial.slug}/quiz`, t.quiz(tutorial.name[lang]))}${item(`/${tutorial.slug}/viva`, t.vivaOf(tutorial.name[lang]))}${item(`/${tutorial.slug}/project`, t.project)}</ul>
   </nav>`;
 }
 
 /* Parts --------------------------------------------------------------------- */
 
 // The order of pages inside one tutorial, for the Previous and Next buttons.
-function pager(tutorial, lang, path) {
+function pager(tutorial, lang, path, tag = "nav") {
   const t = TEXT[lang];
   const next = TUTORIALS[TUTORIALS.findIndex(({ slug }) => slug === tutorial.slug) + 1];
   const pages = [
     [`/${tutorial.slug}`, t.tutorial(tutorial.name[lang])],
     ...tutorial.lessons.map((lesson) => [`/${tutorial.slug}/${lesson.id}`, lesson[lang].title]),
     [`/${tutorial.slug}/quiz`, t.quiz(tutorial.name[lang])],
+    [`/${tutorial.slug}/viva`, t.vivaOf(tutorial.name[lang])],
     [`/${tutorial.slug}/project`, t.project],
     ...(next ? [[`/${next.slug}`, t.tutorial(next.name[lang])]] : []),
   ];
@@ -139,7 +140,7 @@ function pager(tutorial, lang, path) {
   const link = (page, label, rel) => page
     ? `<a class="button ${rel}" rel="${rel}" href="${address(lang, page[0])}"><span>${label}</span><span class="page-name">${esc(page[1])}</span></a>`
     : "<span></span>";
-  return `<nav class="pager" aria-label="${t.previous}, ${t.next}">${link(pages[index - 1], t.previous, "prev")}${link(pages[index + 1], t.next, "next")}</nav>`;
+  return `<${tag} class="pager"${tag === "nav" ? ` aria-label="${t.previous}, ${t.next}"` : ""}>${link(pages[index - 1], t.previous, "prev")}${link(pages[index + 1], t.next, "next")}</${tag}>`;
 }
 
 const progress = (tutorial, lang) => `<div class="progress" data-progress="${tutorial.slug}" data-total="${tutorial.lessons.length}">
@@ -161,19 +162,34 @@ function shuffled(count, seedText) {
   return order;
 }
 
-function question({ q, a, why }, { id, name, lang, render, legend, link = "" }) {
+function question({ q, a, why }, { id, round, name, lang, render, legend, link = "", disabled = false }) {
   const t = TEXT[lang];
-  const order = shuffled(a.length, id);
+  const order = shuffled(a.length, `${id}${round || ""}`);
   const choices = order.map((answer, index) =>
     `<label class="choice"><input type="radio" name="${name}" value="${index}" required><span>${render.inline(pick(a[answer], lang))}</span></label>`);
-  return `<fieldset class="question" data-lesson="${id}" data-answer="${order.indexOf(0)}">
-  <legend>${legend ? `<span class="question-number">${legend}</span>` : ""}${render.inline(pick(q, lang))}</legend>
+  return `<fieldset class="question" data-lesson="${id}" data-answer="${order.indexOf(0)}"${disabled ? " disabled" : ""}>
+  <legend><span class="question-number">${legend}</span>${render.inline(pick(q, lang))}</legend>
   ${choices.join("\n  ")}
   <div class="feedback" hidden>
     <p class="verdict"><strong class="when-right">${t.right}</strong><strong class="when-wrong">${t.wrong}</strong> <span class="when-wrong">${t.rightAnswer} ${render.inline(pick(a[0], lang))}</span></p>
     <p>${render.inline(pick(why, lang))}</p>${link}
   </div>
 </fieldset>`;
+}
+
+const vivaQuestion = ({ q, a }, lang, render) => `<details class="viva-question">
+  <summary>${render.inline(pick(q, lang))}</summary>
+  <p>${render.inline(pick(a, lang))}</p>
+</details>`;
+
+// Direct links to YouTube. A video in the reader's language comes first.
+function videoLinks(videos, lang) {
+  const t = TEXT[lang];
+  const languages = [lang, other[lang]].filter((name) => videos[name]);
+  return `<section class="videos">
+<h2>${t.video}</h2>
+${languages.map((name) => `<a class="video" href="https://www.youtube.com/watch?v=${videos[name].id}" target="_blank" rel="noopener">${icon("play")}<span><strong translate="no">${esc(videos[name].title)}</strong><span class="video-note"><span translate="no">${esc(videos[name].channel)}</span> · ${t.videoIn[name]} · ${t.watch}<span class="visually-hidden"> (${t.newTab})</span></span></span></a>`).join("\n")}
+</section>`;
 }
 
 export function editor({ kind, code, lang, auto = false, tables = "" }) {
@@ -188,7 +204,7 @@ export function editor({ kind, code, lang, auto = false, tables = "" }) {
   <div class="panes">
     <section class="pane" aria-label="${t.yourCode}">
       <h2 class="pane-title"><span lang="en" translate="no">${file}</span></h2>
-      <div class="code-input" lang="en" translate="no"><pre aria-hidden="true"><code></code></pre><textarea aria-label="${t.yourCode}" aria-describedby="editor-keys" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off">
+      <div class="code-input" lang="en" translate="no"><pre aria-hidden="true"><code></code></pre><textarea aria-label="${t.yourCode}" aria-describedby="editor-keys" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off">
 ${esc(code)}</textarea></div>
     </section>
     <section class="pane" aria-label="${t.output}">
@@ -196,14 +212,14 @@ ${esc(code)}</textarea></div>
       <div class="output" aria-live="polite" translate="no"></div>
     </section>
   </div>
-  <p class="hint" id="editor-keys">${t.keys}</p>
+  <p class="hint" id="editor-keys">${t.keys}${kind === "rust" ? ` ${t.rustNote}` : ""}</p>
   ${tables}
 </div>`;
 }
 
 export function editorStrings(lang) {
-  const { run, stop, output, loading, running, stopped, tooLong, loadFailed, noOutput, noOutputSql, rows, changed } = TEXT[lang];
-  return { run, stop, output, loading, running, stopped, tooLong, loadFailed, noOutput, noOutputSql, rows, changed };
+  const { run, stop, output, loading, running, stopped, tooLong, loadFailed, rustFailed, noOutput, noOutputSql, rows, changed } = TEXT[lang];
+  return { run, stop, output, loading, running, stopped, tooLong, loadFailed, rustFailed, noOutput, noOutputSql, rows, changed };
 }
 
 /* Pages ---------------------------------------------------------------------- */
@@ -211,23 +227,29 @@ export function editorStrings(lang) {
 export function homePage({ lang, hero, tutorials }) {
   const t = TEXT[lang];
   const go = (target) => address(lang, target);
+  const tile = (tutorial) => `<li><a class="tile" href="${go(`/${tutorial.slug}`)}">
+    <span class="mark" lang="en" translate="no" aria-hidden="true">${esc(tutorial.mark)}</span>
+    <strong>${esc(tutorial.name[lang])}</strong>
+    ${progress(tutorial, lang)}
+  </a></li>`;
   return `<div class="hero">
   <div class="hero-text">
     <h1>${t.heroTitle}</h1>
-    <p>${t.heroLead}</p>
-    <p class="hero-actions"><a class="button light" href="${go("/html")}">${t.startLearning}</a> <a href="${go("/path")}">${t.heroPath}</a></p>
+    <p><a class="button light" href="${go("/html")}" data-continue="${t.heroContinue}">${t.heroStart}</a></p>
   </div>
   <div class="hero-editor"><p class="hero-label">${t.heroEditor}</p>${editor({ kind: "html", code: hero, lang, auto: true })}</div>
 </div>
-${STEPS.map((step, index) => `<section class="step" id="${step.id}">
-  <h2>${step.id === "side-routes" ? "" : `<span class="step-number">${t.step} ${number(index + 1, lang)}</span> `}${esc(step.title[lang])}</h2>
-  <ul class="cards">${tutorials.filter((item) => item.step.id === step.id).map((tutorial) => `<li class="card">
-    <h3><a href="${go(`/${tutorial.slug}`)}">${esc(tutorial.name[lang])}</a></h3>
-    <p>${esc(tutorial.summary[lang])}</p>
-    ${progress(tutorial, lang)}
-    <p class="card-links"><a href="${go(`/${tutorial.slug}/${tutorial.lessons[0].id}`)}">${t.startLearning}</a> <a href="${go(`/${tutorial.slug}/quiz`)}">${t.takeQuiz}</a>${tutorial.runs ? ` <a href="${go(`/try/${tutorial.slug}/${tutorial.lessons[0].id}`)}">${t.tryIt}</a>` : ""}</p>
-  </li>`).join("\n")}</ul>
-</section>`).join("\n")}`;
+<div class="steps">
+${STEPS.map((step) => ({ step, list: tutorials.filter((item) => item.step.id === step.id) })).map(({ step, list }) => `<section class="step of-${list.length}">
+  <h2>${esc(step.title[lang])}</h2>
+  <ul class="tiles">${list.map(tile).join("\n")}</ul>
+</section>`).join("\n")}
+<section class="step practice">
+  <h2>${t.practice}</h2>
+  <ul class="tiles">${[["/try", t.editor, "Run"], ["/quizzes", t.quizzes, "A B C"], ["/viva", t.viva, "Q?"], ["/path", t.path, "1 2 3"]].map(([target, label, mark]) =>
+    `<li><a class="tile" href="${go(target)}"><span class="mark" lang="en" translate="no" aria-hidden="true">${mark}</span><strong>${label}</strong></a></li>`).join("\n")}</ul>
+</section>
+</div>`;
 }
 
 export function tutorialPage({ lang, tutorial, render }) {
@@ -243,9 +265,10 @@ ${pager(tutorial, lang, path)}
 <div class="levels">${list("beginner")}${list("intermediate")}</div>
 <div class="after">
   <a class="after-link" href="${address(lang, `${path}/quiz`)}"><strong>${esc(t.quiz(tutorial.name[lang]))}</strong><span>${t.quizLead(number(tutorial.lessons.length, lang))}</span></a>
+  <a class="after-link" href="${address(lang, `${path}/viva`)}"><strong>${esc(t.vivaOf(tutorial.name[lang]))}</strong><span>${t.vivaListLead}</span></a>
   <a class="after-link" href="${address(lang, `${path}/project`)}"><strong>${t.project}</strong><span>${t.projectLead}</span></a>
 </div>
-${pager(tutorial, lang, path)}`;
+${pager(tutorial, lang, path, "div")}`;
 }
 
 export function lessonPage({ lang, tutorial, lesson, render }) {
@@ -263,13 +286,18 @@ ${pager(tutorial, lang, `/${id}`)}
 ${render.wrap(main)}
 ${example ?? ""}
 ${rest.map(render.wrap).join("\n")}
+${videoLinks(lesson.videos, lang)}
 <form class="exercise" novalidate>
-  <h2>${t.exercise}</h2>
-  ${question(lesson.question, { id, name: "answer", lang, render })}
-  <button class="button" type="submit">${t.check}</button>
+  <h2>${t.lessonQuiz}</h2>
+  ${lesson.quiz.map((item, index) => question(item, { id, round: index, name: `answer-${index + 1}`, lang, render, legend: `${t.question} ${number(index + 1, lang)} ${t.of} ${number(lesson.quiz.length, lang)}` })).join("\n  ")}
+  <div class="exercise-end"><button class="button" type="submit">${t.check}</button> <strong class="exercise-score" role="status"></strong></div>
   <noscript><p>${t.needsScript}</p></noscript>
 </form>
-${pager(tutorial, lang, `/${id}`)}`;
+<section class="viva">
+  <h2>${t.viva}</h2>
+  ${lesson.viva.map((item) => vivaQuestion(item, lang, render)).join("\n  ")}
+</section>
+${pager(tutorial, lang, `/${id}`, "div")}`;
 }
 
 export function quizPage({ lang, tutorial, render }) {
@@ -281,19 +309,45 @@ export function quizPage({ lang, tutorial, render }) {
 ${pager(tutorial, lang, path)}
 <p class="lead">${t.quizLead(number(total, lang))}</p>
 <form class="quiz" data-quiz="${tutorial.slug}">
-  <div class="result" tabindex="-1" hidden><p class="score">${t.score} <strong></strong></p><p class="score-text" data-all="${esc(t.scoreText.all)}" data-most="${esc(t.scoreText.most)}" data-some="${esc(t.scoreText.some)}"></p><button class="button" type="reset">${t.retry}</button></div>
-  ${tutorial.lessons.map((lesson, index) => question(lesson.question, {
+  <div class="result" tabindex="-1" hidden><p class="score">${t.score} <strong></strong></p><p class="score-text" data-all="${esc(t.scoreText.all)}" data-most="${esc(t.scoreText.most)}" data-some="${esc(t.scoreText.some)}"></p><button class="button" type="reset">${t.newQuestions}</button></div>
+  ${tutorial.lessons[0].quiz.map((_, round) => `<div class="round"${round > 0 ? " hidden" : ""}>
+  ${tutorial.lessons.map((lesson, index) => question(lesson.quiz[round], {
     id: `${tutorial.slug}/${lesson.id}`,
-    name: lesson.id,
+    round,
+    name: `${lesson.id}-${round + 1}`,
     lang,
     render,
+    disabled: round > 0,
     legend: `${t.question} ${number(index + 1, lang)} ${t.of} ${number(total, lang)}`,
     link: `<p>${t.readLesson} <a href="${address(lang, `/${tutorial.slug}/${lesson.id}`)}">${esc(lesson[lang].title)}</a></p>`,
   })).join("\n  ")}
+  </div>`).join("\n  ")}
   <button class="button" type="submit">${t.finish}</button>
   <noscript><p>${t.needsScript}</p></noscript>
 </form>
-${pager(tutorial, lang, path)}`;
+${pager(tutorial, lang, path, "div")}`;
+}
+
+export function vivaPage({ lang, tutorial, render }) {
+  const t = TEXT[lang];
+  const path = `/${tutorial.slug}/viva`;
+  const list = (level) => `<h2>${t[level]}</h2>
+${tutorial.lessons.filter((lesson) => lesson.level === level).map((lesson) => `<section class="viva">
+  <h3><a href="${address(lang, `/${tutorial.slug}/${lesson.id}`)}">${esc(lesson[lang].title)}</a></h3>
+  ${lesson.viva.map((item) => vivaQuestion(item, lang, render)).join("\n  ")}
+</section>`).join("\n")}`;
+  return `<p class="crumbs"><a href="${address(lang, `/${tutorial.slug}`)}">${esc(t.tutorial(tutorial.name[lang]))}</a></p>
+<h1>${esc(t.vivaOf(tutorial.name[lang]))}</h1>
+${pager(tutorial, lang, path)}
+<p class="lead">${t.vivaLead}</p>
+<div class="examiner" hidden>
+  <div class="examiner-card" aria-live="polite"></div>
+  <button class="button next-question" type="button" data-next="${t.askNext}">${t.askMe}</button>
+  <button class="button quiet show-all" type="button" data-hide="${t.hideAll}">${t.showAll}</button>
+</div>
+${list("beginner")}
+${list("intermediate")}
+${pager(tutorial, lang, path, "div")}`;
 }
 
 export function projectPage({ lang, tutorial, render }) {
@@ -307,7 +361,7 @@ ${pager(tutorial, lang, path)}
 <p><a class="button" href="${REPOSITORY}/tree/main/${tutorial.folder}">${t.code}</a></p>
 ${render.blocks(doc.intro.filter((line) => line !== "---"))}
 ${doc.parts.map((part) => section(part, render)).join("\n")}
-${pager(tutorial, lang, path)}`;
+${pager(tutorial, lang, path, "div")}`;
 }
 
 const section = (part, render) => `<h2 id="${esc(part.anchor)}">${esc(part.title)}</h2>
@@ -328,6 +382,16 @@ export function quizzesPage({ lang, tutorials }) {
 </li>`).join("\n")}</ul>`;
 }
 
+export function vivaListPage({ lang, tutorials }) {
+  const t = TEXT[lang];
+  return `<h1>${t.viva}</h1>
+<p class="lead">${t.vivaListLead}</p>
+<ul class="cards">${tutorials.map((tutorial) => `<li class="card">
+  <h2><a href="${address(lang, `/${tutorial.slug}/viva`)}">${esc(t.vivaOf(tutorial.name[lang]))}</a></h2>
+  <p>${t.questionCount(number(tutorial.lessons.reduce((sum, lesson) => sum + lesson.viva.length, 0), lang))}</p>
+</li>`).join("\n")}</ul>`;
+}
+
 export function editorsPage({ lang, starters }) {
   const t = TEXT[lang];
   return `<h1>${t.editor}</h1>
@@ -344,10 +408,10 @@ const tableList = (tables, lang) => {
     `<li><strong>${esc(name)}</strong> ${columns.map(esc).join(", ")}</li>`).join("")}</ul></details>`;
 };
 
-export function tryPage({ lang, kind, code, tutorial = null, lesson = null, tables, neighbours = [] }) {
+export function tryPage({ lang, kind, code, tutorial = null, lesson = null, tables, neighbors = [] }) {
   const t = TEXT[lang];
   const back = lesson && address(lang, `/${tutorial.slug}/${lesson.id}`);
-  const [previous, next] = neighbours.map((item) => item && address(lang, `/try/${tutorial.slug}/${item.id}`));
+  const [previous, next] = neighbors.map((item) => item && address(lang, `/try/${tutorial.slug}/${item.id}`));
   return `<div class="try-head">
   <h1>${esc(lesson ? lesson[lang].title : LANGUAGES[kind].name)}</h1>
   ${lesson ? `<p>${t.exampleFor} <a href="${back}">${esc(t.tutorial(tutorial.name[lang]))}</a></p>
@@ -361,45 +425,4 @@ export function notFoundPage({ lang }) {
   return `<h1>${t.notFound}</h1>
 <p class="lead">${t.notFoundLead}</p>
 <ul class="plain-list">${TUTORIALS.map((tutorial) => `<li><a href="${address(lang, `/${tutorial.slug}`)}">${esc(t.tutorial(tutorial.name[lang]))}</a></li>`).join("")}</ul>`;
-}
-
-export function accountPage({ lang }) {
-  const t = TEXT[lang];
-  const field = (id, name, label, { type = "password", autocomplete, help = "" }) =>
-    `<label class="field" for="${id}">${label}<input id="${id}" name="${name}" type="${type}" autocomplete="${autocomplete}" required${help ? ` aria-describedby="${id}-help"` : ""} autocapitalize="none" spellcheck="false">${help ? `<small id="${id}-help">${help}</small>` : ""}</label>`;
-  const form = (action, title, fields, button) => `<form class="account-form" data-action="${action}" novalidate>
-    <h2>${title}</h2>
-    ${fields.join("\n    ")}
-    <p class="form-error" role="alert" hidden></p>
-    <button class="button" type="submit">${button}</button>
-  </form>`;
-  return `<h1>${t.accountTitle}</h1>
-<p class="lead">${t.accountLead}</p>
-<noscript><p class="notice">${t.needsScript}</p></noscript>
-<div class="account">
-  <div class="account-forms" hidden>
-  ${form("login", t.login, [
-    field("login-name", "name", t.userName, { type: "text", autocomplete: "username" }),
-    field("login-password", "password", t.password, { autocomplete: "current-password" }),
-  ], t.login)}
-  ${form("register", t.register, [
-    field("new-name", "name", t.userName, { type: "text", autocomplete: "username", help: t.nameHelp }),
-    field("new-password", "password", t.password, { autocomplete: "new-password", help: t.passwordHelp }),
-  ], t.register)}
-  </div>
-  <div class="account-home" hidden>
-    <h2 tabindex="-1">${t.welcome} <span class="account-name"></span></h2>
-    <p>${t.savedNote}</p>
-    <div class="account-actions"><a class="button" href="${address(lang, "/")}">${t.keepLearning}</a><button class="button quiet logout" type="button">${t.logout}</button></div>
-    <p class="form-error logout-error" role="alert" hidden></p>
-    <details><summary>${t.deleteAccount}</summary>
-    ${form("delete", t.deleteAccount, [`<p>${t.deleteLead}</p>`, field("delete-password", "password", t.password, { autocomplete: "current-password" })], t.deleteAccount).replace('class="button"', 'class="button danger"')}
-    </details>
-  </div>
-</div>`;
-}
-
-export function accountStrings(lang) {
-  const { accountErrors, sending } = TEXT[lang];
-  return { accountErrors, sending };
 }

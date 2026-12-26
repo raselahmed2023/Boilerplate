@@ -138,7 +138,7 @@ It is ordinary SQL, so you can check it before it touches real data.
 ## Type-Safe Queries
 <!-- id: type-safe-queries; level: beginner -->
 
-`select`, `insert`, `update` and `delete` do what they do in SQL. Conditions are functions, such as `eq` (equal), `lte` (at most) and `ilike` (contains, ignoring capital letters).
+`select`, `insert`, `update` and `delete` do what they do in SQL. Conditions are functions, such as `eq` (equal), `lte` (at most) and `ilike` (matches a pattern, ignoring capital letters, where `%` stands for any text).
 
 `returning()` gives back the changed rows. That saves a second query.
 

@@ -219,7 +219,7 @@ Anyone can change a request before sending it. If the service used a price from 
 ## Centralized Error-Handling Middleware
 <!-- id: error-handling-middleware; level: intermediate -->
 
-Instead of handling errors in every route, you throw them and let one function answer. Express recognises an **error handler** by its four parameters: `(error, req, res, next)`. Add it after all routes.
+Instead of handling errors in every route, you throw them and let one function answer. Express recognizes an **error handler** by its four parameters: `(error, req, res, next)`. Add it after all routes.
 
 Every error then looks the same, so the website needs only one way to show them.
 

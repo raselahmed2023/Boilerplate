@@ -1,0 +1,65 @@
+{
+  "feature-folders": {
+    "en": {"id":"hyc-7w3pee8","title":"10. What are controllers, services, repositories, middlewares and request context?","channel":"Sriniously"}
+  },
+  "zod-validation": {
+    "en": {"id":"L6BE-U3oy80","title":"Learn Zod In 30 Minutes","channel":"Web Dev Simplified"}
+  },
+  "one-answer-shape": {
+    "en": {"id":"EUYnERcOGpA","title":"The ABSOLUTE BEST Way to Handle Errors in EXPRESS JS","channel":"Alex Rusin"}
+  },
+  "authentication-vs-authorization": {
+    "en": {"id":"F4jLpIJGyS4","title":"Difference between authentication and authorization","channel":"Hacker University"}
+  },
+  "password-hashing": {
+    "en": {"id":"AzA_LTDoFqY","title":"Hashing Passwords in Node and Express using bcrypt","channel":"Sam Meech-Ward"}
+  },
+  "register-and-login": {
+    "en": {"id":"Ud5xKCYQTjM","title":"Build Node.js User Authentication - Password Login","channel":"Web Dev Simplified"}
+  },
+  "api-documentation": {
+    "en": {"id":"5aryMKiBEKY","title":"Automatically Generate Swagger Docs With ExpressJS & NodeJS","channel":"TomDoesTech"}
+  },
+  "jwt": {
+    "en": {"id":"7Q17ubqLfaM","title":"What Is JWT and Why Should You Use JWT","channel":"Web Dev Simplified"},
+    "bn": {"id":"ZQJx93ZL7n8","title":"#28 - Authenticate with JSON Web Token (JWT) - Node.js Express.js Bangla Tutorial","channel":"Learn with Sumit - LWS - Bangladesh"}
+  },
+  "cookies-and-headers": {
+    "en": {"id":"iD49_NIQ-R4","title":"How to Store JWT for Authentication","channel":"Ben Awad"}
+  },
+  "protected-routes": {
+    "en": {"id":"favjC6EKFgw","title":"JWT Authentication | Node JS and Express tutorials for Beginners","channel":"Dave Gray"},
+    "bn": {"id":"ZQJx93ZL7n8","title":"#28 - Authenticate with JSON Web Token (JWT) - Node.js Express.js Bangla Tutorial","channel":"Learn with Sumit - LWS - Bangladesh"}
+  },
+  "roles": {
+    "en": {"id":"fUWkVxCv4IQ","title":"How to Authorize User Roles and Permissions | Node.js & Express Authorization Tutorial","channel":"Dave Gray"}
+  },
+  "ownership": {
+    "en": {"id":"vliEtDxQWNc","title":"IDOR Explained: The Most Common Web App Vulnerability","channel":"Aikido Security"}
+  },
+  "refresh-tokens": {
+    "en": {"id":"s-4k5TcGKHg","title":"Refresh Token Rotation and Reuse Detection in Node.js JWT Authentication","channel":"Dave Gray"}
+  },
+  "logout-and-blocking": {
+    "en": {"id":"jzB4TfmOZyw","title":"How to revoke a JWT token | The JWT lifetime, blacklist and not-before policy","channel":"Hacker University"}
+  },
+  "password-reset": {
+    "en": {"id":"4ML_j17jsVg","title":"#112 Password Reset Functionality | Authentication & Authorization | A Complete NODE JS Course","channel":"procademy"}
+  },
+  "rate-limits-and-headers": {
+    "en": {"id":"uI2mwYWh9hc","title":"Easy Rate Limiting With Express-Rate-Limit","channel":"Coding in Flow"}
+  },
+  "dependency-injection": {
+    "en": {"id":"J1f5b4vcxCQ","title":"Dependency Injection, The Best Pattern","channel":"CodeAesthetic"},
+    "bn": {"id":"2czWW8JucQU","title":"ডিপেন্ডেন্সি ইনভার্শন প্রিন্সিপল কোডিং উদাহারনসহ | Dependency Inversion Principle - SOLID প্রিন্সিপল","channel":"Mahmood's Dev Lab"}
+  },
+  "race-conditions": {
+    "en": {"id":"d41JuPT_Wls","title":"Optimistic Locking clearly explained | Java | SQL | System Design","channel":"ByteMonk"}
+  },
+  "logs-and-shutdown": {
+    "en": {"id":"-OjPhPV6Rjs","title":"Here's how to Gracefully Shutdown your apps (with Node.js examples)","channel":"Software Developer Diaries"}
+  },
+  "testing-logins": {
+    "en": {"id":"FKnzS_icp20","title":"Testing Node Server with Jest and Supertest","channel":"Sam Meech-Ward"}
+  }
+}

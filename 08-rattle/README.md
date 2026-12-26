@@ -10,7 +10,7 @@ A small crate that works out a shop's order totals, discounts and stock, with co
 > [!NOTE]
 > This crate has **not been compiled yet**. It was written on Windows, where Rattle doesn't run. Each part follows Rattle's own guide and tested examples (commit `3237c14`, December 2026), but a proof may still need a small fix. If a build fails, its message names the open goal.
 
-**A side route of the [learning path](../LEARNING-PATH.md#side-routes).** This one is for experienced readers: you should already know [Rust](https://doc.rust-lang.org/book/).
+**A side route of the [learning path](../LEARNING-PATH.md#side-routes).** This one is for experienced readers: you should already know [Rust](../17-rust/README.md).
 
 ## What you need
 

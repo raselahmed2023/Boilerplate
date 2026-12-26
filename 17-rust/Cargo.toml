@@ -1,0 +1,9 @@
+[package]
+name = "bus-counter"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Sells the seats of a coach from the command line, and never sells one twice"
+license = "MIT"
+
+[dependencies]

@@ -13,7 +13,7 @@ Python reads almost like plain English, which makes it a good language for every
 ## Virtual Environments
 <!-- id: virtual-environments; level: beginner -->
 
-A **virtual environment** is a folder with its own copy of Python's packages. Each project gets one, so two projects can use different versions of the same package.
+A **virtual environment** is a folder that holds the packages of one project. Each project gets its own, so two projects can use different versions of the same package.
 
 `requirements.txt` lists the packages a project needs. Anyone can then install the same ones with a single command.
 
@@ -47,6 +47,8 @@ Give each module one job. In this project, `models.py` holds the rules, `storage
 ### Real-world example: where the program starts
 
 ```python shop_manager/__main__.py
+import sys
+
 from shop_manager.cli import main
 
 if __name__ == "__main__":
@@ -224,7 +226,7 @@ with path.open("w", encoding="utf-8-sig", newline="") as file:
 <!-- mistake -->
 ### Common mistake: leaving out the encoding
 
-Without `encoding="utf-8"`, Windows may use an older encoding, and Bangla text fails or turns into strange characters. Always write the encoding.
+Without `encoding="utf-8"`, Python 3.14 and older may use an older encoding on Windows, and Bangla text fails or turns into strange characters. Python 3.15 uses UTF-8 by itself. Write the encoding anyway, so that your program works everywhere.
 
 ## *args and **kwargs
 <!-- id: args-and-kwargs; level: intermediate -->
@@ -338,7 +340,7 @@ When you turn one error into another, write `raise StorageError(...) from error`
 ## Decorators
 <!-- id: decorators; level: intermediate -->
 
-A **decorator** wraps a function to add behaviour without changing the function itself. You write it with `@` on the line above.
+A **decorator** wraps a function to add behavior without changing the function itself. You write it with `@` on the line above.
 
 `@log_duration` above `def load_records` means the same as `load_records = log_duration(load_records)`.
 

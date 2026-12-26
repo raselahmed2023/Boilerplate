@@ -70,7 +70,7 @@ PGlite is good for learning and for tests. A real product needs a server, becaus
 <!-- mistake -->
 ### Common mistake: forgetting the semicolon in `psql`
 
-`psql` waits for `;` before it runs anything. If nothing happens after Enter and the prompt changes to `-#`, type `;` and press Enter again.
+`psql` waits for `;` before it runs anything. If nothing happens after Enter and the prompt changes to `-#` or `->`, type `;` and press Enter again.
 
 ## Data Types
 <!-- id: data-types; level: beginner -->
@@ -101,7 +101,7 @@ CREATE TABLE books (
 );
 ```
 
-An ISBN looks like a number, but it is text: nobody adds up two ISBNs, and a number would lose a zero at the front. The same is true for phone numbers.
+An ISBN looks like a number, but it is text: nobody adds up two ISBNs. The same is true for phone numbers, and as a number `01712345678` would even lose the zero at the front.
 
 <!-- mistake -->
 ### Common mistake: using `real` for money
@@ -656,14 +656,14 @@ These roles are groups. For a program, create a user in one of them: `CREATE ROL
 <!-- mistake -->
 ### Common mistake: letting the program connect as `postgres`
 
-`postgres` is the **superuser**, and no rule stops it. One bug or one leaked password is then enough to lose everything. Use it only to set up the server.
+`postgres` is the **superuser**, and no permission check stops it. One bug or one leaked password is then enough to lose everything. Use it only to set up the server.
 
 ## Pools and Safe Queries from Node.js
 <!-- id: pools-and-safe-queries; level: intermediate -->
 
 Opening a connection takes time, and a server allows only a limited number, 100 by default. A **pool** opens a few and lends them out: each query takes one, uses it and gives it back.
 
-A query and its values always travel separately. In the SQL you write `$1` and `$2`, and the values go in a list. PostgreSQL then never reads a value as a command. This stops **SQL injection**, where a visitor types SQL into a form.
+Always send a query and its values separately. In the SQL you write `$1` and `$2`, and the values go in a list. PostgreSQL then never reads a value as a command. This stops **SQL injection**, where a visitor types SQL into a form.
 
 <!-- example -->
 ### Real-world example: opening the pool

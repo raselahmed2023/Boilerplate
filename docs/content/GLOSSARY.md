@@ -28,6 +28,8 @@ Short meanings for the words you'll meet most often in this repository. Follow t
 | **Type** | The kind of a value, such as text or a number. | [Basic Types](04-typescript/CONCEPTS.md#basic-types) |
 | **Generic** | A function or type that works with many types and still remembers which one it got. | [Generics](04-typescript/CONCEPTS.md#generics) |
 | **Environment variable** | A setting that lives outside the code, such as a password or a port. | [Environment Variables](06-node-express/CONCEPTS.md#environment-variables) |
+| **Compiler** | A program that checks your code and turns it into something the computer can run. | [Cargo and Crates](17-rust/CONCEPTS.md#cargo-and-crates) |
+| **Ownership** | Rust's rule that every value has exactly one owner, so memory is freed at the right time. | [Ownership](17-rust/CONCEPTS.md#ownership) |
 | **Dependency** | Code written by others that your project needs. | [Virtual Environments](05-python/CONCEPTS.md#virtual-environments) |
 
 ## APIs

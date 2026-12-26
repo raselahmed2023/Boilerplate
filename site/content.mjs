@@ -1,7 +1,7 @@
 /*
  * Reads everything a page needs: the lessons from the CONCEPTS files, and the
- * questions and examples that belong to them. It stops with a list of problems
- * if a lesson has no question, or an example or question has no lesson.
+ * examples, quiz questions, viva questions and videos that belong to them. It
+ * stops with a list of problems if a lesson misses one of them.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
@@ -12,6 +12,7 @@ import { LANGUAGES, REPOSITORY, TUTORIALS } from "./tutorials.mjs";
 
 export const SITE = dirname(fileURLToPath(import.meta.url));
 export const ROOT = join(SITE, "..");
+export const QUIZ_LENGTH = 3;
 const FILES = { en: ".md", bn: ".bn.md" };
 const read = (...path) => readFileSync(join(...path), "utf8").replaceAll("\r\n", "\n");
 
@@ -44,14 +45,18 @@ export async function loadContent() {
     }
 
     const { default: practice } = await import(`./practice/${base.slug}.mjs`);
+    const { default: viva } = await import(`./viva/${base.slug}.mjs`);
+    const videos = JSON.parse(read(SITE, "videos", `${base.slug}.json`));
     const folder = join(SITE, "examples", base.slug);
     const examples = existsSync(folder) ? readdirSync(folder) : [];
     const ending = base.runs && `.${LANGUAGES[base.runs].extension}`;
 
     tutorial.lessons = tutorial.en.parts.map((part) => {
-      const lesson = { id: part.id, level: part.level, en: part, bn: tutorial.bn.parts.find(({ id }) => id === part.id), question: practice[part.id] };
+      const lesson = { id: part.id, level: part.level, en: part, bn: tutorial.bn.parts.find(({ id }) => id === part.id), quiz: practice[part.id], viva: viva[part.id], videos: videos[part.id] };
       if (!lesson.bn) problems.push(`${base.slug}/${part.id} has no Bangla version`);
-      if (!lesson.question) problems.push(`${base.slug}/${part.id} has no question`);
+      if (lesson.quiz?.length !== QUIZ_LENGTH) problems.push(`${base.slug}/${part.id} needs ${QUIZ_LENGTH} quiz questions`);
+      if (!lesson.viva?.length) problems.push(`${base.slug}/${part.id} has no viva questions`);
+      if (!lesson.videos?.en?.title) problems.push(`${base.slug}/${part.id} has no video, or its title is missing (npm run videos)`);
       if (base.runs) {
         // JavaScript lessons about the page itself have an HTML example.
         const file = [`${part.id}${ending}`, `${part.id}.html`].find((name) => examples.includes(name));
@@ -65,10 +70,15 @@ export async function loadContent() {
     });
 
     const ids = new Set(tutorial.lessons.map(({ id }) => id));
-    for (const id of Object.keys(practice)) if (!ids.has(id)) problems.push(`${base.slug}: a question for the unknown lesson ${id}`);
+    for (const [kind, list] of Object.entries({ practice, viva, videos })) {
+      for (const id of Object.keys(list)) if (!ids.has(id)) problems.push(`site/${kind}/${base.slug}: the lesson ${id} doesn't exist`);
+    }
     for (const name of examples) if (!ids.has(name.replace(/\.\w+$/, ""))) problems.push(`${base.slug}: an example for the unknown lesson ${name}`);
-    for (const [id, { q, a, why }] of Object.entries(practice)) {
-      const complete = (value) => typeof value === "string" || (value?.length === 2 && value.every(Boolean));
+    const complete = (value) => typeof value === "string" || (value?.length === 2 && value.every(Boolean));
+    for (const [id, { q, a }] of Object.entries(viva).flatMap(([id, list]) => list.map((item) => [id, item]))) {
+      if (![q, a].every((value) => Array.isArray(value) && complete(value))) problems.push(`${base.slug}/${id}: a viva question isn't complete`);
+    }
+    for (const [id, { q, a, why }] of Object.entries(practice).flatMap(([id, list]) => list.map((item) => [id, item]))) {
       if (!Array.isArray(q) || !Array.isArray(why) || ![q, why, ...a].every(complete) || a.length < 3) problems.push(`${base.slug}/${id}: the question isn't complete`);
       if (new Set(a.map((answer) => JSON.stringify(answer))).size !== a.length) problems.push(`${base.slug}/${id}: two answers are the same`);
     }

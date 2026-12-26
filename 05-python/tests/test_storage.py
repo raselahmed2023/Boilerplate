@@ -7,7 +7,7 @@ from shop_manager.errors import InvalidEntryError, StorageError
 from shop_manager.models import Category, Expense
 from shop_manager.storage import load_records, open_records, read_expenses_csv, write_expenses_csv
 
-VAN = Expense(date(2026, 12, 7), Category.TRANSPORT, Decimal("1200.00"), "রাগ পৌঁছানোর ভ্যান")
+VAN = Expense(date(2026, 12, 7), Category.TRANSPORT, Decimal("1200.00"), "কার্পেট পৌঁছানোর ভ্যান")
 
 
 @pytest.fixture

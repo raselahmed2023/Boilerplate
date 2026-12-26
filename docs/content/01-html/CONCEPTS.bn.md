@@ -284,10 +284,10 @@ Semantic Element জানায় তার ভেতরের বিষয়
 
 ```html order.html
 <fieldset>
-  <legend>Colour</legend>
-  <label><input type="radio" name="colour" value="natural" required> Natural</label>
-  <label><input type="radio" name="colour" value="indigo"> Indigo</label>
-  <label><input type="radio" name="colour" value="green"> Green</label>
+  <legend>Color</legend>
+  <label><input type="radio" name="color" value="natural" required> Natural</label>
+  <label><input type="radio" name="color" value="indigo"> Indigo</label>
+  <label><input type="radio" name="color" value="green"> Green</label>
 </fieldset>
 ```
 
@@ -393,7 +393,7 @@ Accessibility মানে পৃষ্ঠাটি যেন সবাই ব�
 ## SEO Meta Tag
 <!-- id: seo-meta-tags; level: intermediate -->
 
-SEO (Search Engine Optimisation) মানে সার্চ ইঞ্জিনকে আপনার পৃষ্ঠাটি বুঝতে ও ঠিকভাবে দেখাতে সাহায্য করা। এর মূল অংশগুলো `<head>`-এর ভেতরে থাকে:
+SEO (Search Engine Optimization) মানে সার্চ ইঞ্জিনকে আপনার পৃষ্ঠাটি বুঝতে ও ঠিকভাবে দেখাতে সাহায্য করা। এর মূল অংশগুলো `<head>`-এর ভেতরে থাকে:
 
 - `<title>` সার্চের ফলাফলে ও ব্রাউজারের ট্যাবে দেখা যায়। প্রতিটি পৃষ্ঠার জন্য আলাদা শিরোনাম দিন।
 - `<meta name="description">` একটি ছোট সারাংশ, যা সার্চ ইঞ্জিন শিরোনামের নিচে দেখাতে পারে।
@@ -408,7 +408,7 @@ SEO (Search Engine Optimisation) মানে সার্চ ইঞ্জিন
 ```html index.html
 <meta property="og:type" content="product">
 <meta property="og:title" content="Handwoven Jute Tote Bag">
-<meta property="og:description" content="Carries up to 12 kg. Three colours, ৳850.">
+<meta property="og:description" content="Carries up to 12 kg. Three colors, ৳850.">
 <meta property="og:url" content="https://shop.example.com/products/jute-tote-bag">
 <meta property="og:image" content="https://shop.example.com/images/social-card.png">
 ```

@@ -25,7 +25,7 @@ Every value in JavaScript has a type:
 | Object | `{ name: "Floor rug", price: 2400 }` | Several named values together |
 | Array | `[850, 650]` | A list in order |
 
-An array is a special kind of object, so `typeof [850]` gives `"object"`. Use `Array.isArray()` to recognise one.
+An array is a special kind of object, so `typeof [850]` gives `"object"`. Use `Array.isArray()` to recognize one.
 
 Compare values with `===`, which checks the type as well. The older `==` converts types first, so `0 == ""` is `true`, which is rarely what you want.
 

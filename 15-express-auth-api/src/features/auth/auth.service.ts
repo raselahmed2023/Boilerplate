@@ -33,7 +33,7 @@ interface Dependencies {
 export type AuthService = ReturnType<typeof createAuthService>;
 
 export function createAuthService({ db, passwords, accessTokens, mailer, websiteUrl }: Dependencies) {
-  // The refresh token names its session, so that an old token can still be recognised.
+  // The refresh token names its session, so that an old token can still be recognized.
   const toLogin = (session: Session, secret: string): Login => ({
     accessToken: accessTokens.create(session.user_id, session.id),
     refreshToken: `${session.id}.${secret}`,

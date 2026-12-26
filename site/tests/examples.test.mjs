@@ -4,11 +4,14 @@
  * purpose are listed below.
  */
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { execFile, execFileSync } from "node:child_process";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 import { runInNewContext } from "node:vm";
 import { PGlite } from "@electric-sql/pglite";
 import { loadPyodide } from "pyodide";
@@ -87,6 +90,23 @@ test("PostgreSQL", async (t) => {
       await db.close();
     });
   }
+});
+
+// The website sends Rust to the Rust Playground. The test uses the compiler on this computer, if there is one.
+function hasRust() {
+  try { return Boolean(execFileSync("rustc", ["--version"])); } catch { return false; }
+}
+test("Rust", { skip: !hasRust() && "Rust is not installed", concurrency: 4 }, async (t) => {
+  const run = promisify(execFile);
+  const folder = mkdtempSync(join(tmpdir(), "rust-examples-"));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  await Promise.all([...files("rust", ".rs").map((name) => join("rust", name)), "start.rs"].map((path, index) => t.test(path, async () => {
+    const program = join(folder, `example${index}.exe`);
+    const { stderr } = await run("rustc", ["--edition", "2024", "-o", program, join(EXAMPLES, path)]);
+    assert.equal(stderr, "", "no warnings");
+    const { stdout } = await run(program);
+    assert.ok(stdout.length > 0, "it prints something");
+  })));
 });
 
 test("console.log shows values like Node.js does", () => {

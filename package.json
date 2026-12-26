@@ -12,16 +12,12 @@
     "build": "node scripts/build-site.mjs",
     "dev": "node scripts/serve-site.mjs",
     "check": "node scripts/sync-docs.mjs --check && node scripts/check-site.mjs",
-    "test": "node --test \"site/tests/*.test.mjs\""
+    "test": "node --test \"site/tests/*.test.mjs\"",
+    "videos": "node scripts/update-videos.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.4",
-    "mongodb-memory-server-core": "12.1.0",
     "pyodide": "314.0.8",
     "typescript": "5.9.3"
-  },
-  "dependencies": {
-    "@vercel/functions": "4.0.8",
-    "mongodb": "8.0.0"
   }
 }

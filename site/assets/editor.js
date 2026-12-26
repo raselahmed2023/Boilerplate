@@ -6,22 +6,22 @@
 import { highlight } from "./highlight.js";
 
 const LIMIT = 10_000;
-const COLOURS = { html: "html", javascript: "js", typescript: "ts", python: "python", sql: "sql" };
+const ColorS = { html: "html", javascript: "js", typescript: "ts", python: "python", sql: "sql", rust: "rust" };
 const MODULES = new Set(["python", "sql"]);
 
 export function startEditor(root, strings) {
   const { kind } = root.dataset;
   const field = root.querySelector("textarea");
   const box = root.querySelector(".code-input");
-  const colours = box.querySelector("code");
+  const colors = box.querySelector("code");
   const output = root.querySelector(".output");
   const [runButton, resetButton] = root.querySelectorAll("button");
   const original = field.value;
 
   /* Typing ---------------------------------------------------------------- */
 
-  const paint = () => { colours.innerHTML = `${highlight(field.value, COLOURS[kind])}\n`; };
-  const follow = () => { colours.style.transform = `translate(${-field.scrollLeft}px, ${-field.scrollTop}px)`; };
+  const paint = () => { colors.innerHTML = `${highlight(field.value, ColorS[kind])}\n`; };
+  const follow = () => { colors.style.transform = `translate(${-field.scrollLeft}px, ${-field.scrollTop}px)`; };
   let leaving = false;
 
   field.addEventListener("input", paint);
@@ -40,7 +40,7 @@ export function startEditor(root, strings) {
     leaving = event.key === "Escape" || (leaving && event.key === "Shift");
   });
   paint();
-  box.classList.add("coloured");
+  box.classList.add("colored");
 
   /* Showing results -------------------------------------------------------- */
 
@@ -136,7 +136,7 @@ export function startEditor(root, strings) {
         } else if (data.type === "done") {
           if (running) finish();
         } else if (data.type === "unavailable") {
-          stop(strings.loadFailed);
+          stop(kind === "rust" ? strings.rustFailed : strings.loadFailed);
         } else {
           output.querySelector(".waiting")?.remove();
           show(output, data);

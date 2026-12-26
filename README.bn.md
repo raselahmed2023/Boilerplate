@@ -2,9 +2,9 @@
 
 [English](README.md) | [বাংলা](README.bn.md)
 
-ষোলোটি ছোট কিন্তু বাস্তব প্রকল্পের মাধ্যমে এখানে ধাপে ধাপে ওয়েব ডেভেলপমেন্ট শেখানো হয়েছে: পৃষ্ঠা, সার্ভার, ডেটাবেস, লগইন, Container ও দলগত কাজ। প্রতিটি ধারণা ইংরেজি ও বাংলা দুই ভাষাতেই ব্যাখ্যা করা। উদাহরণের কোড নেওয়া হয়েছে সচল প্রকল্প থেকে, যেমন অনলাইন দোকানের কার্ট বা তার অর্ডারের API।
+সতেরোটি ছোট কিন্তু বাস্তব প্রকল্পের মাধ্যমে এখানে ধাপে ধাপে ওয়েব ডেভেলপমেন্ট শেখানো হয়েছে: পৃষ্ঠা, সার্ভার, ডেটাবেস, লগইন, Container ও দলগত কাজ। প্রতিটি ধারণা ইংরেজি ও বাংলা দুই ভাষাতেই ব্যাখ্যা করা। উদাহরণের কোড নেওয়া হয়েছে সচল প্রকল্প থেকে, যেমন অনলাইন দোকানের কার্ট বা তার অর্ডারের API।
 
-**ওয়েবসাইটে শিখুন: <https://boilerplate-tutorials.vercel.app/bn>।** সেখানে প্রতিটি পাঠের আলাদা পৃষ্ঠা, ব্রাউজারেই কোড চালানোর এডিটর, অনুশীলনী ও কুইজ আছে।
+**ওয়েবসাইটে শিখুন: <https://boilerplate-tutorials.vercel.app/bn>।** সেখানে প্রতিটি পাঠের আলাদা পৃষ্ঠা, ব্রাউজারেই কোড চালানোর এডিটর, কুইজ, Viva-র প্রশ্ন ও ভিডিওর সরাসরি লিংক আছে। কোনো অ্যাকাউন্ট লাগে না।
 
 ## কোথা থেকে শুরু করবেন
 
@@ -38,6 +38,7 @@
 | ৫. সবার জন্য প্রকাশ | [Docker](12-docker/README.bn.md) | এক কমান্ডে চালু হওয়া API ও তার ডেটাবেস | `12-docker` |
 | বাড়তি পথ | [Python](05-python/README.bn.md) | কমান্ড লাইনে খরচ ও মজুত পণ্যের হিসাব | `05-python` |
 | | [Python + FastAPI](07-python-fastapi/README.bn.md) | অর্ডারের একই API, Python-এ লেখা | `07-python-fastapi` |
+| | [Rust](17-rust/README.bn.md) | টিকিট কাউন্টারের প্রোগ্রাম, যা বাসের এক আসন দুবার বিক্রি করে না | `17-rust` |
 | | [Rattle](08-rattle/README.bn.md) | প্রমাণসহ দামের হিসাব, Linux ব্যবহারকারী অভিজ্ঞ পাঠকদের জন্য | `08-rattle` |
 
 ফোল্ডারের নম্বর দেখে বোঝা যায় কোন প্রকল্প কখন যোগ হয়েছে। শেখার ক্রম এই নম্বর অনুযায়ী নয়।
@@ -88,29 +89,37 @@ node scripts/sync-docs.mjs
 
 ### ওয়েবসাইট নিয়ে কাজ করা
 
-ওয়েবসাইটের পাঠগুলো `CONCEPTS` ফাইল থেকেই আসে। তাই কোনো ব্যাখ্যা বদলালে পরের বিল্ডেই ওয়েবসাইটে তা দেখা যায়। অনুশীলনীর প্রশ্ন আছে `site/practice/` ফোল্ডারে, আর এডিটরের উদাহরণ `site/examples/` ফোল্ডারে। এর জন্য Node.js 24 লাগবে।
+ওয়েবসাইটের পাঠগুলো `CONCEPTS` ফাইল থেকেই আসে। তাই কোনো ব্যাখ্যা বদলালে পরের বিল্ডেই ওয়েবসাইটে তা দেখা যায়। বাকি সব আছে `site/` ফোল্ডারে:
+
+| ফোল্ডার | যা আছে |
+|---|---|
+| `site/practice/` | প্রতিটি পাঠের তিনটি কুইজের প্রশ্ন। প্রথম উত্তরটিই সঠিক |
+| `site/viva/` | প্রতিটি পাঠের দুটি Viva-র প্রশ্ন, সঙ্গে উত্তর |
+| `site/videos/` | প্রতিটি পাঠের YouTube ভিডিও। ভিডিওর id যোগ করে `npm run videos` চালান |
+| `site/examples/` | এডিটরের উদাহরণ |
+
+এর জন্য Node.js 24 লাগবে।
 
 ```bash
 npm install
 npm run dev      # http://localhost:4173, builds again after a change
 npm run build    # writes the website to dist/
 npm run check    # languages, code samples and links
-npm test         # every example, and the accounts API
+npm test         # runs every example of the editor
+npm run videos   # looks up the titles of new videos, and finds dead links
 ```
 
-ডেটাবেস লাগে শুধু অ্যাকাউন্টের জন্য। `.env.example` ফাইলটি কপি করে `.env` নাম দিন এবং তাতে আপনার নিজের MongoDB ডেটাবেসের ঠিকানা লিখুন। পরীক্ষাগুলো সেই ডেটাবেস ব্যবহার করে না। সেগুলো একটি অস্থায়ী ডেটাবেস চালু করে, আর প্রথমবার চালালে MongoDB ডাউনলোড করে নেয়।
+আপনার কম্পিউটারে Rust ইনস্টল করা থাকলে তবেই `npm test` দিয়ে Rust-এর উদাহরণগুলো যাচাই করা যায়।
 
 ### Vercel-এ ওয়েবসাইট প্রকাশ করা
 
-1. আপনার Vercel প্রকল্পে **Settings → Environment Variables** খুলে **Production**-এর জন্য `MONGODB_URI` যোগ করুন।
-2. MongoDB Atlas-এ **Security → Network Access** খুলে `0.0.0.0/0` ঠিকানাটি অনুমোদন করুন, কারণ Vercel-এর সার্ভারের ঠিকানা নির্দিষ্ট নয়। তখন ডেটাবেসের একমাত্র সুরক্ষা হলো পাসওয়ার্ড। তাই লম্বা পাসওয়ার্ড দিন, আর এমন একজন ডেটাবেস ব্যবহারকারী রাখুন যিনি শুধু এই ডেটাবেসটি পড়তে ও লিখতে পারেন।
-3. মূল ফোল্ডার থেকে প্রকাশ করুন:
+ওয়েবসাইটটি শুধু কিছু সাধারণ ফাইল। এর কোনো ডেটাবেস বা গোপন সেটিং লাগে না। মূল ফোল্ডার থেকে প্রকাশ করুন:
 
 ```bash
 npx vercel deploy --prod
 ```
 
-ওয়েবসাইট ডেটাবেসের সঙ্গে যুক্ত হতে পারলে `/api/health` ঠিকানায় `{"data":{"database":"ok"}}` দেখা যায়।
+এডিটরের কোড চলে পাঠকের নিজের ব্রাউজারেই। শুধু Rust আলাদা: সেই কোড যায় Rust-এর নিজস্ব [Rust Playground](https://play.rust-lang.org/)-এ, আর সেখানে চলার পর ফলাফল ফেরত আসে।
 
 ### GitHub Pages-এ নির্দেশিকা প্রকাশ করা
 
@@ -126,8 +135,7 @@ npx vercel deploy --prod
 ├── LEARNING-PATH.md   What to learn, and in which order
 ├── GLOSSARY.md        Short meanings of common words
 ├── 01-html/ …         One folder per project
-├── site/              The website: page templates, styles, examples and questions
-├── api/, server/      Accounts and saved progress, with MongoDB
+├── site/              The website: templates, styles, examples, quizzes, viva questions and videos
 ├── docs/              The guide, published with GitHub Pages
 │   ├── guide/         Its first page
 │   └── content/       Copies made by the script (do not edit)

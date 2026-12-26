@@ -1,7 +1,5 @@
 # Uploads only what the website needs. Everything else stays on this computer.
 /*
-!/api
-!/server
 !/scripts
 !/site
 !/package.json
@@ -27,6 +25,7 @@
 !/14-postgresql
 !/15-express-auth-api
 !/16-team-workspaces
+!/17-rust
 /[01]*/*
 !/[01]*/CONCEPTS.md
 !/[01]*/CONCEPTS.bn.md

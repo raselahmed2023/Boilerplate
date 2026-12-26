@@ -1,19 +1,8 @@
+<h1>Hello, Dhaka!</h1>
+
 <style>
-  body  { font-family: sans-serif; text-align: center; }
-  .card { padding: 1rem; border-radius: 12px; background: #e8f3ee; }
-  button { padding: 0.6rem 1rem; font: inherit; }
+  h1 {
+    color: crimson;
+    font: bold 2.5rem system-ui;
+  }
 </style>
-
-<div class="card">
-  <h2>Jute tote bag</h2>
-  <p>In the cart: <b id="count">0</b></p>
-  <button>Add to cart</button>
-</div>
-
-<script>
-  let count = 0;
-  document.querySelector("button").onclick = () => {
-    count = count + 1;
-    document.querySelector("#count").textContent = count;
-  };
-</script>

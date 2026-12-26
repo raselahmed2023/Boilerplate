@@ -167,7 +167,7 @@ A program in a container should simply print its messages, for example with `con
 | Command | What it shows |
 |---|---|
 | `docker compose logs` | The messages of all services |
-| `docker compose logs --follow api` | New messages of the API as they arrive |
+| `docker compose logs --follow api` | The API's messages so far, then new ones as they arrive |
 | `docker compose logs --tail 20 db` | The last 20 lines of the database |
 
 <!-- example -->
@@ -265,7 +265,7 @@ Files in a container disappear when the container is deleted. A **volume** is st
 <!-- mistake -->
 ### Common mistake: changing `init.sql` and seeing no difference
 
-PostgreSQL runs that file only when the volume is empty. While you practise, you can delete the volume and start again. For real data, use migrations, as in the Prisma and Drizzle stacks.
+PostgreSQL runs that file only when the volume is empty. While you practice, you can delete the volume and start again. For real data, use migrations, as in the Prisma and Drizzle stacks.
 
 ## Docker Networks
 <!-- id: networks; level: intermediate -->
@@ -343,4 +343,4 @@ On the first start, PostgreSQL prepares its data and isn't open to the network y
 <!-- mistake -->
 ### Common mistake: expecting Docker to restart an unhealthy container
 
-`restart: unless-stopped` helps when the program ends. It does nothing for a container that is running but unhealthy. Watch the state yourself, or use a system that acts on it, such as Kubernetes or Docker Swarm.
+`restart: unless-stopped` helps when the program ends. It does nothing for a container that is running but unhealthy. Watch the state yourself, or use a system that acts on it, such as Docker Swarm. Kubernetes ignores this check and has its own ones, called probes.

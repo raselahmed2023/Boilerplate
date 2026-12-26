@@ -121,7 +121,7 @@ A `!` after the type, as in `feat!:`, warns that the change breaks something for
 | `feat` | Something new for the user |
 | `fix` | A corrected mistake |
 | `docs` | Only documentation |
-| `refactor` | Better code with the same behaviour |
+| `refactor` | Better code with the same behavior |
 | `test` | Only tests |
 | `chore` | Packages, settings and other upkeep |
 ```
@@ -150,7 +150,7 @@ You can protect `main` in the repository's settings, so that nothing gets in wit
 ## Before you ask for a review
 
 - [ ] I read my own changes once more
-- [ ] The tests pass, and new behaviour has a test
+- [ ] The tests pass, and new behavior has a test
 - [ ] There are no passwords, keys or personal data in the changes
 ```
 
@@ -159,7 +159,7 @@ GitHub puts this text into each new pull request by itself.
 <!-- mistake -->
 ### Common mistake: a pull request with 50 changed files
 
-Nobody can read that carefully, so mistakes slip through. Send several small ones, and keep a change of formatting apart from a change of behaviour.
+Nobody can read that carefully, so mistakes slip through. Send several small ones, and keep a change of formatting apart from a change of behavior.
 
 ## Resolving Merge Conflicts
 <!-- id: merge-conflicts; level: intermediate -->
@@ -214,7 +214,7 @@ git rebase origin/main
 git push --force-with-lease
 ```
 
-Your commits have new ids, so a normal push is refused. `--force-with-lease` stops if somebody else has pushed to the branch in the meantime. A plain `--force` would delete their work.
+Your commits have new ids, so a normal push is refused. `--force-with-lease` stops if the branch on GitHub has commits that you haven't fetched yet. So look at what `git fetch` brought before you push. A plain `--force` would delete other people's work.
 
 <!-- mistake -->
 ### Common mistake: rebasing `main` or a shared branch
