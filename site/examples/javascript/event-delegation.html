@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<body>
+  <ul id="cart">
+    <li>Tote bag <button type="button" class="remove">✕</button></li>
+    <li>Coasters <button type="button" class="remove">✕</button></li>
+  </ul>
+  <button type="button" id="add">Add a rug</button>
+
+  <script>
+    const cart = document.querySelector("#cart");
+
+    // One listener for every button, also for those added later
+    cart.addEventListener("click", (event) => {
+      const button = event.target.closest(".remove");
+      if (button) button.parentElement.remove();
+    });
+
+    document.querySelector("#add").addEventListener("click", () => {
+      cart.insertAdjacentHTML(
+        "beforeend",
+        '<li>Floor rug <button type="button" class="remove">✕</button></li>',
+      );
+    });
+  </script>
+</body>
+</html>

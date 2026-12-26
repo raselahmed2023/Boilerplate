@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<body>
+  <label>Search <input id="search" placeholder="Type quickly"></label>
+  <p>Letters typed: <b id="typed">0</b></p>
+  <p>Searches: <b id="searched">0</b></p>
+
+  <script>
+    function debounce(callback, ms) {
+      let timer;
+      return (...values) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => callback(...values), ms);
+      };
+    }
+
+    const add = (id) => {
+      const box = document.querySelector(id);
+      box.textContent = Number(box.textContent) + 1;
+    };
+    const search = debounce(() => add("#searched"), 400);
+
+    document.querySelector("#search").addEventListener("input", () => {
+      add("#typed");
+      search();
+    });
+  </script>
+</body>
+</html>

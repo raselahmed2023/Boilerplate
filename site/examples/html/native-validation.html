@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<body>
+  <!-- Press the button with empty fields, then with wrong values -->
+  <form>
+    <p>
+      <label for="phone">Mobile number</label><br>
+      <input id="phone" name="phone" type="tel" required
+        pattern="01[3-9][0-9]{8}" title="11 digits, such as 01712345678">
+    </p>
+    <p>
+      <label for="quantity">Quantity (1 to 10)</label><br>
+      <input id="quantity" name="quantity" type="number" required min="1" max="10">
+    </p>
+    <button>Place order</button>
+  </form>
+  <p id="result"></p>
+
+  <script>
+    // This event only fires when every check has passed
+    document.querySelector("form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      document.querySelector("#result").textContent = "Every check passed.";
+    });
+  </script>
+</body>
+</html>

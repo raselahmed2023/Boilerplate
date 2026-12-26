@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<title>Result</title>
+<script src="workers/console.js"></script>
+<script>
+  // This page has no access to the website around it. It gets the reader's code
+  // in a message, and replaces itself with it.
+  const send = (message) => parent.postMessage(message, "*");
+  captureConsole(send);
+
+  // A page without an address of its own can't use localStorage, so give it a small one.
+  const saved = new Map();
+  const storage = {
+    getItem: (key) => saved.get(String(key)) ?? null,
+    setItem: (key, value) => void saved.set(String(key), String(value)),
+    removeItem: (key) => void saved.delete(String(key)),
+    clear: () => saved.clear(),
+    key: (index) => [...saved.keys()][index] ?? null,
+    get length() { return saved.size; },
+  };
+  for (const name of ["localStorage", "sessionStorage"]) {
+    try { Object.defineProperty(window, name, { value: storage, configurable: true }); } catch { /* keep the browser's own */ }
+  }
+
+  addEventListener("message", ({ source, data }) => {
+    if (source !== parent || data?.type !== "run") return;
+    const { code } = data;
+    document.open();
+    addEventListener("error", (event) => { if (event.message) send({ type: "text", stream: "error", text: event.message }); });
+    addEventListener("unhandledrejection", (event) => send({ type: "text", stream: "error", text: `Uncaught (in promise) ${describe(event.reason)}` }));
+    document.write(code);
+    document.close();
+  });
+  send({ type: "ready" });
+</script>
+</head>
+<body></body>
+</html>

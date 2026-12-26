@@ -27,6 +27,7 @@ venv/
 
 # Build output and test coverage
 dist/
+.vercel/
 build/
 coverage/
 htmlcov/

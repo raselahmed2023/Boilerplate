@@ -4,10 +4,13 @@
 
 Sixteen small, real projects that teach web development step by step: pages, servers, databases, logins, containers and teamwork. Every idea is explained in English and in Bangla, with code from a working project such as an online shop's cart or its order API.
 
+**Learn on the website: <https://boilerplate-tutorials.vercel.app>.** It has a page for every lesson, an editor that runs your code in the browser, exercises and quizzes.
+
 ## Where to start
 
 | You want to… | Open this |
 |---|---|
+| Read lessons, run examples and take quizzes in your browser | [The website](https://boilerplate-tutorials.vercel.app) |
 | Learn from the beginning, in the right order | [Learning path](LEARNING-PATH.md) |
 | Find a topic from Programming Hero's Next Level course | [The course, module by module](LEARNING-PATH.md#the-course-module-by-module) |
 | Know what a word means | [Glossary](GLOSSARY.md) |
@@ -83,6 +86,32 @@ Double-clicking `docs/index.html` won't work, because browsers block pages opene
 node scripts/sync-docs.mjs
 ```
 
+### Work on the website
+
+The website takes its lessons from the `CONCEPTS` files, so a changed explanation appears there after the next build. The exercises are in `site/practice/`, and the examples for the editor in `site/examples/`. You need Node.js 24.
+
+```bash
+npm install
+npm run dev      # http://localhost:4173, builds again after a change
+npm run build    # writes the website to dist/
+npm run check    # languages, code samples and links
+npm test         # every example, and the accounts API
+```
+
+Only accounts need a database. Copy `.env.example` to `.env` and add the address of your own MongoDB database. The tests don't use it: they start a temporary database, and download MongoDB the first time.
+
+### Publish the website with Vercel
+
+1. In your Vercel project, open **Settings → Environment Variables** and add `MONGODB_URI` for **Production**.
+2. In MongoDB Atlas, open **Security → Network Access** and allow `0.0.0.0/0`, because Vercel's servers have no fixed addresses. The password now protects the database alone, so use a long one, and a database user that can only read and write this database.
+3. Publish from the root folder:
+
+```bash
+npx vercel deploy --prod
+```
+
+`/api/health` answers `{"data":{"database":"ok"}}` when the website reaches its database.
+
 ### Publish the guide with GitHub Pages
 
 1. In the repository, open **Settings → Pages**.
@@ -97,10 +126,13 @@ After a minute or two, the page shows your site's address.
 ├── LEARNING-PATH.md   What to learn, and in which order
 ├── GLOSSARY.md        Short meanings of common words
 ├── 01-html/ …         One folder per project
+├── site/              The website: page templates, styles, examples and questions
+├── api/, server/      Accounts and saved progress, with MongoDB
 ├── docs/              The guide, published with GitHub Pages
 │   ├── guide/         Its first page
 │   └── content/       Copies made by the script (do not edit)
-└── scripts/           sync-docs.mjs checks everything and updates the guide
+├── scripts/           Build, serve and check the website, and update the guide
+└── vercel.json        How Vercel builds and serves the website
 ```
 
 ## License

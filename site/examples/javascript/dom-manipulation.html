@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<body>
+  <h2>Cart (<span id="count">0</span>)</h2>
+  <ul id="items"></ul>
+  <button type="button">Add a tote bag</button>
+
+  <script>
+    const list = document.querySelector("#items");
+    const count = document.querySelector("#count");
+
+    document.querySelector("button").addEventListener("click", () => {
+      const item = document.createElement("li");
+      item.textContent = "Tote bag";
+      list.append(item);
+      count.textContent = list.children.length;
+    });
+  </script>
+</body>
+</html>

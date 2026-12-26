@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <style>
+    div {
+      width: 200px;
+      margin: 20px;
+      padding: 20px;
+      border: 5px solid darkgreen;
+      background: #e8f3ee;
+    }
+    /* Padding and border now count as part of the 200px */
+    .border-box { box-sizing: border-box; }
+  </style>
+</head>
+<body>
+  <div>250px wide</div>
+  <div class="border-box">200px wide</div>
+</body>
+</html>

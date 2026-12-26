@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <style>
+    .menu { position: sticky; top: 0; padding: 0.75rem; background: darkgreen; color: white; }
+
+    /* The badge measures from the nearest positioned parent */
+    .card  { position: relative; width: 220px; height: 260px; margin: 1rem; background: #e8f3ee; }
+    .badge { position: absolute; top: 8px; right: 8px; padding: 4px 8px; background: crimson; color: white; }
+  </style>
+</head>
+<body>
+  <div class="menu">Scroll down: I stay at the top</div>
+  <div class="card">Tote bag <span class="badge">Sale</span></div>
+  <div class="card">Floor rug <span class="badge">New</span></div>
+  <div class="card">Coasters</div>
+</body>
+</html>

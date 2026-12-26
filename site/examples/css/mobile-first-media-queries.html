@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <style>
+    /* Phones first: one column */
+    .products { display: grid; gap: 1rem; }
+    .products div { padding: 1rem; background: #e8f3ee; }
+
+    /* Wider screens get more columns */
+    @media (min-width: 400px) {
+      .products { grid-template-columns: 1fr 1fr; }
+    }
+    @media (min-width: 700px) {
+      .products { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <p>Make the browser window narrower and wider.</p>
+  <div class="products">
+    <div>Tote bag</div>
+    <div>Floor rug</div>
+    <div>Coasters</div>
+    <div>Basket</div>
+  </div>
+</body>
+</html>

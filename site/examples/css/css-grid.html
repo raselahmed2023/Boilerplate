@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <style>
+    .products {
+      display: grid;
+      /* As many columns as fit, each at least 120px wide */
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 1rem;
+    }
+    .products div { padding: 1rem; background: #e8f3ee; }
+    .products .wide { grid-column: span 2; background: #fff3dc; }
+  </style>
+</head>
+<body>
+  <div class="products">
+    <div class="wide">Offer of the week</div>
+    <div>Tote bag</div>
+    <div>Floor rug</div>
+    <div>Coasters</div>
+    <div>Basket</div>
+    <div>Table runner</div>
+  </div>
+</body>
+</html>

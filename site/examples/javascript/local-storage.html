@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<body>
+  <!-- In this editor, saved values last until you press Run again -->
+  <script>
+    const cart = [{ name: "Tote bag", quantity: 2 }];
+
+    // Only text can be saved, so turn the list into JSON first
+    localStorage.setItem("cart", JSON.stringify(cart));
+
+    const text = localStorage.getItem("cart");
+    console.log("Saved text:", text);
+
+    const loaded = JSON.parse(text);
+    console.log("Quantity:", loaded[0].quantity);
+
+    console.log("Nothing saved here:", localStorage.getItem("coupon"));
+  </script>
+</body>
+</html>

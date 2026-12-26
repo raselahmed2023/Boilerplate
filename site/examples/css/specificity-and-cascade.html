@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <style>
+    /* An id beats a class, and a class beats an element name */
+    #order  { background: darkgreen; }
+    .button { background: darkblue; color: white; }
+    button  { background: gray; padding: 0.75rem 1rem; }
+
+    /* Equal strength: the rule written later wins */
+    .note { color: red; }
+    .note { color: purple; }
+  </style>
+</head>
+<body>
+  <button class="button" id="order">Which colour am I?</button>
+  <button class="button">And I?</button>
+  <button>And I?</button>
+  <p class="note">Red or purple?</p>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<body>
+  <!-- The browser downloads only the file that suits the screen -->
+  <img
+    src="/samples/bag-480.png"
+    srcset="/samples/bag-480.png 480w, /samples/bag-960.png 960w"
+    sizes="(min-width: 40em) 480px, 90vw"
+    alt="Natural jute tote bag with a long brown handle"
+    width="480" height="480"
+    style="max-width: 100%; height: auto">
+
+  <p>Chosen file: <strong id="file"></strong></p>
+
+  <script>
+    const image = document.querySelector("img");
+    const show = () => {
+      document.querySelector("#file").textContent = image.currentSrc.split("/").at(-1);
+    };
+    image.addEventListener("load", show);
+    if (image.complete) show();
+  </script>
+</body>
+</html>

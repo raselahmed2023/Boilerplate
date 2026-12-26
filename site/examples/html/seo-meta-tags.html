@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Handwoven Jute Tote Bag | Golden Fibre</title>
+  <meta name="description" content="A strong everyday bag, woven by hand. It carries up to 12 kg.">
+  <link rel="canonical" href="https://shop.example.com/jute-tote-bag">
+  <meta property="og:title" content="Handwoven Jute Tote Bag">
+  <meta property="og:image" content="https://shop.example.com/images/social-card.png">
+</head>
+<body>
+  <!-- A small preview of what a search engine could show -->
+  <p id="title" style="color: darkblue; font-size: 1.25rem"></p>
+  <p id="description"></p>
+
+  <script>
+    const description = document.querySelector('meta[name="description"]');
+    document.querySelector("#title").textContent = document.title;
+    document.querySelector("#description").textContent = description.content;
+  </script>
+</body>
+</html>

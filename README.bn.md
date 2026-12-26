@@ -4,10 +4,13 @@
 
 ষোলোটি ছোট কিন্তু বাস্তব প্রকল্পের মাধ্যমে এখানে ধাপে ধাপে ওয়েব ডেভেলপমেন্ট শেখানো হয়েছে: পৃষ্ঠা, সার্ভার, ডেটাবেস, লগইন, Container ও দলগত কাজ। প্রতিটি ধারণা ইংরেজি ও বাংলা দুই ভাষাতেই ব্যাখ্যা করা। উদাহরণের কোড নেওয়া হয়েছে সচল প্রকল্প থেকে, যেমন অনলাইন দোকানের কার্ট বা তার অর্ডারের API।
 
+**ওয়েবসাইটে শিখুন: <https://boilerplate-tutorials.vercel.app/bn>।** সেখানে প্রতিটি পাঠের আলাদা পৃষ্ঠা, ব্রাউজারেই কোড চালানোর এডিটর, অনুশীলনী ও কুইজ আছে।
+
 ## কোথা থেকে শুরু করবেন
 
 | আপনি যা চান | যা খুলবেন |
 |---|---|
+| ব্রাউজারে পাঠ পড়তে, উদাহরণ চালাতে ও কুইজ দিতে | [ওয়েবসাইট](https://boilerplate-tutorials.vercel.app/bn) |
 | শুরু থেকে সঠিক ক্রমে শিখতে | [শেখার পথ](LEARNING-PATH.bn.md) |
 | Programming Hero-র Next Level কোর্সের কোনো বিষয় খুঁজতে | [কোর্সের প্রতিটি মডিউল](LEARNING-PATH.bn.md#কোর্সের-প্রতিটি-মডিউল) |
 | কোনো শব্দের অর্থ জানতে | [শব্দকোষ](GLOSSARY.bn.md) |
@@ -83,6 +86,32 @@ npx http-server -a 127.0.0.1 -p 8000
 node scripts/sync-docs.mjs
 ```
 
+### ওয়েবসাইট নিয়ে কাজ করা
+
+ওয়েবসাইটের পাঠগুলো `CONCEPTS` ফাইল থেকেই আসে। তাই কোনো ব্যাখ্যা বদলালে পরের বিল্ডেই ওয়েবসাইটে তা দেখা যায়। অনুশীলনীর প্রশ্ন আছে `site/practice/` ফোল্ডারে, আর এডিটরের উদাহরণ `site/examples/` ফোল্ডারে। এর জন্য Node.js 24 লাগবে।
+
+```bash
+npm install
+npm run dev      # http://localhost:4173, builds again after a change
+npm run build    # writes the website to dist/
+npm run check    # languages, code samples and links
+npm test         # every example, and the accounts API
+```
+
+ডেটাবেস লাগে শুধু অ্যাকাউন্টের জন্য। `.env.example` ফাইলটি কপি করে `.env` নাম দিন এবং তাতে আপনার নিজের MongoDB ডেটাবেসের ঠিকানা লিখুন। পরীক্ষাগুলো সেই ডেটাবেস ব্যবহার করে না। সেগুলো একটি অস্থায়ী ডেটাবেস চালু করে, আর প্রথমবার চালালে MongoDB ডাউনলোড করে নেয়।
+
+### Vercel-এ ওয়েবসাইট প্রকাশ করা
+
+1. আপনার Vercel প্রকল্পে **Settings → Environment Variables** খুলে **Production**-এর জন্য `MONGODB_URI` যোগ করুন।
+2. MongoDB Atlas-এ **Security → Network Access** খুলে `0.0.0.0/0` ঠিকানাটি অনুমোদন করুন, কারণ Vercel-এর সার্ভারের ঠিকানা নির্দিষ্ট নয়। তখন ডেটাবেসের একমাত্র সুরক্ষা হলো পাসওয়ার্ড। তাই লম্বা পাসওয়ার্ড দিন, আর এমন একজন ডেটাবেস ব্যবহারকারী রাখুন যিনি শুধু এই ডেটাবেসটি পড়তে ও লিখতে পারেন।
+3. মূল ফোল্ডার থেকে প্রকাশ করুন:
+
+```bash
+npx vercel deploy --prod
+```
+
+ওয়েবসাইট ডেটাবেসের সঙ্গে যুক্ত হতে পারলে `/api/health` ঠিকানায় `{"data":{"database":"ok"}}` দেখা যায়।
+
 ### GitHub Pages-এ নির্দেশিকা প্রকাশ করা
 
 1. রিপোজিটরিতে গিয়ে **Settings → Pages** খুলুন।
@@ -97,10 +126,13 @@ node scripts/sync-docs.mjs
 ├── LEARNING-PATH.md   What to learn, and in which order
 ├── GLOSSARY.md        Short meanings of common words
 ├── 01-html/ …         One folder per project
+├── site/              The website: page templates, styles, examples and questions
+├── api/, server/      Accounts and saved progress, with MongoDB
 ├── docs/              The guide, published with GitHub Pages
 │   ├── guide/         Its first page
 │   └── content/       Copies made by the script (do not edit)
-└── scripts/           sync-docs.mjs checks everything and updates the guide
+├── scripts/           Build, serve and check the website, and update the guide
+└── vercel.json        How Vercel builds and serves the website
 ```
 
 ## লাইসেন্স

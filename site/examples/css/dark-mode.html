@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --paper: white;
+      --ink: #1a2030;
+      --accent: darkgreen;
+    }
+    /* Follows the setting of the device */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #14161c;
+        --ink: #e7e9ef;
+        --accent: lightgreen;
+      }
+    }
+    body { background: var(--paper); color: var(--ink); }
+    h2 { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <h2>Golden Fibre</h2>
+  <p>Switch your device between light and dark, and look again.</p>
+  <input value="Fields change too">
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<body>
+  <form>
+    <p>
+      <label for="name">Your name</label><br>
+      <input id="name" name="name" autocomplete="name">
+    </p>
+    <p>
+      <label for="area">Delivery area</label><br>
+      <select id="area" name="area">
+        <option value="dhaka">Inside Dhaka</option>
+        <option value="other">Outside Dhaka</option>
+      </select>
+    </p>
+    <button>Place order</button>
+  </form>
+
+  <p id="sent"></p>
+
+  <!-- Shows what the server would receive -->
+  <script>
+    document.querySelector("form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const data = new URLSearchParams(new FormData(event.target));
+      document.querySelector("#sent").textContent = `Sent: ${data}`;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<body>
+  <!-- The cross alone says nothing, so aria-label gives the button a name -->
+  <p>
+    Jute tote bag
+    <button type="button" aria-label="Remove jute tote bag from the cart">✕</button>
+  </p>
+
+  <form>
+    <label for="coupon">Coupon</label>
+    <input id="coupon" name="coupon" aria-describedby="coupon-help">
+    <!-- A screen reader reads this after the label -->
+    <p id="coupon-help">You find the code in your welcome email.</p>
+  </form>
+
+  <!-- Use only the Tab key: you reach the real button, but never the div -->
+  <button type="button">A real button</button>
+  <div>Not a button</div>
+</body>
+</html>
